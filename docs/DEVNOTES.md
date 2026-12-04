@@ -1,6 +1,6 @@
 # Development notes
 
-Last edited: 2026-11-27
+Last edited: 2026-12-04
 
 Working practices for this board, recorded because each one cost time to
 establish. Build and configuration details are in [BUILD.md](BUILD.md); this
@@ -100,6 +100,18 @@ Each of these presents as something other than its cause.
 | Between local midnight and 08:00 the status card names yesterday as the last recording, while today's segments are on the card | Go reads TZ and /etc/localtime, never /etc/TZ, and the image ships no zoneinfo, so time.Local is UTC while the daemon names directories in local time. Today's directory then sorts ahead of Go's "today" and the future-date guard discards it | Agent parses /etc/TZ into time.Local — `8a2ee60` |
 | A freshly flashed board with a blank card shows "Failed to load motion data" and the connection is dropped rather than answered | The agent opens VideoMetadata.db mode=ro at startup, which fails on a file that does not exist; the daemon only creates it on the first segment, and the nil *Storage that resulted reached the handlers and was dereferenced | Connect on first use, empty calendar while absent — `dceebcc` |
 | After boot only the agent is running, the preview spins forever, `/api/status` says `frameFlow:false`, and the daemon log ends in `sqlite exec: database is locked` → `storage_init failed` | Both processes open `VideoMetadata.db` at boot; the agent has a 5 s busy_timeout, the daemon had none, so a held lock returned `SQLITE_BUSY` at once and nothing restarts the daemon | `sqlite3_busy_timeout(5000)` on the daemon's open too |
+
+## Known, not yet fixed
+
+### The CPU runs at a fixed 1104 MHz; cpufreq never starts
+
+Found 2026-12-04 on kernel 5.10.160. `/sys/devices/system/cpu/cpufreq/` is empty, there is no `cpu0/cpufreq`, and `armclk` stays at 1104 MHz, although `CPU_FREQ`, `CPUFREQ_DT`, `ARM_ROCKCHIP_CPUFREQ` and `ROCKCHIP_OPP` are all built in.
+
+The vendor `rv1106-luckfox-pico-pro-max-ipc.dtsi` declares `vdd_arm` as `regulator-fixed` but gives it a range of 0.8 to 1.0 V, while the OPP table in `rv1106.dtsi` asks for 0.85 to 1.0 V. The boot log stops at `cpu cpu0: leakage=15` with no error, probably below the recorded log level, so the exact failure was not captured.
+
+Cost is small: 1104 MHz at 0.9 V is stable; the gain would be up to 1200 MHz (about 9 %) and a lower clock when idle, which a recording board seldom is (load average about 10).
+
+Upstream fix, still open: [LuckfoxTECH/luckfox-pico#305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305). It fixes `vdd_arm` at 0.9 V, sets every OPP to 0.9 V and deletes 1296 MHz and above, which need more than 0.9 V. It applies cleanly to this SDK. Check after the fix: `scaling_available_frequencies` lists 408 to 1200 MHz and the clock changes with load.
 
 ## Unexplained
 

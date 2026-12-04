@@ -2,7 +2,7 @@
 
 [English](DEVNOTES.md) | 简体中文
 
-最后编辑：2026-11-27
+最后编辑：2026-12-04
 
 这块板子上的工作习惯。之所以记录下来，是因为每一条都花了时间才确立。构建和配置细节见 [BUILD_cn.md](BUILD_cn.md)；本文讲的是日常工作的循环。
 
@@ -79,6 +79,18 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 | 在本地午夜到 08:00 之间，状态卡片把昨天显示为最后一次录像，而今天的分段就在卡上 | Go 读取 TZ 和 /etc/localtime，从不读取 /etc/TZ，而镜像中没有 zoneinfo，因此 time.Local 为 UTC，而守护进程用本地时间命名目录。于是今天的目录在排序上超前于 Go 认为的“今天”，被防未来日期的检查丢弃 | agent 将 /etc/TZ 解析为 time.Local — `8a2ee60` |
 | 刚烧录、插着空白卡的板子显示“Failed to load motion data”，连接被直接断开而不是得到响应 | agent 在启动时以 mode=ro 打开 VideoMetadata.db，文件不存在时失败；守护进程只在第一个分段时才创建它，由此产生的 nil *Storage 传到了处理函数中并被解引用 | 首次使用时再连接，文件不存在时返回空日历 — `dceebcc` |
 | 开机后只有 agent 在跑，预览永远转圈，`/api/status` 里 `frameFlow:false`，守护进程日志停在 `sqlite exec: database is locked` → `storage_init failed` | 两个进程开机同时打开 `VideoMetadata.db`，agent 带 5 s busy_timeout，守护进程没有，碰到锁立刻 `SQLITE_BUSY`，退出后无人重启 | 守护进程打开数据库时也设 `sqlite3_busy_timeout(5000)` |
+
+## 已知，尚未修复
+
+### CPU 固定在 1104 MHz，cpufreq 没有启动
+
+2026-12-04 在 5.10.160 内核上发现。`/sys/devices/system/cpu/cpufreq/` 是空的，没有 `cpu0/cpufreq`，`armclk` 一直是 1104 MHz，尽管 `CPU_FREQ`、`CPUFREQ_DT`、`ARM_ROCKCHIP_CPUFREQ` 和 `ROCKCHIP_OPP` 都编进了内核。
+
+厂商的 `rv1106-luckfox-pico-pro-max-ipc.dtsi` 把 `vdd_arm` 声明为 `regulator-fixed`，却给了 0.8 到 1.0 V 的范围，而 `rv1106.dtsi` 里的 OPP 表要求 0.85 到 1.0 V。启动日志停在 `cpu cpu0: leakage=15`，没有报错，可能是低于记录的日志级别，所以没有抓到确切的失败原因。
+
+影响不大：1104 MHz、0.9 V 是稳定的；修好后最高能到 1200 MHz（约 9 %），空闲时也能降频，但录像中的板子很少空闲（负载约 10）。
+
+上游修复，尚未合并：[LuckfoxTECH/luckfox-pico#305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305)。它把 `vdd_arm` 固定在 0.9 V，所有 OPP 设为 0.9 V，并删掉 1296 MHz 及以上（这些需要高于 0.9 V）。它能干净地打到本 SDK 上。修好后检查：`scaling_available_frequencies` 列出 408 到 1200 MHz，频率随负载变化。
 
 ## 未解之谜
 
