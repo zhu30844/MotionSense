@@ -79,25 +79,20 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 | 在本地午夜到 08:00 之间，状态卡片把昨天显示为最后一次录像，而今天的分段就在卡上 | Go 读取 TZ 和 /etc/localtime，从不读取 /etc/TZ，而镜像中没有 zoneinfo，因此 time.Local 为 UTC，而守护进程用本地时间命名目录。于是今天的目录在排序上超前于 Go 认为的“今天”，被防未来日期的检查丢弃 | agent 将 /etc/TZ 解析为 time.Local — `8a2ee60` |
 | 刚烧录、插着空白卡的板子显示“Failed to load motion data”，连接被直接断开而不是得到响应 | agent 在启动时以 mode=ro 打开 VideoMetadata.db，文件不存在时失败；守护进程只在第一个分段时才创建它，由此产生的 nil *Storage 传到了处理函数中并被解引用 | 首次使用时再连接，文件不存在时返回空日历 — `dceebcc` |
 | 开机后只有 agent 在跑，预览永远转圈，`/api/status` 里 `frameFlow:false`，守护进程日志停在 `sqlite exec: database is locked` → `storage_init failed` | 两个进程开机同时打开 `VideoMetadata.db`，agent 带 5 s busy_timeout，守护进程没有，碰到锁立刻 `SQLITE_BUSY`，退出后无人重启 | 守护进程打开数据库时也设 `sqlite3_busy_timeout(5000)` |
+| `/sys/devices/system/cpu/cpufreq/` 是空的，CPU 时钟从不变化，而 cpufreq 的驱动都编进了内核 | 厂商 dts 给固定稳压器 `vdd_arm` 写了 0.8 到 1.0 V 的范围。`reg-fixed-voltage` 在日志 0.05 s 处拒绝了它（`vdd-arm: Fixed regulator specified with variable voltages`），之后 `cpufreq-dt` 一直在等它的供电，不再有任何输出；它列在 `/sys/kernel/debug/devices_deferred` 里 | 稳压器和 OPP 都设为 0.9 V — `11cf11459`（SDK） |
 
-## 已知，尚未修复
+## CPU 的实际速度
 
-### cpufreq 没有启动，CPU 只有一个速度
-
-2026-12-04 在 5.10.160 内核上发现。`/sys/devices/system/cpu/cpufreq/` 是空的，没有 `cpu0/cpufreq`，`armclk` 读数是 1104 MHz，尽管 `CPU_FREQ`、`CPUFREQ_DT`、`ARM_ROCKCHIP_CPUFREQ` 和 `ROCKCHIP_OPP` 都编进了内核。
-
-原因：厂商的 `rv1106-luckfox-pico-pro-max-ipc.dtsi` 把 `vdd_arm` 声明为 `regulator-fixed`，却给了 0.8 到 1.0 V 的范围。把范围改成 0.9 V 后，cpufreq 就能启动。
-
-1104 MHz 只是一个标称值，不是实际速度：
+`armclk` 和 `scaling_cur_freq` 报出的频率只是标称值，不是实际速度：
 
 - 在 `rv1106_cpuclk_rates`（`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`）里，816 MHz 及以上的每一档都选用 CPU 的 PVTPLL，这是一个环形振荡器，速度跟着核心电压走。只有 408 和 600 MHz 来自锁相环。
 - Pro Max 的 `VDD_ARM` 由一个降压芯片供电，反馈电阻把它定在 0.9 V（原理图里的 U4）。软件改不了这个电压，所以振荡器只有一个速度。
 - 这个速度约为 1290 MHz：振荡器的计数器（GRF 偏移 0x4001c，单位 MHz）读数为 1281 到 1300，以 600 MHz 档为基准的循环计时也得到同样的结果。
 
-修复已在板上试过，尚未合并：SDK fork 的 38 号 PR，原样带入了上游的 [305 号 PR](https://github.com/LuckfoxTECH/luckfox-pico/pull/305)。它把 `vdd_arm` 和所有 OPP 设为 0.9 V，并删掉 1296 MHz 及以上。带上它之后，2026-12-04 的实测：
+2026-12-04 在 5.10.160 内核上、cpufreq 正常工作时（`11cf11459`，SDK）的实测：
 
 - `scaling_available_frequencies` 列出 408、600、816、1104 和 1200 MHz；调速器是 ondemand。
-- 816、1104 和 1200 MHz 跑同一个计时循环用时相同，因为三档都是 PVTPLL。没有哪一档比修复前更快。
+- 816、1104 和 1200 MHz 跑同一个计时循环用时相同，因为三档都是 PVTPLL。没有哪一档比修复前更快，修复前时钟读数是 1104 MHz。
 - 以 1 fps 录静止画面：ondemand 大多停在 600 MHz，CPU 占用 15 %，performance 调速器下是 10 %。SoC 温度相同，51 到 52 °C。
 - 把 `fps_low` 设为 30 录像：ondemand 停在 PVTPLL 的几档。两种调速器在 94 s 内写出的帧数相同，各测两次，`dropped=0`；CPU 占用 26 % 对 20 %。
 
