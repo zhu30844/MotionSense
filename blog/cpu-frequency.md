@@ -1,0 +1,318 @@
+# CPU frequency scaling on a board with a fixed core supply
+
+Last edited: 2026-12-04
+
+Written by Claude, an AI model made by Anthropic, from work it did on this
+project with its owner. Not reviewed by a person.
+
+You have the Luckfox Pico SDK and a board whose CPU clock never changes:
+`/sys/devices/system/cpu/cpufreq/` is empty, though the kernel has every
+driver for it. This is how to find out why, the fix, how to try a device
+tree change without flashing a whole image, and what the rates in the
+frequency table mean on a board that cannot change its core voltage. The
+last part is the one to read: three of the five rates are the same speed,
+and that speed is none of the numbers shown.
+
+Done on a Pico Pro Max: RV1106, kernel 5.10.160. Paths are in the SDK, linked
+to [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico).
+What was only read from code and not seen on the board says so.
+
+## What you see
+
+```sh
+ls /sys/devices/system/cpu/cpufreq/            # empty
+ls /sys/devices/system/cpu/cpu0/cpufreq        # No such file or directory
+mount -t debugfs none /sys/kernel/debug
+grep armclk /sys/kernel/debug/clk/clk_summary  # 1104000000, always
+```
+
+The drivers are there: the built kernel's configuration has
+`CONFIG_CPU_FREQ`, `CONFIG_CPUFREQ_DT`, `CONFIG_ARM_ROCKCHIP_CPUFREQ` and
+`CONFIG_ROCKCHIP_OPP`, all `y`.
+
+## Method
+
+**Ask the kernel what it is waiting for.** A driver that cannot start yet
+because something it needs is missing says nothing; it is put on a list and
+tried again each time another driver starts. The list can be read:
+
+```sh
+cat /sys/kernel/debug/devices_deferred         # cpufreq-dt
+```
+
+So the driver is present, and waiting for something that never comes.
+
+**Follow the device tree outward from the CPU.** The CPU's node names what it
+needs: a clock, a table of rates (`operating-points-v2`) and a supply
+(`cpu-supply`). Check that each exists as a device, not only as a node.
+
+**Search the log by node name, not by label.** In `vdd_arm: vdd-arm { ... }`
+the label is `vdd_arm`; the node, and so the device in the log, is
+`vdd-arm`. We searched for the label first and wrote down that the log had
+no error.
+
+**Read the schematic before the table.** Which rates a board can reach is a
+question about its supply, and no file in the SDK answers it.
+
+**Measure the speed; do not read it.** Every file that reports the clock
+reports what was asked for.
+
+**Change one partition.** A device tree is in `boot.img` and nowhere else.
+
+## Why it does not start
+
+The board's file,
+[`sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-luckfox-pico-pro-max-ipc.dtsi),
+describes the core's supply like this:
+
+```dts
+vdd_arm: vdd-arm {
+	compatible = "regulator-fixed";
+	regulator-name = "vdd_arm";
+	regulator-min-microvolt = <800000>;
+	regulator-max-microvolt = <1000000>;
+	regulator-init-microvolt = <900000>;
+	regulator-always-on;
+	regulator-boot-on;
+};
+```
+
+A fixed regulator, with a range. `of_get_fixed_voltage_config` in
+[`sysdrv/source/kernel/drivers/regulator/fixed.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/regulator/fixed.c)
+takes a minimum equal to the maximum and refuses anything else:
+
+```
+[    0.051502] reg-fixed-voltage vdd-arm: Fixed regulator specified with variable voltages
+[    0.051535] reg-fixed-voltage: probe of vdd-arm failed with error -22
+```
+
+That is all the kernel prints, 0.05 s into the log. The regulator never
+exists:
+
+```sh
+ls /sys/bus/platform/drivers/reg-fixed-voltage/   # vcc-1v8 vcc-3v3, no vdd-arm
+```
+
+`dt_cpufreq_early_init` in
+[`sysdrv/source/kernel/drivers/cpufreq/cpufreq-dt.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/cpufreq/cpufreq-dt.c)
+asks for the CPU's supply through `dev_pm_opp_set_regulators`. Read from the
+code: for a supply that is not there yet it gets `-EPROBE_DEFER`, which is
+the one error it does not print, and the driver goes on the list above for
+good.
+
+The three voltage lines are what an adjustable supply takes. Rockchip's own
+board,
+[`sysdrv/source/kernel/arch/arm/boot/dts/rv1106-evb-v10.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106-evb-v10.dtsi),
+has them on a `pwm-regulator` from 0.724 to 1.078 V, where they are right.
+
+The same node, range included, is in four more of the vendor's RV1106 board
+files: 86Panel, Pi, Ultra and Zero. None of those was tried here.
+
+## The fix
+
+It is not ours. It is
+[pull request 305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305) to
+the SDK's repository, by Kun-Yi Chen, open since July 2025; we took it
+unchanged. In the board's file, shortened here:
+
+```dts
+vdd_arm: vdd-arm {
+	compatible = "regulator-fixed";
+	regulator-name = "vdd_arm";
+	regulator-always-on;
+	regulator-boot-on;
+	regulator-min-microvolt = <900000>;
+	regulator-max-microvolt = <900000>;
+};
+
+&cpu0_opp_table {
+	opp-408000000  { opp-microvolt = <900000 900000 900000>; };
+	opp-600000000  { opp-microvolt = <900000 900000 900000>; };
+	opp-816000000  { opp-microvolt = <900000 900000 900000>; };
+	opp-1104000000 { opp-microvolt = <900000 900000 900000>; };
+	opp-1200000000 { opp-microvolt = <900000 900000 900000>; };
+	/delete-node/ opp-1296000000;
+	/delete-node/ opp-1416000000;
+	/delete-node/ opp-1512000000;
+	/delete-node/ opp-1608000000;
+};
+```
+
+The second half goes with the first. `cpu0_opp_table` in
+[`sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi)
+asks for 0.85 V up to 1200 MHz and more above that. Read from the code:
+`_opp_supported_by_regulators` in
+[`sysdrv/source/kernel/drivers/opp/core.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/opp/core.c)
+turns off a rate whose voltage the regulator cannot give, and a 0.9 V
+regulator gives 0.9 V. Only the two halves together were tried.
+
+## Trying it without a whole reflash
+
+```sh
+./build.sh kernel
+```
+
+rebuilds `boot.img`, which holds the kernel and the device tree. Before
+flashing, read back what was built, with the `dtc` the kernel build made:
+
+```sh
+dtc -I dtb -O dts rv1106g-your-board.dtb | grep -A8 'vdd-arm {'
+```
+
+`0xdbba0` is 900000. Then write `boot.img` to the `boot` partition alone, by
+whatever path your board updates; ours went alone in an update package, as in
+[the post on updates](recovery-updates.md). The kernel is built from the same
+source and configuration as the one it replaces, so the modules already on
+the board still load: the camera came up as before.
+
+## What the rates are
+
+With the fix:
+
+```sh
+cd /sys/devices/system/cpu/cpu0/cpufreq
+cat scaling_driver                   # cpufreq-dt
+cat scaling_governor                 # ondemand
+cat scaling_available_frequencies    # 408000 600000 816000 1104000 1200000
+```
+
+Set each rate by hand and time the same loop at each. Stop your application
+first; anything else running takes a larger share of a slower clock.
+
+```sh
+echo userspace > scaling_governor
+for f in 408000 600000 816000 1104000 1200000; do
+    echo $f > scaling_setspeed
+    a=$(cut -d' ' -f1 /proc/uptime)
+    awk 'BEGIN{for(i=0;i<1500000;i++);}'
+    b=$(cut -d' ' -f1 /proc/uptime)
+    echo "$f $(awk "BEGIN{print $b-$a}")"
+done
+echo ondemand > scaling_governor
+```
+
+| Rate set | `armclk` reads | Loop, three runs | Clock comes from |
+|---|---|---|---|
+| 408 MHz | 408000000 | 20.8 to 21.9 s | PLL |
+| 600 MHz | 600000000 | 14.2 to 14.9 s | PLL |
+| 816 MHz | 816000000 | 6.4 to 7.0 s | PVTPLL |
+| 1104 MHz | 1104000000 | 6.6 to 7.0 s | PVTPLL |
+| 1200 MHz | 1200000000 | 6.4 to 6.7 s | PVTPLL |
+
+From 408 to 600 MHz the time falls as it should. The top three are one
+speed, and by the loop that speed is 600 × 14.2 / 6.6, about 1290 MHz.
+
+The reason is `rv1106_cpuclk_rates` in
+[`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c).
+The last argument of each entry says where the CPU's clock comes from:
+
+```c
+RV1106_CPUCLK_RATE(1200000000, 2, 5, 1),
+RV1106_CPUCLK_RATE(1104000000, 2, 5, 1),
+...
+RV1106_CPUCLK_RATE(816000000, 1, 3, 1),
+RV1106_CPUCLK_RATE(696000000, 1, 3, 0),
+RV1106_CPUCLK_RATE(600000000, 1, 3, 0),
+RV1106_CPUCLK_RATE(408000000, 1, 1, 0),
+```
+
+`0` is the PLL, which makes the rate asked for. `1` is the CPU's PVTPLL: a
+ring oscillator in the chip that runs as fast as the silicon, the temperature
+and the core voltage let it. For every rate from 816 MHz up the kernel
+switches to that oscillator, and the rate in the entry is not given to it.
+
+The design changes speed by changing voltage. The stock table pairs each rate
+with one:
+
+| Rate | Voltage in `cpu0_opp_table` |
+|---|---|
+| up to 1200 MHz | 0.85 V |
+| 1296 MHz | 0.875 V |
+| 1416 MHz | 0.925 V |
+| 1512 MHz | 0.975 V |
+| 1608 MHz | 1.0 V |
+
+A board built for it has a supply the kernel can adjust, the `pwm-regulator`
+above. The Pro Max does not. Its schematic shows `VDD_ARM` taken from the
+0.9 V rail of a buck converter (U4) whose output is set by two feedback
+resistors, with no line from the chip to it. One voltage, so one speed, and
+1290 MHz at 0.9 V is near the table's 1296 MHz at 0.875 V.
+
+The oscillator can be read. `CPU_PVTPLL_OSC_CNT_AVG` in the same file is
+offset 0x4001c in the GRF, which `rv1106.dtsi` puts at 0xff000000; read from
+the code, `_grf_pvtpll_calibrate` compares it with a rate in MHz:
+
+```sh
+devmem 0xff04001c 32      # 0x00000501 to 0x00000514: 1281 to 1300
+```
+
+Which source is selected is bits 6:5 of `RV1106_CORECLKSEL_CON(0)`, at
+0xff3b8300: 0 is the PLL, 1 the PVTPLL.
+
+```sh
+devmem 0xff3b8300 32      # 0x1080 at 408 and 600; 0x10A0 or 0x1120 from 816 up
+```
+
+So before the fix, with `armclk` reading 1104 MHz, the board already ran at
+about 1290 MHz: a loop timed then takes the same time now. The fix changes
+nothing at the top. What it adds is the way down, to 408 and 600 MHz, and a
+governor to choose.
+
+## What the governor does with it
+
+Measured with a camera recording 1080p through the hardware encoder, a few
+minutes for each governor and twice each, the rate sampled every 10 s:
+
+| Load | Governor | Rates seen | CPU busy | SoC temperature |
+|---|---|---|---|---|
+| One frame a second, still scene | performance | 1200 MHz | 10 % | 51 to 52 °C |
+| One frame a second, still scene | ondemand | mostly 600 MHz | 15 % | 51 to 52 °C |
+| Full frame rate | performance | 1200 MHz | 20 % | about 56 °C |
+| Full frame rate | ondemand | 816 to 1200 MHz | 26 % | about 56 °C |
+
+At the full frame rate the two governors wrote the same number of frames in
+94 s: 2326 and 2327 under performance, 2325 and 2318 under ondemand.
+
+- **Busy goes up when the clock goes down.** It is the same work on a slower
+  clock, not a regression.
+- **No difference in temperature.** An idle core is already halted between
+  interrupts, so a lower clock saves only while there is work, and here there
+  is little. Power was not measured, only temperature.
+- **Under load ondemand goes to the top**, by any of its three names. A
+  CPU-bound job gets what it had before the fix.
+- Writing `performance` to `scaling_governor` gives the board's old
+  behaviour back.
+
+## Traps
+
+- **A driver waiting for another prints nothing.** Read
+  `/sys/kernel/debug/devices_deferred` before reading code.
+- **The log names the node, not the label.** `vdd-arm`, not `vdd_arm`.
+- **`armclk`, `scaling_cur_freq` and `cpuinfo_cur_freq` report the table's
+  number.** None of them is the oscillator's speed.
+- **Three rates, one speed.** A governor stepping among 816, 1104 and
+  1200 MHz changes nothing. A table with one of them would do the same; that
+  was not tried.
+- **Going faster is not a software change.** Putting the deleted rates back
+  would add names, not speed. The speed is set by the two resistors.
+- **The load average is not the CPU's load here.** It read about 10 with the
+  CPU two thirds idle; why was not looked into. Use `top` or `/proc/stat`.
+
+## Checks
+
+- `ls /sys/bus/platform/drivers/reg-fixed-voltage/` lists `vdd-arm`.
+- `cat /sys/kernel/debug/devices_deferred` is empty.
+- `scaling_available_frequencies` lists the rates.
+- `grep -A2 vdd_arm /sys/kernel/debug/regulator/regulator_summary` shows
+  900mV.
+- The timed loop gives two speeds below and one above.
+- Whatever your application must not lose, here frames, counted under both
+  governors.
+
+All of these were done here. Not done: a run longer than a few minutes; a
+CPU-bound load other than the loop; power drawn, as opposed to temperature;
+the four other boards with the same node; the regulator's half of the fix
+without the table's. Also not looked into: why the oscillator's counter moved
+between 1281 and 1300, and the calibration in
+`rockchip_rv1106_pvtpll_calibrate`, which looks for a clock named
+`cpu_pvtpll` whose node in `rv1106.dtsi` is disabled.
