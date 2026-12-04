@@ -541,7 +541,7 @@ static void *record_thread(void *arg)
      *   idle   : advances by real_elapsed × fps_low/fps_high  → compressed by
      *            fps_high/fps_low (time-lapse); playback frame rate stays fps_high.
      * Everything is derived from the hardware PTS, so it stays correct even if the
-     * sensor under-runs (e.g. 27 fps instead of 30). See docs/adaptive-timelapse-pts.md. */
+     * sensor under-runs (e.g. 27 fps instead of 30). See docs/design/adaptive-timelapse-pts.md. */
     int64_t pts          = 0;    // synthesized timeline PTS (us), fed to the encoder
     int64_t last_kept_hw = -1;   // hw PTS (us) of the previous *kept* frame
     int64_t next_keep_hw = 0;    // hw PTS deadline for the next keep (rate limiter)
@@ -567,7 +567,7 @@ static void *record_thread(void *arg)
          * startup): the rewritten PTS already presents fps_high to the rate control,
          * so it needs no per-transition retune. Experiment confirmed a lower declared
          * fps only inflates idle segments (~1.5x) with no benefit, and per-transition
-         * SetChnAttr conflicts with the VENC guide §6.7. See docs/adaptive-timelapse-pts.md. */
+         * SetChnAttr conflicts with the VENC guide §6.7. See docs/design/adaptive-timelapse-pts.md. */
 
         /* Keep gate: a hw-PTS rate limiter that downsamples the sensor to target_fps.
          * Always keep the first frame and the first frame after a mode switch. */

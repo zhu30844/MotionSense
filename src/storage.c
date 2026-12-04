@@ -188,7 +188,7 @@ static int hls_create(writer_state_t *ws)
     ws->m3u = hls_m3u8_create(0, 3);
     /* duration=0 → libhls cuts a segment on every keyframe (length follows the
      * encoder GOP). Bounds power-loss to one open segment (~one GOP); the open
-     * segment is buffered in RAM until it is cut. See docs/adaptive-timelapse-pts.md. */
+     * segment is buffered in RAM until it is cut. See docs/design/adaptive-timelapse-pts.md. */
     ws->hls = hls_media_create((int64_t)g_cfg.storage.hls_duration_s * 1000, hls_cb, ws->m3u);
     ws->ts_idx = 0;
     if (!ws->hls || !ws->m3u)

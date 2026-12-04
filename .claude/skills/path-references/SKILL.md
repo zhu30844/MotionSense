@@ -6,7 +6,7 @@ description: Use when creating, renaming, moving or deleting a file or directory
 # Path references
 
 Paths are cited from more places than `#include`: comments such as
-`See docs/adaptive-timelapse-pts.md` in `src/media.c`, doc links, and anchors
+`See docs/design/adaptive-timelapse-pts.md` in `src/media.c`, doc links, and anchors
 like `docs/BUILD.md#the-sd-card`. The compiler checks includes; nothing
 checked the rest. `media.c` and `storage.c` cited the time-lapse design note
 for months before it existed.
