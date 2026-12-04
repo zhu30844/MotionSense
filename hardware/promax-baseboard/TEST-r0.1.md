@@ -42,12 +42,37 @@ The values above use this formula. It was in #45 and left main with the revert.
 
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 
-Tested to learn what the hardware can do, not as a MotionSense feature. The driver and config live on the SDK's local `hardware-test` branch, which is not pushed.
+Tested to learn what the hardware can do, not as a MotionSense feature. The driver and config are on the SDK fork's `hardware-test` branch, kept as a backup and not merged.
+
+On the baseboard's Pro Max, remotely:
 
 - The card comes up as SDIO 024C:B723 at 50 MHz. The kernel's staging r8723bs driver works with `rtlwifi/rtl8723bs_nic.bin` linked to `rtl8723bu_nic.bin`.
 - Client, to the home router: 72.2 Mbit/s link; iperf3 about 33 Mbit/s PC to board and 6 to 7 Mbit/s board to PC, varying a lot. Turning power saving off made no clear difference.
 - Hotspot (channel 6, WPA2): a phone joined at -41 dBm, got 192.168.4.100, and played recordings through the web page at about 1.2 Mbit/s with no errors. AP mode needs wpa_supplicant built with `BR2_PACKAGE_WPA_SUPPLICANT_AP_SUPPORT`.
-- dhcpcd also manages wlan0, alongside the script that starts the card.
+- dhcpcd also manages wlan0, alongside the script that starts the card. A `denyinterfaces wlan0` line in `dhcpcd.conf` stops that.
+
+That hotspot ran without the fix below, so it was sending no beacons; the phone held on regardless.
+
+Later the same day, on a second Pro Max with no baseboard, with a rooted Android phone and a workstation's Intel card as clients, 1 to 3 m away:
+
+- **The hotspot sent no beacons.** Passive scans from the phone heard the board 0 times in 40, against 36 in 40 for a router used as control. The workstation reported beacon loss 2 s after joining and dropped every 10 to 25 s. The phone held on by probing, but TCP from the board stalled for seconds and the phone dropped.
+- **Cause:** the r8723bs driver starts beaconing only when the beacon carries no WPS element, and wpa_supplicant's AP mode adds one by default.
+- **Fix:** `wps_disabled=1` in the network block of the hotspot's configuration. Nothing is rebuilt.
+- Not the cause, each tried: the channel, Bluetooth coexistence, the driver's power saving, the antenna count, the CPU governor, heat (a fan on the board), and a router 2 to 3 m away on channel 1.
+
+| Hotspot, link 72.2 Mbit/s, signal -42 to -46 dBm | Without the fix | With `wps_disabled=1` |
+|---|---|---|
+| Passive scans that hear a beacon | 0 of 40 | 14 of 15 |
+| Workstation stays joined | drops every 10 to 25 s | 111 s, beacon loss 0 |
+| TCP phone to board | 33 to 37 Mbit/s, stalls, drops | 42 Mbit/s median over 120 s |
+| UDP board to phone, 45 Mbit/s offered | link lost after 13 s | 45 Mbit/s for 30 s |
+| TCP board to workstation (over ssh) | could not hold the link | 36 Mbit/s, steady |
+| TCP board to phone | bursts, then drops | about 14 Mbit/s, dips of 1 s |
+
+- The last row is the same with the phone's power saving on or off, and the workstation gets 36 Mbit/s in that direction, so it looks like this phone's side. Not looked into.
+- As a client of the phone's own hotspot the board was stable without any fix: TCP about 19 Mbit/s out and 21 in over 2 minutes each.
+
+How it was found, with the commands: [the post on the hotspot](../../blog/wifi-hotspot-beacons.md).
 
 ## Recordings
 

@@ -6,3 +6,5 @@ hls.js                                          # browser library name (agent/in
 config.yaml                                     # the 1.x configuration file, replaced by config.json (docs/ROADMAP.md)
 ethaddr.txt                                     # a file on the board, in /userdata (docs/events.md)
 sysdrv/source/buildroot/buildroot-2023.02.6/configs  # extracted by the SDK build, never tracked (docs/BUILD.md)
+ap.conf                                         # wpa_supplicant's hotspot configuration, a file on the board (blog/wifi-hotspot-beacons.md)
+dhcpcd.conf                                     # a file in the image's /etc, from buildroot's dhcpcd (blog/wifi-hotspot-beacons.md)
