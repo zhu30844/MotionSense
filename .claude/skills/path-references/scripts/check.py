@@ -175,6 +175,14 @@ def in_super(p):
     return SUPER_TREE.exists(p)
 
 
+def link_resolves(target, from_file):
+    """A Markdown link is followed from the file it is in, and nowhere else."""
+    joined = posixpath.normpath(posixpath.join(posixpath.dirname(from_file), target.rstrip("/")))
+    if TREE.exists(joined) or joined == ".":
+        return True
+    return bool(SUPER_TREE) and in_super(posixpath.join(SUB_PREFIX, joined))
+
+
 def is_code(f):
     return bool(CODE_EXT.search(f)) or posixpath.basename(f) in CODE_NAMES
 
@@ -256,8 +264,8 @@ def check_refs():
                         if re.match(r"([a-z][\w+.-]*:|#)", target, re.I):
                             continue
                         bare = unquote(re.sub(r"[#?].*$", "", target))
-                        if bare:
-                            report(bare, "broken link", i)
+                        if bare and bare not in ALLOWED and not link_resolves(bare, f):
+                            problems.append(f"{f}:{i + 1}  broken link {bare}")
                 texts.append((i, MD_LINK.sub("", line), in_fence))
         else:
             texts = [(i, t, False) for i, t in comments(lines, f)]

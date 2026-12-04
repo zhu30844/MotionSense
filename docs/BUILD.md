@@ -1,4 +1,4 @@
-# Building and installing MotionSense
+# How MotionSense is built
 
 Last edited: 2026-12-05
 
@@ -13,43 +13,12 @@ Two things get built: `MotionSense`, the C daemon, and `motionsense-agent`,
 the Go HTTP UI/API under `agent/`. Both land in `/oem/usr/bin` and are started
 by the same init script.
 
-This file is about building. What the image is like once it runs, from where
-things are on the device to partitions and updates, is under
-[`design/`](design/README.md); making a release is in
-[RELEASING.md](RELEASING.md); the loop on a running board is in
+This file is about how the build works and how the SDK is laid out. What to
+type, from building and flashing an image to making a release, is under
+[`manual/`](manual/README.md). What the image is like once it runs, from
+where things are on the device to partitions and updates, is under
+[`design/`](design/README.md). The loop on a running board is in
 [DEVNOTES.md](DEVNOTES.md).
-
----
-
-## Quick start
-
-```bash
-git clone --recurse-submodules git@github.com:zhu30844/luckfox-pico-sdk.git
-cd luckfox-pico-sdk
-printf '9\n15\n' | ./build.sh lunch     # hardware "custom" -> MotionSense
-./build.sh                              # ~20 min cold, minutes warm
-
-adb reboot loader                       # put the board in maskrom/loader mode
-./rkflash.sh update
-```
-
-`upgrade_tool` segfaults on some hosts and runs correctly inside the
-devcontainer, so flash from there if `./rkflash.sh` dies. It also segfaults
-when it cannot open the board: in Maskrom mode the USB node is `root:root`
-0664 unless the host has a udev rule, which is why `dev` in the devcontainer
-is in group `root`. `rkflash.sh`'s
-single-partition targets (`boot`, `rootfs`, ...) do not upload the loader
-first and fail with "parameter is invalid"; `update` is the working path.
-
-The image is `output/image/update.img`, with a timestamped copy under
-`IMAGE/IPC_SPI_NAND_BUILDROOT_RV1106_MOTIONSENSE_<date>_RELEASE_TEST/`.
-
-Submodules nest two deep — this app under the SDK, and media-server under this
-app — so `--recurse-submodules` is not optional. On an existing checkout:
-`git submodule update --init --recursive`.
-
-The SDK fork has a devcontainer with all of this set up; see *Development
-container* in the [README](../README.md#development-container).
 
 ---
 
@@ -290,52 +259,6 @@ inside the buildroot tree, which is how a single package gets debugged; the
 vendor base pinned it at 4 and the fragment sets it to 0 (one job per CPU
 plus one).
 
-### Building only this app
-
-```bash
-cd project/app/motionsense
-make            # both binaries, staged into project/app/out
-make c-daemon   # C only
-make go-agent   # Go only
-make clean
-make info       # prints the resolved toolchain / media / output paths
-```
-
-`go-agent` depends on `c-daemon` purely for ordering: `Makefile.param` sets
-`MAKEFLAGS += -j`, and without the dependency the two race and
-`MAROC_STRIP_DEBUG_SYMBOL` can catch a half-written agent binary.
-
-Then `./build.sh firmware` from the SDK root to repack images.
-
-### What earlier builds leave behind
-
-Two directories keep what earlier builds put in them, so a file an app no
-longer installs is still packaged: `project/app/out`, where the apps install,
-and `output/out/oem`, where the oem partition is put together. After changing
-`RK_APP_TYPE`, or dropping a file from what is installed, run
-`./build.sh clean app` and delete `output/out/oem` before building. Leaving
-out the second kept rkipc's `RkLunch-stop.sh`, a font and two libraries in an
-image built without rkipc. CI builds from an empty tree and is not affected.
-
-### Standalone (no image, just the binary)
-
-```bash
-cd project/app/motionsense
-cmake -S . -B build && cmake --build build -j
-```
-
-The toolchain is resolved in this order: an explicit `-DCMAKE_C_COMPILER`
-(what the SDK build passes), then `$LF_TOOLCHAIN`, then
-`../../../tools/linux/toolchain/...` relative to this tree's place inside the
-SDK. It is no longer vendored here.
-
-A standalone build also needs Rockchip's libraries under `vendor/`, which are not in the repository — see
-*Rockchip libraries* below. Populate it once with:
-
-```bash
-./scripts/sync-vendor.sh            # or: ./scripts/sync-vendor.sh <sdk-path>
-```
-
 ### The Go agent
 
 ```
@@ -481,11 +404,6 @@ resolve names against the board config's own directory, and `post_overlay()`
 guards with `[ -d ]`, skipping a missing overlay silently. Without them the
 build succeeds while dropping the vendor init scripts from the image.
 
-The board config is not in `./build.sh lunch`'s numbered menu — that list is
-hardcoded in `build.sh`. Pick it through the last entry, `custom`, which lists
-everything matching `BoardConfig_*/BoardConfig*.mk`. The index (15 above) will
-shift if board configs are added or removed.
-
 ### Device tree
 
 `rv1106g-motionsense-pro-max.dts` includes the vendor `rv1106-luckfox-pico-pro-max-ipc.dtsi`
@@ -520,27 +438,6 @@ Turning a package **off** takes more than listing it. A `# BR2_X is not set`
 line appended after the base defconfig is read as a comment and changes
 nothing, so `gen-buildroot-defconfig.sh` deletes the enabling line from the
 base instead.
-
-Buildroot also never removes what a deselected package already installed.
-`output/target/` is built up incrementally, so those files stay and are packed
-into `rootfs.tar` even though the package is no longer built — deselecting ntp
-left `/usr/sbin/ntpd` and `/etc/init.d/S49ntp` in the image. On an existing
-tree, force the target to be rebuilt:
-
-```bash
-cd sysdrv/source/buildroot/buildroot-2023.02.6 && make target-finalize && make
-```
-
-A clean checkout never sees this: the package is simply never built.
-
-The `sysdrv/Makefile` defconfig copy runs only when buildroot has not been
-extracted yet. After changing `motionsense_defconfig` on an existing tree,
-copy it in manually; otherwise the build uses a stale one:
-
-```bash
-cp sysdrv/tools/board/buildroot/*_defconfig \
-   sysdrv/source/buildroot/buildroot-2023.02.6/configs/
-```
 
 ---
 

@@ -1,0 +1,12 @@
+# MotionSense manual
+
+Last edited: 2026-12-05
+
+What to type, and in what order: building and flashing an image, building
+only the app, what to do after buildroot's configuration changes, making a
+release. How the build works and how the SDK is laid out is in
+[BUILD.md](../BUILD.md).
+
+## Index
+
+TODO

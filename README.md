@@ -149,8 +149,8 @@ whole SDK:
 
 **<https://github.com/zhu30844/luckfox-pico-sdk>**
 
-The commands, from the clone to the flash, are under *Quick start* in
-[docs/BUILD.md](docs/BUILD.md#quick-start).
+The commands, from the clone to the flash, are in
+[docs/manual/build-and-flash.md](docs/manual/build-and-flash.md).
 
 ### Development container
 
@@ -163,9 +163,10 @@ Editing this app means editing `project/app/motionsense` inside that workspace.
 Building on the host works too — `./build.sh` puts the toolchain on `PATH`
 itself — provided the SDK's build dependencies are installed.
 
-[docs/BUILD.md](docs/BUILD.md) covers the build chain and the board
-configuration. [docs/design/](docs/design/README.md) covers what is on the
-device once it runs. [docs/DEVNOTES.md](docs/DEVNOTES.md) covers working on
+[docs/manual/](docs/manual/README.md) has what to type: building, flashing,
+releasing. [docs/BUILD.md](docs/BUILD.md) covers how the build works and how
+the SDK is laid out. [docs/design/](docs/design/README.md) covers what is on
+the device once it runs. [docs/DEVNOTES.md](docs/DEVNOTES.md) covers working on
 the board: how to connect to it, what to do when a link drops, and the bugs
 that present as something else.
 

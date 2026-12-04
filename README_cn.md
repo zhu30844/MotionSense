@@ -94,7 +94,7 @@
 
 **<https://github.com/zhu30844/luckfox-pico-sdk>**
 
-从克隆到烧录的命令，见 [docs/BUILD_cn.md](docs/BUILD_cn.md#快速开始) 的*快速开始*一节。
+从克隆到烧录的命令，见 [docs/manual/build-and-flash_cn.md](docs/manual/build-and-flash_cn.md)。
 
 ### 开发容器
 
@@ -102,7 +102,7 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 修改这个应用，就是在那个工作区里修改 `project/app/motionsense`。直接在主机上构建也可以—— `./build.sh` 会自己把工具链加进 `PATH`——前提是装好了 SDK 的构建依赖。
 
-[docs/BUILD_cn.md](docs/BUILD_cn.md) 讲构建链和板级配置。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/DEVNOTES_cn.md](docs/DEVNOTES_cn.md) 讲在板子上干活：怎么连上它、链路断了怎么办，以及那些看起来像别的问题的 bug。
+[docs/manual/](docs/manual/README_cn.md) 里是要敲的命令：构建、烧录、发布。[docs/BUILD_cn.md](docs/BUILD_cn.md) 讲构建的原理和 SDK 的结构。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/DEVNOTES_cn.md](docs/DEVNOTES_cn.md) 讲在板子上干活：怎么连上它、链路断了怎么办，以及那些看起来像别的问题的 bug。
 
 ## 已知问题
 
