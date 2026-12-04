@@ -24,6 +24,7 @@ python3 .claude/skills/path-references/scripts/check.py            # all checks
 python3 .claude/skills/path-references/scripts/check.py --refs     # paths and links
 python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
 python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
+python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in DEVNOTES
 ```
 
 Run it from anywhere inside the MotionSense checkout. It exits 1 when it
@@ -63,6 +64,11 @@ What each check reports:
   Release notes under `docs/releases/` are published as they stand, so
   they have no title, date or link line: they need the pair, the same
   headings and the same fences, nothing more.
+- **`--tables`**: prose in `docs/DEVNOTES.md` or its Chinese copy. Below
+  the first section heading the notes are headings and table rows only:
+  one row for each thing that cost time to find. How it was found, when
+  that is worth telling, is a post in `docs/blog/`, and the row links to
+  it.
 
 Not checked: `3rdparty/`, `vendor/`, the vendored Video.js tree, minified
 files, and this skill's own files.

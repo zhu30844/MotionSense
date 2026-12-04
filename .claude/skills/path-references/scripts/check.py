@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check that paths cited in docs and comments exist, that Markdown anchors
-resolve, and that every English doc and its Simplified Chinese twin agree.
+resolve, that every English doc and its Simplified Chinese twin agree, and
+that the development notes hold only tables.
 
 Standard library only, so it runs unchanged on the host and in the SDK
 devcontainer (which has python3 but no node). Run from anywhere inside the
@@ -10,6 +11,7 @@ MotionSense checkout:
     python3 .claude/skills/path-references/scripts/check.py --refs     # paths and links
     python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
     python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
+    python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in DEVNOTES
 
 Exits 1 when it reports anything.
 """
@@ -432,6 +434,28 @@ def check_pairs():
     return problems
 
 
+TABLES_ONLY = ("docs/DEVNOTES.md", "docs/DEVNOTES_cn.md")
+
+
+def check_tables():
+    """The development notes hold rows, not prose: between their first section
+    heading and the closing rule, a line is a heading, a table row or blank.
+    How a thing was found is a post in docs/blog/."""
+    problems = []
+    for f, lines in sources():
+        if f not in TABLES_ONLY:
+            continue
+        inside = False
+        for i, line in enumerate(lines):
+            if line.startswith("## "):
+                inside = True
+            elif line.strip() == "---":
+                inside = False
+            elif inside and line.strip() and not line.startswith(("#", "|")):
+                problems.append(f"{f}:{i + 1}  prose in a tables-only document: {line.strip()[:40]}")
+    return problems
+
+
 def sort_key(problem):
     loc = problem.split()[0]
     f, _, line = loc.rpartition(":")
@@ -442,6 +466,7 @@ CHECKS = [
     ("--refs", "Path references", check_refs),
     ("--anchors", "Anchors", check_anchors),
     ("--pairs", "English/Chinese pairs", check_pairs),
+    ("--tables", "Tables-only documents", check_tables),
 ]
 
 

@@ -4,11 +4,9 @@
 
 最后编辑：2026-12-05
 
-在这块板子上干活学到的东西。之所以记录下来，是因为每一条都花了时间才弄清：看起来像别的问题的 bug，CPU 的实际速度，以及至今没有解释的现象。怎么连接板子、怎么往上推文件、怎么重刷，在 [`manual/`](manual/README_cn.md) 里。
+每一件花了时间才弄清的事占一行：看到了什么，实际是什么，怎么修的。这里没有比一行更长的东西。一件事是怎么查出来的，如果值得讲，就写成 [`blog/`](blog/README_cn.md) 里的一篇。
 
 ## 值得记住的 bug
-
-下面每一条的表现都与其原因不同。
 
 | 现象 | 原因 | 修复 |
 |---|---|---|
@@ -24,29 +22,13 @@
 | 刚烧录、插着空白卡的板子显示“Failed to load motion data”，连接被直接断开而不是得到响应 | agent 在启动时以 mode=ro 打开 VideoMetadata.db，文件不存在时失败；守护进程只在第一个分段时才创建它，由此产生的 nil *Storage 传到了处理函数中并被解引用 | 首次使用时再连接，文件不存在时返回空日历 — `dceebcc` |
 | 开机后只有 agent 在跑，预览永远转圈，`/api/status` 里 `frameFlow:false`，守护进程日志停在 `sqlite exec: database is locked` → `storage_init failed` | 两个进程开机同时打开 `VideoMetadata.db`，agent 带 5 s busy_timeout，守护进程没有，碰到锁立刻 `SQLITE_BUSY`，退出后无人重启 | 守护进程打开数据库时也设 `sqlite3_busy_timeout(5000)` |
 | `/sys/devices/system/cpu/cpufreq/` 是空的，CPU 时钟从不变化，而 cpufreq 的驱动都编进了内核 | 厂商 dts 给固定稳压器 `vdd_arm` 写了 0.8 到 1.0 V 的范围。`reg-fixed-voltage` 在日志 0.05 s 处拒绝了它（`vdd-arm: Fixed regulator specified with variable voltages`），之后 `cpufreq-dt` 一直在等它的供电，不再有任何输出；它列在 `/sys/kernel/debug/devices_deferred` 里 | 稳压器和 OPP 都设为 0.9 V — `11cf11459`（SDK） |
-
-## CPU 的实际速度
-
-`armclk` 和 `scaling_cur_freq` 报出的频率只是标称值，不是实际速度：
-
-- 在 `rv1106_cpuclk_rates`（`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`）里，816 MHz 及以上的每一档都选用 CPU 的 PVTPLL，这是一个环形振荡器，速度跟着核心电压走。只有 408 和 600 MHz 来自锁相环。
-- Pro Max 的 `VDD_ARM` 由一个降压芯片供电，反馈电阻把它定在 0.9 V（原理图里的 U4）。软件改不了这个电压，所以振荡器只有一个速度。
-- 这个速度约为 1290 MHz：振荡器的计数器（GRF 偏移 0x4001c，单位 MHz）读数为 1281 到 1300，以 600 MHz 档为基准的循环计时也得到同样的结果。
-
-cpufreq 正常工作时（`11cf11459`，SDK）调速器是 ondemand：轻载时降到 408 或 600 MHz，没有哪一档比以前更快。实测数据，以及这是怎么查出来的，见[讲 CPU 调频的那篇](blog/cpu-frequency_cn.md)。
+| `armclk` 读数是 1104 或 1200 MHz，但 816、1104 和 1200 MHz 跑同一个循环用时相同 | 816 MHz 及以上，CPU 的时钟来自它的 PVTPLL，一个速度跟着核心电压走的环形振荡器，而这块板子把电压定在 0.9 V：不管设哪一档都是约 1290 MHz。只有 408 和 600 MHz 来自锁相环 | 不需要修；速度要测，不要读。[讲 CPU 调频的那篇](blog/cpu-frequency_cn.md) |
 
 ## 未解之谜
 
-有一次会话结束时，SPI NAND 和 SD 控制器同时超时：
-
-```
-rockchip-sfc ffac0000.spi: wait sfc idle timeout
-ubi0 error: ubi_io_read: error -5 while reading 188 bytes from PEB 413
-dwmmc_rockchip ffaa0000.mmc: DTO timeout when already completed
-mmc1: tried to HW reset card, got error -110
-```
-
-agent 由于已经常驻内存，仍在继续响应。断电重启后问题消失，下一次启动没有出现存储错误。在此之前的会话中，曾对一个正在写卡的守护进程反复执行 `killall -9`，但这只是相关性，不是诊断。记录在此，以防再次出现。
+| 现象 | 已知的情况 | 怎么消失的 |
+|---|---|---|
+| SPI NAND 和 SD 控制器同时超时，出现过一次：`rockchip-sfc ffac0000.spi: wait sfc idle timeout`、`ubi0 error: ubi_io_read: error -5 while reading 188 bytes from PEB 413`、`dwmmc_rockchip ffaa0000.mmc: DTO timeout when already completed`、`mmc1: tried to HW reset card, got error -110`。agent 由于已经常驻内存，仍在继续响应 | 在此之前的会话中，曾对一个正在写卡的守护进程反复执行 `killall -9`。这只是相关性，不是诊断 | 断电重启；下一次启动没有出现存储错误 |
 
 ---
 
