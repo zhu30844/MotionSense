@@ -6,7 +6,7 @@
 
 #define MS_PATH_MAX 256
 
-/* What this board has. Read once from the board file; see docs/BUILD.md. */
+/* What this board has. Read once from the board file; see docs/design/board-file.md. */
 typedef struct {
     char storage_root[MS_PATH_MAX];
     bool storage_removable;   /* a mount point that may be absent */

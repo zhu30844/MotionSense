@@ -2,7 +2,7 @@
 
 [English](ROADMAP.md) | 简体中文
 
-最后编辑：2026-12-04
+最后编辑：2026-12-05
 
 ## 2.0 里程碑
 
@@ -22,8 +22,8 @@
 - [x] 看门狗，只由录制进程来喂
 
 ### 升级
-- [x] 带 `misc`、`recovery` 和能放下升级包的 `userdata` 的分区表，在 2.0 发布前就位：以后再改就要再重刷一次。见 [BUILD_cn.md](BUILD_cn.md#分区) 的*分区*一节
-- [x] 通过 recovery 升级：上传的升级包在重启后刷入，中途掉电的刷写会从头再来。见 [BUILD_cn.md](BUILD_cn.md#升级) 的*升级*一节
+- [x] 带 `misc`、`recovery` 和能放下升级包的 `userdata` 的分区表，在 2.0 发布前就位：以后再改就要再重刷一次。见 [partitions_cn.md](design/partitions_cn.md)
+- [x] 通过 recovery 升级：上传的升级包在重启后刷入，中途掉电的刷写会从头再来。见 [updates_cn.md](design/updates_cn.md)
 - [ ] 升级接口提供给用户之前先有登录：现在任何能访问 agent 的人都能给板子刷固件
 - [x] `/api/status` 和状态页面上的版本号：看版本号就知道升级有没有成功
 - [ ] 升级页面

@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-最后编辑：2026-11-27
+最后编辑：2026-12-05
 
 > **状态。** 要使用 MotionSense，请用 [v1 的发布版本](https://github.com/zhu30844/MotionSense/releases)，或者切到 [`1.x` 分支](https://github.com/zhu30844/MotionSense/tree/1.x)。`main` 分支正在向 2.0 重构，在 2.0 发布之前不保证功能可用。
 
@@ -41,7 +41,7 @@
 ## 要求
 
 - Luckfox Pico Pro Max，SPI NAND 启动
-- 一张 **ext4** 格式的 SD 卡。不能带 `orphan_file` 特性——5.10 内核无法以读写方式挂载。见 [docs/BUILD_cn.md](docs/BUILD_cn.md#sd-卡)。
+- 一张 **ext4** 格式的 SD 卡。不能带 `orphan_file` 特性——5.10 内核无法以读写方式挂载。见 [docs/design/sd-card_cn.md](docs/design/sd-card_cn.md)。
 - 足够存下你想保留的录像的卡。剩余空间低于 `storage.disk_free_min_mb`（默认 2 GB）时，会删除最早的一天来腾空间；录像本身从不停止。
 - x86-64 Linux 主机
 
@@ -84,9 +84,9 @@
 
 两者通过 unix socket（`/tmp/motionsense-stream.sock`）通信，这让划分保持干净：守护进程挂掉不会带走 Web 界面，agent 重启也不会打断录像。
 
-配置是 SD 卡上的一个 `config.json`。首次启动时守护进程按默认值写出，之后不再覆盖，所以一张空卡照样能录。各个键见 [docs/BUILD_cn.md](docs/BUILD_cn.md#配置)。
+配置是 SD 卡上的一个 `config.json`。首次启动时守护进程按默认值写出，之后不再覆盖，所以一张空卡照样能录。各个键见 [docs/design/configuration_cn.md](docs/design/configuration_cn.md)。
 
-`S99motionsense` 启动两个进程；镜像里没有原厂的 `rkipc` 程序。两个进程各自等待 SD 卡挂载，退出后会被重新启动；录制进程不再存下帧时，硬件看门狗会让板子复位。细节见 [docs/BUILD_cn.md](docs/BUILD_cn.md#进程监管)。这个脚本随镜像一起安装，所以刷好的板子第一次开机就开始录像，无需安装、无需配置。
+`S99motionsense` 启动两个进程；镜像里没有原厂的 `rkipc` 程序。两个进程各自等待 SD 卡挂载，退出后会被重新启动；录制进程不再存下帧时，硬件看门狗会让板子复位。细节见 [docs/design/supervision_cn.md](docs/design/supervision_cn.md)。这个脚本随镜像一起安装，所以刷好的板子第一次开机就开始录像，无需安装、无需配置。
 
 ## 构建
 

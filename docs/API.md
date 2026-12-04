@@ -1,6 +1,6 @@
 # The agent's URLs
 
-Last edited: 2026-11-25
+Last edited: 2026-12-05
 
 What the agent serves, and the rules a new route or field follows. The routes
 are registered in `agent/internal/server/server.go`.
@@ -46,7 +46,7 @@ shows goes in the URL so that it can be bookmarked: `/#/playback/2026-11-22`.
 - `PUT /api/update` replaces the system. The body is the tar itself, not a
   form. A package that is turned down gets 422 with the reason as text; 409
   means an update is already under way, 501 that this is the simulator. It
-  has no authentication: see *Updates* in [BUILD.md](BUILD.md#updates).
+  has no authentication: see [updates.md](design/updates.md).
 - `POST /api/stream` starts a viewer. The body is the browser's SDP offer as
   text and the response, 201, is the agent's answer, with every address the
   board can be reached at already in it: one exchange, nothing to follow.

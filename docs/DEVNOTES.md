@@ -1,6 +1,6 @@
 # Development notes
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 Working practices for this board, recorded because each one cost time to
 establish. Build and configuration details are in [BUILD.md](BUILD.md); this
@@ -49,7 +49,7 @@ that segfaulted at start — the push had reported success.
 
 A killed program is also started again within seconds, and a killed daemon
 leaves the watchdog running: the board resets unless the new one is feeding
-it within about 45 seconds. See [BUILD.md](BUILD.md#supervision).
+it within about 45 seconds. See [supervision.md](design/supervision.md).
 
 ## Verify a push by checksum
 
@@ -60,6 +60,45 @@ adb push project/app/out/bin/motionsense-agent /oem/usr/bin/motionsense-agent
 adb shell 'sync; md5sum /oem/usr/bin/motionsense-agent'
 md5sum project/app/out/bin/motionsense-agent
 ```
+
+## Pushing to a running board over adb
+
+`ms`, at the top of this repository, holds the day-to-day commands. Run it
+with no arguments for the list:
+
+```
+./ms status     what is running, safe mode, boot count, storage, clock
+./ms logs       follow the system log, the agent's and the vendor libraries'
+./ms deploy     build both programs and the web pages, push them, restart
+./ms time       set the board's clock and RTC from this machine
+./ms sim        the simulator and the web dev server together
+```
+
+It works from the host or from inside the devcontainer: started on the host,
+it moves itself into the container. adb is only ever used from the container,
+because the board belongs to whichever adb server started first, and a server
+on the host would leave the container's unable to see it. If the board does
+not show up, run `adb kill-server` on the host.
+
+`ms deploy` pushes no libraries, so the device must already carry them.
+Images built before the switch to buildroot-provided libraries have no
+`libsqlite3.so.0` or `libcjson.so.1`, and the daemon will not start. Flash
+`update.img` once on such a device, after which `ms deploy` works.
+
+## Reflashing just the app
+
+The app is on its own partition, so iterating does not need a full reflash:
+
+```bash
+./rkflash.sh oem
+```
+
+`rkflash.sh` also accepts `boot`, `rootfs`, `userdata`, `uboot`, `loader`,
+`update`, `erase`.
+
+Pushing the binary over adb and restarting the service is faster still. Stop
+the service first: a program that is only killed is started again while the
+push is still writing.
 
 ## Containers as a toolbox
 
@@ -90,7 +129,7 @@ Each of these presents as something other than its cause.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Build fails in the app stage after ~20 min, `output/image` half populated | Go stamps VCS info by running git, which fails under `safe.directory` when the build user does not own the checkout | `-buildvcs=false` — `70d750e` |
-| `/mnt/sdcard` never mounts, no daemon starts, nothing explains why | Card's ext4 carries `orphan_file` (e2fsprogs 1.47+); the 5.10 kernel cannot mount it read-write, and the auto-mount rule asks for read-write | `tune2fs -O ^orphan_file` — see BUILD.md |
+| `/mnt/sdcard` never mounts, no daemon starts, nothing explains why | Card's ext4 carries `orphan_file` (e2fsprogs 1.47+); the 5.10 kernel cannot mount it read-write, and the auto-mount rule asks for read-write | `tune2fs -O ^orphan_file` — see design/sd-card.md |
 | Card enumerates on reseat but not at boot | Vendor dts sets `non-removable`, so the core scans once and never uses the card-detect pin; this card does not answer at the first probe frequency | dts omits it — `c5aaf49be2` (SDK) |
 | First `.ts` of a session fails with `MEDIA_ERR_DECODE`, later ones play | Encoder does not necessarily return an IDR first, and libhls opens a segment on whatever it is given, producing a first segment with no SPS/PPS | Drop frames until the first keyframe — `ab8af80` |
 | Daemon exits at start with `can't load library 'librockchip_mpp.so.1'` while the file is present | RPATH resolves the daemon's own NEEDED entries but not `librockit.so`'s | `LD_LIBRARY_PATH` in the init script — `aaf319bb67` (SDK) |

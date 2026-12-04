@@ -1,6 +1,6 @@
 # Events and the recording database
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 This is a design, agreed on 2026-11-25 and not built yet. It replaces the
 databases the recorder writes today, which record frame numbers and cannot say
@@ -147,7 +147,7 @@ Decided with the above, because it says what may be put in these databases.
   gesture is a long press on a running board.
 - **The Ethernet address does not live in `/userdata`.** It is in Rockchip's
   vendor storage, the `vnvm` partition, which neither an update nor a factory
-  reset touches; see *Partitions* in [BUILD.md](../BUILD.md#partitions). It
+  reset touches; see [partitions.md](partitions.md). It
   is worked out from the chip's serial number, so it comes back the same even
   after the whole flash is erased; an address that is not locally
   administered, which is one a factory wrote, is left alone.

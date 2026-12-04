@@ -1,6 +1,6 @@
 # Roadmap
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes
 and hand-written pages. 2.0 replaces those assumptions; most features come
@@ -36,10 +36,10 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 ### Updates
 - [x] A partition table with `misc`, `recovery` and a `userdata` that holds an
       update package, in place before 2.0 ships: changing it later means
-      another reflash. See *Partitions* in [BUILD.md](BUILD.md#partitions)
+      another reflash. See [partitions.md](design/partitions.md)
 - [x] Updating through recovery: an uploaded package is flashed after a
       reboot, and a flash interrupted by a power loss starts over. See
-      *Updates* in [BUILD.md](BUILD.md#updates)
+      [updates.md](design/updates.md)
 - [ ] A login before the update endpoint is offered to users: today anyone
       who can reach the agent can flash the board
 - [x] The version in `/api/status` and on the status page: it tells whether

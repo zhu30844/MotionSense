@@ -2,7 +2,7 @@
 
 [English](BUILD.md) | 简体中文
 
-最后编辑：2026-12-04
+最后编辑：2026-12-05
 
 MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND）。它作为 Luckfox SDK 内的一个应用进行构建，位于该 SDK 一个 fork 中的 `project/app/motionsense`：
 
@@ -10,6 +10,8 @@ MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND
 - 本仓库是它的一个 submodule。
 
 构建产物有两个：C 守护进程 `MotionSense`，以及 `agent/` 下的 Go HTTP UI/API `motionsense-agent`。两者都安装到 `/oem/usr/bin`，并由同一个 init 脚本启动。
+
+这份文档只讲构建。镜像跑起来之后是什么样子，从设备上各样东西的位置到分区和升级，在 [`design/`](design/README_cn.md) 下；怎么发布在 [RELEASING_cn.md](RELEASING_cn.md)；在运行中的板子上干活的日常流程在 [DEVNOTES_cn.md](DEVNOTES_cn.md)。
 
 ---
 
@@ -206,6 +208,10 @@ make info       # prints the resolved toolchain / media / output paths
 
 之后在 SDK 根目录运行 `./build.sh firmware` 重新打包镜像。
 
+### 以前的构建留下的东西
+
+有两个目录会留着以前的构建放进去的东西，所以应用不再安装的文件仍然会被打包：各应用安装到的 `project/app/out`，以及拼装 oem 分区的 `output/out/oem`。改了 `RK_APP_TYPE`，或者从安装清单里去掉了某个文件之后，构建前要执行 `./build.sh clean app` 并删掉 `output/out/oem`。漏掉后者，曾让一个不含 rkipc 的镜像里仍然带着 rkipc 的 `RkLunch-stop.sh`、一个字体和两个库。CI 是从空目录构建的，不受影响。
+
 ### 独立构建（不生成镜像，仅二进制文件）
 
 ```bash
@@ -241,22 +247,6 @@ error obtaining VCS status: exit status 128
 `agent/` 没有 `vendor/` 目录，因此冷构建会下载模块，需要网络访问。
 
 agent 监听 `:5000`，提供通过 `go:embed` 嵌入的 Web 资源，并通过 `/tmp/motionsense.sock` 从 C 守护进程读取帧。它容许先于 C 守护进程启动：数据库缺失时会记录日志并跳过，socket 读取端会重试。
-
-### 通过 adb 推送到运行中的开发板
-
-仓库根目录下的 `ms` 收纳了日常命令。不带参数运行会列出全部：
-
-```
-./ms status     what is running, safe mode, boot count, storage, clock
-./ms logs       follow the system log, the agent's and the vendor libraries'
-./ms deploy     build both programs and the web pages, push them, restart
-./ms time       set the board's clock and RTC from this machine
-./ms sim        the simulator and the web dev server together
-```
-
-在主机上或 devcontainer 里都能用：在主机上启动时，它会把自己转到容器里去执行。adb 只在容器里使用，因为板子归先启动的那个 adb 服务端所有，主机上的服务端会让容器里的看不到板子。如果找不到板子，在主机上执行 `adb kill-server`。
-
-`ms deploy` 不推送任何库，因此设备上必须已有这些库。在改用 buildroot 提供的库之前构建的镜像中没有 `libsqlite3.so.0` 或 `libcjson.so.1`，守护进程将无法启动。在这类设备上烧录一次 `update.img`，之后 `ms deploy` 即可使用。
 
 ---
 
@@ -302,174 +292,6 @@ fragment 里有两项不是 package。一项指向 `busybox.fragment`，buildroo
 
 ---
 
-## 设备端布局
-
-```
-/oem/usr/bin/MotionSense                     the C daemon
-/oem/usr/bin/motionsense-agent               the Go HTTP UI/API, port 5000
-/oem/usr/bin/ms-update                       starts an update (see Updates)
-/oem/usr/share/MotionSense/fonts/            OSD font
-/oem/usr/lib/                                Rockchip media libraries
-/etc/init.d/S99motionsense                   start script (installed by the app build)
-/etc/motionsense/board.json                  board file (from the board overlay)
-/userdata/update/                            update package, its result and log
-/mnt/sdcard/MotionSense/config.json          configuration
-/mnt/sdcard/MotionSense/motionsense.log      stderr of the vendor libraries
-/mnt/sdcard/MotionSense/agent.log            agent log
-/mnt/sdcard/DCIM/                            recordings
-```
-
-字体按相对于二进制文件的位置（`../share/MotionSense/fonts/`）查找，不用绝对路径。
-
-启动脚本就是应用自己的 `S99motionsense`，每块板子都相同。应用构建把它放在输出目录的 `root/` 下，`build.sh` 在盖 overlay 之前把它拷进 rootfs；overlay 里如果还带着一份，会把它替换掉。
-
-### 板级文件
-
-`/etc/motionsense/board.json` 声明这块板子有什么。两个程序都读它；`MS_BOARD_FILE` 可以指定另一个文件，`scripts/pcsim.sh` 就是这样在 PC 上运行它们的。
-
-```json
-{
-  "name": "luckfox-pico-pro-max",
-  "storage": {
-    "root": "/mnt/sdcard",
-    "removable": true
-  }
-}
-```
-
-| 键 | 含义 | 缺失时 |
-|---|---|---|
-| `name` | 这是哪块板子。升级包里写的必须是同一个名字。 | 不接受任何升级包 |
-| `storage.root` | 录像、配置和日志的存放位置。`DCIM/` 和 `MotionSense/` 建在它下面。 | `/mnt/sdcard` |
-| `storage.removable` | 根目录是一个可能不存在的挂载点。挂载之前不写任何东西。 | `true` |
-
-文件不存在等同于空文件。这个文件属于镜像，放在板子的 `overlay-motionsense` 里，不属于应用：应用在每块板子上都相同。
-
-### 配置
-
-存储上 `MotionSense/` 目录里的 `config.json` 存放用户可以改的内容。文件不存在时守护进程按默认值写出一份，启动时读取一次。缺失的键取默认值。类型不对的值会被忽略，并在日志里留一条警告；文件不是合法 JSON 时保持原样不动，使用默认值。
-
-| 键 | 默认值 | 含义 |
-|---|---|---|
-| `record.width`、`record.height` | 1920、1080 | 录制分辨率 |
-| `record.fps` | 30 | 录制流的传感器帧率 |
-| `record.bitrate_kbps` | 4000 | |
-| `record.gop` | 60 | 关键帧间隔，单位为帧 |
-| `live.width`、`live.height` | 1920、1080 | 实时画面分辨率 |
-| `live.fps` | 30 | 与 `record.fps` 相等时保留传感器给出的每一帧；设为一半则隔一帧取一帧 |
-| `live.bitrate_kbps` | 2000 | |
-| `live.gop` | 30 | 关键帧间隔，单位为帧；新观看者要等到一个关键帧 |
-| `ivs.width`、`ivs.height` | 640、360 | 运动检测所用的分辨率 |
-| `ivs.fps` | 15 | |
-| `ivs.md_interval` | 4 | 每 N 帧分析一次 |
-| `ivs.md_sensibility` | 3 | 检测灵敏度，1 到 5 |
-| `ivs.md_night_mode` | true | |
-| `ivs.thresh_sad`、`ivs.thresh_move` | 40、2 | 检测阈值 |
-| `ivs.area_ratio` | 0.05 | 画面中有多大比例在动才算运动 |
-| `ivs.poll_ms` | 100 | 轮询检测结果的间隔 |
-| `ivs.fps_low`、`ivs.fps_high` | 1、30 | 无运动和有运动时的录制帧率 |
-| `ivs.motion_debounce_ms` | 1000 | 运动日志的采样间隔 |
-| `osd.font_size`、`osd.margin` | 36、16 | 像素 |
-| `osd.position` | `bottom-right` | `top-left`、`top-right`、`bottom-left` 或 `bottom-right` |
-| `storage.hls_duration_s` | 0 | 0 表示每个关键帧切一个分段；大于 0 时还要求攒够这么多秒 |
-| `storage.disk_free_min_mb` | 2048 | 剩余空间低于此值时删除最旧的日期 |
-| `storage.cleanup_every_ts` | 20 | 每隔多少个分段检查一次剩余空间 |
-
-二进制文件以 `RPATH=$ORIGIN/../lib` 链接，从 `/oem/usr/bin` 解析为 `/oem/usr/lib`。这覆盖了守护进程自身的 `NEEDED` 条目，但不覆盖传递依赖：`librockit.so` 需要 `librockchip_mpp.so.1` 和 `librga.so`，而解析某个库的依赖时不会参考可执行文件的 RPATH。因此 `S99motionsense` 导出 `LD_LIBRARY_PATH=/oem/usr/lib`。没有它，守护进程会在 exec 时以 `can't load library 'librockchip_mpp.so.1'` 退出。
-
-### 时区
-
-镜像中没有 zoneinfo 数据库，因此命名时区无法解析。`overlay-motionsense/etc/TZ` 存放一个 POSIX 时区字符串，uclibc 会直接读取：
-
-```
-AWST-8
-```
-
-符号与名称给人的印象相反：`AWST-8` 表示 UTC+8。它和该目录下的其他内容一样经由 `RK_POST_OVERLAY` 进入镜像，因此打包时无需额外步骤。
-
-没有它，设备运行在 UTC 上，OSD 时间戳和录制开始时间——两者都调用 `localtime()`——都会偏差相应的时差。
-
-时钟本身在启动时来自 RTC，之后来自 ntpd。RTC 电池耗尽时冷启动，第一个分段会以 ntpd 校正之前时钟里的任意日期记录。
-
-SDK 的 `S21appinit` 在开机时执行 `/oem/usr/bin/RkLunch.sh`，这个名字由各个应用用自己的启动逻辑来填。我们的这份通过调用厂商的 `insmod_ko.sh` 加载摄像头的内核模块，别的什么都不做。原先占着这个位置的是厂商的 `rkipc` 应用的脚本，它现在不再被构建：`project/app` 下的每个应用只在板级配置的 `RK_APP_TYPE` 里有它认识的名字时才构建，我们的名字是 `MOTIONSENSE`。这个变量留空会让所有应用都不构建，包括我们的。
-
-有两个目录会留着以前的构建放进去的东西，所以应用不再安装的文件仍然会被打包：各应用安装到的 `project/app/out`，以及拼装 oem 分区的 `output/out/oem`。改了 `RK_APP_TYPE`，或者从安装清单里去掉了某个文件之后，构建前要执行 `./build.sh clean app` 并删掉 `output/out/oem`。漏掉后者，曾让一个不含 rkipc 的镜像里仍然带着 rkipc 的 `RkLunch-stop.sh`、一个字体和两个库。CI 是从空目录构建的，不受影响。
-
-`S99motionsense` 启动两个程序。两个程序各自等待存储，等多久都行：之后守护进程创建 `MotionSense/`，在没有配置时写出 `config.json`，并把 vendor 库的 stderr 接到 `motionsense.log`。SD 卡由 rootfs 中附带的 udev 规则（`sysdrv/tools/board/eudev/rules/61-sd-cards-auto-mount.rules`）自动挂载，支持 vfat/exfat/ntfs/ext2/3/4。
-
-两个进程通过 `CFG_SOCKET_PATH`（`/tmp/motionsense-stream.sock`）通信，该 socket 由 C 守护进程创建，agent 连接它获取实时画面的 H264 帧。它只在 `config.h` 中定义一次；两端都读取这个名称。录制不经过它，因此 socket 故障只会损失实时画面，不影响其他功能。
-
-正常启动的情况如下：
-
-```
-$ /etc/init.d/S99motionsense status
-MotionSense: running
-agent: running
-$ grep sdcard /proc/mounts
-/dev/mmcblk1p1 /mnt/sdcard ext4 rw,noatime 0 0
-$ tail -1 /mnt/sdcard/MotionSense/agent.log
-[stream] connected to /tmp/motionsense-stream.sock
-$ ls /mnt/sdcard/DCIM/$(date +%F)/00001/
-00000.ts  00001.ts  index.m3u8
-```
-
-### 进程监管
-
-一共三层，每一层处理上一层看不到的故障。
-
-**程序退出后会被重新启动。** `S99motionsense start` 为每个程序起一个循环，也就是脚本自己带 `supervise` 参数运行，程序退出两秒后把它重新拉起。`stop` 先结束循环，再由循环停掉它管的程序，所以升级期间不会有东西被拉起来。`status` 报告的是这两个循环。
-
-**程序卡死会让板子复位。** 守护进程在采集和编码起来之后打开 `/dev/watchdog`，只有写盘线程持续存下帧时才喂它，所以进程卡死、采集停住、存储卡写入阻塞的结果都一样：约 45 秒后复位。正常停止会解除看门狗；还在等卡的板子没有打开它。agent 不碰看门狗：页面卡住不是复位整机的理由。设备节点来自板级设备树里的 `&wdt`。
-
-**一直失败的板子会停止尝试。** 连续五次启动后一分钟内就退出，循环会重启板子。每次开机给 `/userdata/motionsense/boot_count` 加一，守护进程连续运行五分钟后清零。开机时发现它超过五，就只启动 agent、不启动守护进程，并把它清零，这样板子仍然可以访问，下次断电重启会再试一次。此时 `status` 会提示，并且存在 `/tmp/motionsense-safe-mode`。
-
-这些数值在 `S99motionsense` 开头和 `config.h`（`CFG_WATCHDOG_TIMEOUT_S`）里。
-
-### SD 卡
-
-**文件系统不得使用 `orphan_file`。** e2fsprogs 1.47 及更高版本默认启用它。它占用 ext4 ro_compat 第 16 位，而这个 5.10 内核不支持该特性，因此卡会以只读方式挂载，而要求读写挂载的自动挂载规则会失败。`/mnt/sdcard` 永远不会出现，守护进程一直等待存储而不录制。要清除该特性，在 PC 上执行：
-
-```bash
-sudo e2fsck -f /dev/sdX1
-sudo tune2fs -O ^orphan_file /dev/sdX1
-```
-
-**卡可能需要重试才能完成枚举。** 在本开发板上，它并不总是在第一个探测频率下响应：
-
-```
-mmc_host mmc1: Bus speed (slot 0) = 400000Hz
-mmc1: error -110 whilst initialising SD card
-mmc_host mmc1: Bus speed (slot 0) = 300000Hz
-mmc1: new high speed SDXC card at address 59b4
-```
-
-因此 `rv1106g-motionsense-pro-max.dts` 去掉了 vendor 的 `non-removable`。设置该属性时，内核核心只在 probe 时扫描一次，忽略卡检测引脚且从不重试，使启动时的失败成为永久性的；重新插拔卡也不会产生任何事件。
-
-总线速度上限为 SD High Speed，50MHz——`no-1-8-v` 排除了需要 1.8V 信号的 UHS 模式。在一张 119GiB SDXC 卡上测得：
-
-| | |
-|---|---|
-| 顺序读 | 22.1 MB/s |
-| 顺序写 | 19.0 MB/s |
-| 4K 随机读 | 中位数 0.70 ms |
-| 4K 同步写 | 中位数 9.4 ms，p95 15 ms，最差 32 ms |
-
-以几 Mbps 录制只占用带宽的一小部分。如果元数据数据库以 `PRAGMA synchronous=FULL` 提交，则同步写延迟适用。
-
-### 仅重新烧录应用
-
-应用位于独立分区，因此迭代时无需完整重新烧录：
-
-```bash
-./rkflash.sh oem
-```
-
-`rkflash.sh` 还接受 `boot`、`rootfs`、`userdata`、`uboot`、`loader`、`update`、`erase`。
-
-通过 adb 推送二进制文件并重启服务还要更快。推送前先停止服务：只是杀掉程序的话，它会在文件还没写完时被重新拉起。
-
----
-
 ## 板级配置
 
 产品专用配置位于 SDK fork 中的独立目录，不改动上游 Luckfox 文件：
@@ -492,158 +314,6 @@ sysdrv/tools/board/buildroot/motionsense_defconfig
 这些符号链接不可或缺。`post_overlay()` 和 pre-build hook 相对于板级配置自身所在目录解析名称，且 `post_overlay()` 用 `[ -d ]` 做判断，会静默跳过缺失的 overlay。没有这些链接，构建仍会成功，但镜像中会缺少 vendor 的 init 脚本。
 
 该板级配置不在 `./build.sh lunch` 的编号菜单中——那个列表硬编码在 `build.sh` 里。通过最后一项 `custom` 选择它，该项列出所有匹配 `BoardConfig_*/BoardConfig*.mk` 的文件。如果增删板级配置，索引（上文中的 15）会变化。
-
-### 分区
-
-```
-256K(env) 256K(idblock) 512K(uboot) 512K(misc) 8M(recovery) 6M(boot) 48M(rootfs) 65024K(oem) 512K(vnvm) 130560K(userdata)
-```
-
-占用 256MB SPI NAND 中的 255MB。板子上实测：
-
-| 分区 | 大小 | 可用 | 已用 |
-|---|---|---|---|
-| recovery | 8 MB | 8 MB | 4.02 MB |
-| boot | 6 MB | 6 MB | 3.55 MB |
-| rootfs | 48 MB | 36.3 MB | 18.9 MB |
-| oem | 63.5 MB | 50.1 MB | 15.3 MB |
-| userdata | 127.5 MB | 107.4 MB | 0.03 MB |
-
-一个 UBI 分区有 12 到 20 MB 被坏块预留和文件系统自身占掉，分区越大占得越多。
-
-没有任何环节会根据分区大小校验镜像。超大的镜像可以正常构建和烧录而不报任何错误，然后在启动时失败。
-
-**这个布局是为通过 recovery 升级准备的**，不做 A/B；见下面的*升级*一节。改分区表意味着重刷，而 2.0 本来就要求重刷一次。
-
-| 分区 | 原因 |
-|---|---|
-| misc | 存放让下次启动进入 recovery 的标记 |
-| recovery | 一个内核加一个 busybox 小系统，负责刷写升级包 |
-| boot | 6 MB 而不是 4 MB：屏幕驱动会让内核变大 |
-| rootfs | 现在用量的两倍；只有 buildroot 的包会装到这里 |
-| oem | 应用，以及给屏幕进程、字体和模型留的空间 |
-| vnvm | 瑞芯微的 vendor 存储：只属于这一块板子的东西，比如它的以太网地址 |
-| userdata | 剩下的全部：存放升级包 |
-
-顺序是有讲究的。`misc`、`recovery`、`vnvm` 和 `userdata` 永远不能挪：前两个挪了 U-Boot 就找不到，第三个里是无法重新生成的东西，升级包在第四个里面。`boot`、`rootfs` 和 `oem` 夹在它们中间，所以以后的升级可以写入新的分区表，让这三个互相调整大小。现在还没有做这件事。
-
-`vnvm` 是 U-Boot 和内核要找的名字，换个名字就找不到。它有四个擦除块，是格式所需的两倍，用来应对坏块。构建不为它生成镜像，所以升级包和整机重刷都不会写它：实测过，U-Boot 第一次启动时存进去的地址，在用同一个镜像再刷一遍之后仍然在。用烧录工具擦除整片 flash 则会把它清掉。构建时会为它打印一行红色的 "Not found image file"，那是打包脚本跳过了它，不是失败。
-
-#### 以太网地址
-
-它存在 `vnvm` 里，是第 3 项：十二个字节，也就是两个地址。板子只有一个以太网口 `eth0`，第一个地址是它的。第二个之所以存在，是因为瑞芯微的格式给两个网口留了位置，而 U-Boot 两个都会校验：发现第二个是空的，它会随机补一个并把这一项重写一遍，我们的脚本随后发现这一项变了又写回去，如此每次启动都重复。这是从 U-Boot 的代码读出来的，没有实际试过。所以第二个填的是一个固定的值，也就是为 `eth1` 这个名字算出来的地址，这块板子上没有任何东西用它。
-
-每次启动有三处会碰这一项，顺序如下：
-
-1. **U-Boot** 读出它，把第一个地址交给内核。读不到时它随机生成一个并存进去。
-2. **内核** 使用 U-Boot 交给它的地址。
-3. **`RkLunch.sh`** 算出地址应该是什么，如果 vendor 存储里是另一个、而且是它可以替换的，就把算出来的写进去，并立刻设到 `eth0` 上。
-
-算出来的地址是 `motionsense eth0 <序列号>` 的 SHA-256 的前六个字节，序列号是芯片的，取自 `/proc/cpuinfo`。首字节的最低位清零、次低位置一：这是单播、本地管理的地址，也就是没有花钱买号段的地址应有的形式。它每次启动都一样，整片 flash 被擦掉之后也一样。只有空白板子的第一次启动会先用另一个地址，也就是 `RkLunch.sh` 还没运行时 U-Boot 随机生成的那个。
-
-`RkLunch.sh` 可以替换什么：
-
-| vendor 存储里是什么 | 结果 |
-|---|---|
-| 什么都没有 | U-Boot 存入一个随机地址，随后被替换 |
-| 带本地管理位的地址，即第二个十六进制数字是 2、3、6、7、a、b、e 或 f | 被算出来的地址替换 |
-| 不带这一位的地址 | 保持不动：它被当作工厂写入的地址 |
-| 第 200 项的内容是 `01` | 保持不动，不管地址是什么 |
-
-单靠这一位分不出随机的地址和有人选定的地址，而手工选定的地址本来就应该带这一位。第 200 项就是说明"这些地址是选定的"的标记。瑞芯微自己的项只到 17，所以 200 归我们用。它和地址放在一起，地址到哪它就到哪。
-
-`ms-vendor` 用来在 shell 里读写 vendor 存储。要给一块板子指定自己的地址，把两个地址和标记都写进去，然后重启：
-
-```sh
-ms-vendor set 3 0a00000000010e0000000001    # eth0，然后是没有用到的第二个地址
-ms-vendor set 200 01
-```
-
-`ms-vendor set 200 00` 会让板子在下次启动时换回算出来的地址。`ms-vendor get 3` 打印现在存的内容。
-
-在 Pro Max 上试过，序列号 `b6e432ffe46093d3`，算出来的地址是 `86:e2:85:8d:2e:d2`：第一次启动它就在 `eth0` 上，从第二次启动起由 U-Boot 给出；手工写入的 `00:11:22:33:44:55` 重启后仍在；手工写入的 `0a:00:00:00:00:01` 在没有标记时被替换，有标记时两次重启都保留，清掉标记后被替换。没有接网线试过，所以没有从路由器那一侧确认。
-
-#### USB 网络的地址
-
-USB 网络有两个地址：板子这一端的 `usb0`，以及板子告诉电脑、让电脑那一端使用的地址。内核每次创建 gadget 时都把两者随机生成一遍，也就是每次启动。电脑按地址给网卡命名并记住它，所以在电脑看来，板子每次启动都是一块新网卡，之前为上一块配置的东西，比如固定 IP，就没了。
-
-`ms-hwaddr <名字>` 打印为某个名字算出来的地址，算法和以太网地址相同：`ms-hwaddr usb0` 和 `ms-hwaddr usb0-host` 就是这两个，`ms-hwaddr eth0` 则是 `RkLunch.sh` 用的那个。
-
-第二个是这种形式唯一的例外：它不带本地管理位。Linux 给 USB 网卡起名时，地址带这一位就叫 `usb0`，不带才叫 `eth0`，而 Android 的以太网服务只接管 `eth0`；带着这一位时，Pixel 7 枚举了板子，之后却不用它。不带这一位的地址落在一个从未分配给本项目的号段里。它只用在板子和电脑或手机之间的那一根线上，别处不会出现。
-
-USB gadget 由 MotionSense 自己建立，在它自己的 `S50usbdevice` 里。这个文件和厂商的脚本同名，在镜像里取代它：应用装到 `root/` 下的东西，是在厂商的文件之后覆盖到 rootfs 上的。厂商的脚本把网卡类型写死为 RNDIS，macOS 不认，也没有 NCM 可选，地址则是随机的。我们的脚本只建两个功能：一个 NCM 网卡，Linux、macOS、Windows 11 和 Android 都认，用的是算出来的那两个地址；以及 adb。更老的 Windows 不在考虑之内。这两个地址不存进 vendor 存储：在这个脚本之前没有任何东西要读它们，重新算一遍也不花什么。
-
-在总线上，板子是 `1d6b:0104`，这是 Linux 基金会留给“用 Linux 做的复合 gadget”的编号，字符串是 `rockchip` 和 `rv1106g`。厂商脚本用的是 Rockchip 自己的厂商号，在它下面另取一个产品号不是我们能做主的。进入 Maskrom 模式时板子仍然是 `2207:110c`：那来自芯片的 ROM。
-
-厂商的 udev 规则 `61-usbdevice.rules` 在 USB 状态每变一次时运行一次 `usbdevice`。这个辅助脚本在配置的名字里找 `adb`，找到了就会通过 `S50usbdevice restart` 把 gadget 重建一遍。Pro Max 的镜像里已经没有这条规则和这个辅助脚本：`motionsense-rootfs-post.sh` 把它们删掉了。我们的脚本也不给配置起名字，所以在仍然带着它们的镜像上，它们什么都不做。
-
-在 Pro Max 上试过：Linux 电脑在启动后 4 秒左右看到板子，只看到一次，用 `cdc_ncm` 接管它并从它拿到地址，adb 可用；手工搭出同样的 NCM 网卡和地址时，Pixel 7 显示出以太网连接，并从板子拿到地址。没试过：macOS 和 Windows。
-
-同一个脚本接着调用 `ms-net usb0 host`。`ms-net` 让一个接口进入某种角色，目前只有 `host` 一种：板子使用固定地址，在 `usb0` 上是 `172.32.0.93`、子网掩码 `255.255.0.0`，busybox 的 `udhcpd` 给另一端的电脑分配 `172.32.0.100` 到 `.109` 中的一个。地址是 `ms-net` 里的一张表，每个接口一行，这样板子的地址和分配的范围不会各改各的。租约里不带网关和 DNS 服务器，电脑自己上网的路不受影响；`udhcpd` 只绑定在启动它时指定的那一个接口上。`ms-net` 放在 rootfs 里而不是 oem 里，所以没有 oem 分区时 USB 网络也能起来。在 Pro Max 上试过，电脑是一台设为自动获取地址的 Linux：它拿到了 `172.32.0.100`，默认路由没变。
-
-之后它留在后台。USB 线拔掉再插回时，adbd 会重开它的端点，内核的反应是把整个 gadget 从控制器上摘掉：gadget 的 configfs 目录里 `UDC` 变空，板子从总线上消失，虽然它还在运行，`usb0` 的地址也还在。脚本每两秒看一次 `UDC`，空了就把控制器的名字写回去。厂商的 `S99usb0config` 的做法是把整个 gadget 重建一遍，那样两个地址又会随机一次。在 Pro Max 上试过：插回去大约两秒后电脑重新看到板子，地址不变。
-
-在序列号为 `81d0a07cd3bbb4c8` 的 Pro Max 上试过：每次启动之后、以及拔线再插回之后，`usb0` 都是 `7e:94:2d:cd:97:8e`，电脑上的网卡都是 `enx500457289b23`。用厂商的脚本时，电脑上的网卡每次启动都换一个名字。
-
-`userdata` 的大小保证最大的升级包放得下：`boot`、`rootfs`、`oem` 全部装满时约 93 MB，可用空间是 107 MB。
-
-### 升级
-
-运行中的板子用升级包升级，由 recovery 小系统刷写。不能回到旧版本：新版本可能已经改了数据库，退回去就得让旧版本读得懂它。旧系统唯一的用处是把断电中断的升级刷完，而 recovery 用每个分区一份就能做到。
-
-升级包是一个普通的 tar，由 `scripts/mk-update.sh` 从完成的构建里打出（`scripts/mk-release.sh` 会在发布包旁边打一个）：
-
-| 成员 | 内容 |
-|---|---|
-| `manifest` | `board=` 和 `version=` 两行 |
-| `SHA256SUMS` | 每个镜像一行 |
-| `recovery.img`、`boot.img`、`rootfs.img`、`oem.img` | 默认四个都带，47 MB；`--only oem` 只打应用 |
-
-```bash
-scripts/mk-update.sh                           # all four, for the board that was built
-scripts/mk-update.sh --only "boot rootfs oem"  # without recovery
-scripts/mk-update.sh --only oem                # the app alone
-```
-
-板名取自构建放进 rootfs 的那份 `board.json`，也就是板子拿来和升级包比对的那个文件；版本号取自 `scripts/version.sh`。要用别的值就给 `--slug` 和 `--version`。文件输出到 SDK 的 `output/release/`。
-
-永远不带 `uboot`：写它的时候断电，板子就完全起不来了。永远不带 `userdata`：配置和升级包本身都在里面。
-
-升级包也带 `recovery.img`，除非用 `--only` 把它排除。recovery 不能重写自己，所以由 `ms-update` 在主系统里处理它，在设置任何标记之前：先读出分区的内容，只有和镜像不同才写入并回读校验。所以大多数升级不会动它。写入期间断电没有代价：板子照常启动。这种情况下会留下一个文件 `/userdata/update/recovery-pending`，只要它还在，不带 `recovery.img` 的升级包就会被拒绝：标记加上损坏的 recovery 会让板子无处可启动。任何带着它的升级包（每个发布包都带）都会把分区修好并继续升级。
-
-一次升级的过程：
-
-1. 用 `PUT /api/update` 上传升级包。agent 把它存成 `/userdata/update/incoming.tar`，然后运行 `ms-update`。
-2. `update/ms-update` 检查板子有 `misc` 和 `recovery`、manifest 写的是这块板子（板级文件里的 `name`）、每个成员都是那四个镜像之一、校验和正确。然后把包移成 `update.tar`，把失败启动计数清零，在 `misc` 的 16 KB 偏移处写上 `boot-recovery`，板子重启。被它拒绝的包会被删掉，原因返回给调用方。
-3. U-Boot 看到标记，启动 `recovery` 而不是 `boot`。
-4. `update/recovery.sh` 在擦除任何东西之前再检查一遍升级包，然后逐个分区擦、写，镜像从 tar 里直接流出来。它在 `/userdata/update/result` 里留一行（`ok: boot rootfs oem` 或 `failed: ...`），旁边留一份日志，最后才清掉标记并重启。
-5. `S99motionsense` 在开机时删掉 `/userdata/update` 里残留的升级包。
-
-中途断电时标记还在，所以下次开机仍进 recovery，从头再刷一遍。写入失败会重试三次；断电不算一次。
-
-LED 显示 recovery 进行到哪里：写入时快闪，成功后慢闪五秒，失败后长亮五秒。
-
-agent 从不删除文件。删掉被拒绝或只传了一半的升级包是 `ms-update` 的事（后者用 `--discard`），开机清理是启动脚本的事。
-
-recovery 脚本通过 `RK_RECOVERY_LUNCH_SCRIPT` 进入镜像，这是加在 `build.sh` 里的一个钩子：板级配置指定自己目录下的一个文件，这里是指向 `update/recovery.sh` 的符号链接。`RK_MISC` 设为 `blank-misc.img`，即空标记；不设置时默认是 `recovery-misc.img`，它会让第一次启动就进入 recovery 并带上 `--wipe_all`。
-
-在板子上试过的：
-
-- 通过接口完成一次完整升级；事先放在 `rootfs` 和 `oem` 里的文件升级后都没有了。
-- 别的板子的包、带 `uboot.img` 的包、校验和不对的包、没有 manifest 的包都被拒绝，shell 和接口各试过。
-- 接受之后才损坏的包：recovery 报告损坏，旧系统原样启动。
-- 写 `rootfs` 时拔掉电源：恢复供电后从头重刷并完成。
-- 带有改动过的 `recovery.img` 的升级包：分区回读的内容是新镜像，新的 recovery 随后刷入了其余分区。没有改动时分区原样不动。
-- 擦掉 `recovery` 并留下 `recovery-pending`，相当于写它时断电：板子正常启动，拒绝了不带 `recovery.img` 的升级包，默认的升级包把它修好并完成了升级。
-
-没有覆盖的：
-
-- **任何能访问 agent 的人都能给板子刷固件。** 没有认证，升级包也没有签名。在 agent 有登录之前，这只适用于可信的网络。
-- 写入失败和三次重试从来没有发生过：没有办法让好的 flash 写失败。
-- 写进去的内容不回读，只检查升级包。
-- 完整刷完却仍然起不来的新系统需要通过 USB 重刷。
-- 只支持 NAND。Ultra 是 eMMC：它的分区表需要 `misc` 和 `recovery`，脚本需要一个写块设备的分支，它还需要自己的板级文件。现在它和 Pro Max 共用一份，连名字也是。
-- 还没有页面。`/api/status` 里的 `version` 能看出升级是否成功；结果文件和日志是留给 adb 查看的。
 
 ### 设备树
 
@@ -683,36 +353,6 @@ cd sysdrv/source/buildroot/buildroot-2023.02.6 && make target-finalize && make
 cp sysdrv/tools/board/buildroot/*_defconfig \
    sysdrv/source/buildroot/buildroot-2023.02.6/configs/
 ```
-
----
-
-## 发布
-
-`scripts/mk-release.sh` 把一次已完成的 SDK 构建装配成发布包，布局与 v1.0.0 相同：`images/` 下的全部镜像、`LICENSE`、`THIRD-PARTY.md`、`licences/`、填好两个仓库精确 revision 的 `SOURCES.md`、一份 `README.md`，以及覆盖所有文件的 `SHA256SUMS`。它不做构建；先跑 `./build.sh`。
-
-```bash
-project/app/motionsense/scripts/mk-release.sh --version v1.1.0
-# -> output/release/MotionSense-v1.1.0-luckfox-pico-pro-max-img.zip
-# -> output/release/MotionSense-v1.1.0-luckfox-pico-pro-max-update.tar
-```
-
-zip 用来通过 USB 烧录板子。tar 是给运行中的板子用的升级包，由 `scripts/mk-update.sh` 打出；见*升级*一节。
-
-板型默认取 `.BoardConfig.mk` 指向的目录，并与 `--board` 核对，所以不会把一块板的镜像装进另一块板的包里。文件名里的板型简称来自脚本内的 `slug_for()`，新板型在那里加一行。
-
-版本号来自 `scripts/version.sh`：设置了 `$MS_VERSION` 就用它，否则取 HEAD 上的 tag，再否则是 `dev-<短 sha>`，有未提交的改动时加上 `-dirty`。agent 的每一种构建方式都问同一个脚本，并把结果编进程序，所以 `/api/status` 里的 `version` 就是镜像构建自哪个版本。发布流程在构建时设置 `MS_VERSION`，因为 tag 要到发布时才会打到这个仓库上。
-
-脚本还会核对 `project/app/out/bin` 里的两个二进制与 `output/out/oem/usr/bin` 里的逐字节一致、`oem.img` 不早于它们。这是针对一类具体的失败：build_app 中途失败（例如没有 go）时，`./build.sh firmware` 会把空的 `app_out` 打进 oem 并报成功，刷出来的板子上没有 MotionSense。
-
-SDK 仓库的 `.github/workflows/release.yml` 在推送 `motionsense-vX.Y.Z` tag 时跑同样的流程：在 `.devcontainer/Dockerfile` 的镜像里构建、缓存 `dl/` 和 `.buildroot-ccache`、调用本脚本，然后以 `vX.Y.Z` 在 MotionSense 仓库发布，tag 打在 SDK 该提交所指向的子模块 commit 上。需要在 SDK 仓库配置 secret `MOTIONSENSE_RELEASE_TOKEN`（只对 MotionSense 仓库有 Contents 读写权限的 fine-grained token）。`workflow_dispatch` 只构建不发布。多板型时在 workflow 的 matrix 里各加一行 `board` / `slug`。
-
-发布说明按下面的规则决定：
-
-- 本仓库里存在 `docs/releases/vX.Y.Z.md`（以 SDK 所指向的子模块 commit 为准），就用它做正文，直接发布。想提前写好的版本走这条路，说明和代码一起进仓库。
-- 没有这个文件、且是补丁版（`vX.Y.Z`，Z 大于 0）：用 GitHub 自动生成的改动列表，直接发布。
-- 没有这个文件、且是小版本或大版本（`vX.Y.0`）：资产照常上传，但建成 **draft**，在 GitHub 上写完说明再点 Publish。draft 不建 tag，tag 在 Publish 时打在同一个 commit 上。
-
-三种情况正文末尾都会附上两个仓库的精确 commit。已发布的版本都在 `docs/releases/` 下留一份，内容与 GitHub 上的正文一致。它旁边还有一份文件名带 `_cn` 的中文版，和所有文档一样；发布页上用的是英文那份。
 
 ---
 
