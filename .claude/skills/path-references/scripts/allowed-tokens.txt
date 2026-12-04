@@ -9,4 +9,4 @@ sysdrv/source/buildroot/buildroot-2023.02.6/configs  # extracted by the SDK buil
 ap.conf                                         # wpa_supplicant's hotspot configuration, a file on the board (docs/blog/wifi-hotspot-beacons.md)
 dhcpcd.conf                                     # a file in the image's /etc, from buildroot's dhcpcd (docs/blog/wifi-hotspot-beacons.md)
 SOURCES.md                                      # a file in the release bundle, filled from scripts/release/SOURCES.md.in (scripts/mk-release.sh)
-docs/releases/vX.Y.Z.md                         # stands for any version's release notes (docs/BUILD.md)
+docs/releases/vX.Y.Z.md                         # stands for any version's release notes (docs/RELEASING.md)

@@ -1,0 +1,17 @@
+# 时区
+
+[English](timezone.md) | 简体中文
+
+最后编辑：2026-12-05
+
+镜像中没有 zoneinfo 数据库，因此命名时区无法解析。`overlay-motionsense/etc/TZ` 存放一个 POSIX 时区字符串，uclibc 会直接读取：
+
+```
+AWST-8
+```
+
+符号与名称给人的印象相反：`AWST-8` 表示 UTC+8。它和该目录下的其他内容一样经由 `RK_POST_OVERLAY` 进入镜像，因此打包时无需额外步骤。
+
+没有它，设备运行在 UTC 上，OSD 时间戳和录制开始时间——两者都调用 `localtime()`——都会偏差相应的时差。
+
+时钟本身在启动时来自 RTC，之后来自 ntpd。RTC 电池耗尽时冷启动，第一个分段会以 ntpd 校正之前时钟里的任意日期记录。

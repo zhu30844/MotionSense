@@ -2,7 +2,7 @@
 
 [English](DEVNOTES.md) | 简体中文
 
-最后编辑：2026-12-04
+最后编辑：2026-12-05
 
 这块板子上的工作习惯。之所以记录下来，是因为每一条都花了时间才确立。构建和配置细节见 [BUILD_cn.md](BUILD_cn.md)；本文讲的是日常工作的循环。
 
@@ -34,7 +34,7 @@
 
 `SIGKILL` 不给守护进程释放 ISP 或关闭文件的机会，而且上面每一次 adb 掉线之前都是它。有一次它还打断了一个正在写入的 `adb push`，在设备上留下一个损坏的二进制文件，启动即段错误——而那次 push 报告的是成功。
 
-被杀掉的程序还会在几秒内被重新拉起，而守护进程被杀后看门狗仍在计时：新的进程如果没有在约 45 秒内接上喂狗，板子就会复位。见 [BUILD_cn.md](BUILD_cn.md#进程监管)。
+被杀掉的程序还会在几秒内被重新拉起，而守护进程被杀后看门狗仍在计时：新的进程如果没有在约 45 秒内接上喂狗，板子就会复位。见 [supervision_cn.md](design/supervision_cn.md)。
 
 ## 用校验和验证推送
 
@@ -45,6 +45,34 @@ adb push project/app/out/bin/motionsense-agent /oem/usr/bin/motionsense-agent
 adb shell 'sync; md5sum /oem/usr/bin/motionsense-agent'
 md5sum project/app/out/bin/motionsense-agent
 ```
+
+## 通过 adb 推送到运行中的开发板
+
+仓库根目录下的 `ms` 收纳了日常命令。不带参数运行会列出全部：
+
+```
+./ms status     what is running, safe mode, boot count, storage, clock
+./ms logs       follow the system log, the agent's and the vendor libraries'
+./ms deploy     build both programs and the web pages, push them, restart
+./ms time       set the board's clock and RTC from this machine
+./ms sim        the simulator and the web dev server together
+```
+
+在主机上或 devcontainer 里都能用：在主机上启动时，它会把自己转到容器里去执行。adb 只在容器里使用，因为板子归先启动的那个 adb 服务端所有，主机上的服务端会让容器里的看不到板子。如果找不到板子，在主机上执行 `adb kill-server`。
+
+`ms deploy` 不推送任何库，因此设备上必须已有这些库。在改用 buildroot 提供的库之前构建的镜像中没有 `libsqlite3.so.0` 或 `libcjson.so.1`，守护进程将无法启动。在这类设备上烧录一次 `update.img`，之后 `ms deploy` 即可使用。
+
+## 仅重新烧录应用
+
+应用位于独立分区，因此迭代时无需完整重新烧录：
+
+```bash
+./rkflash.sh oem
+```
+
+`rkflash.sh` 还接受 `boot`、`rootfs`、`userdata`、`uboot`、`loader`、`update`、`erase`。
+
+通过 adb 推送二进制文件并重启服务还要更快。推送前先停止服务：只是杀掉程序的话，它会在文件还没写完时被重新拉起。
 
 ## 把容器当工具箱
 
@@ -69,7 +97,7 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 | 现象 | 原因 | 修复 |
 |---|---|---|
 | 构建在约 20 分钟后的 app 阶段失败，`output/image` 只生成了一半 | Go 通过运行 git 来写入 VCS 信息，当构建用户不是该检出目录的所有者时，git 会因 `safe.directory` 而失败 | `-buildvcs=false` — `70d750e` |
-| `/mnt/sdcard` 始终不挂载，没有守护进程启动，也没有任何提示说明原因 | 卡上的 ext4 带有 `orphan_file`（e2fsprogs 1.47+）；5.10 内核无法以读写方式挂载它，而自动挂载规则要求读写 | `tune2fs -O ^orphan_file` — 见 BUILD_cn.md |
+| `/mnt/sdcard` 始终不挂载，没有守护进程启动，也没有任何提示说明原因 | 卡上的 ext4 带有 `orphan_file`（e2fsprogs 1.47+）；5.10 内核无法以读写方式挂载它，而自动挂载规则要求读写 | `tune2fs -O ^orphan_file` — 见 design/sd-card_cn.md |
 | 重新插拔时卡能被枚举，但启动时不能 | 厂商 dts 设置了 `non-removable`，因此内核核心只扫描一次，从不使用卡检测引脚；这张卡在第一个探测频率下不响应 | dts 中去掉该属性 — `c5aaf49be2`（SDK） |
 | 一次会话的第一个 `.ts` 报 `MEDIA_ERR_DECODE` 失败，之后的都能播放 | 编码器不一定首先返回 IDR，而 libhls 会用收到的任何帧开启分段，导致第一个分段没有 SPS/PPS | 丢弃帧直到第一个关键帧 — `ab8af80` |
 | 守护进程启动即退出，报 `can't load library 'librockchip_mpp.so.1'`，而该文件存在 | RPATH 能解析守护进程自身的 NEEDED 条目，但解析不了 `librockit.so` 的 | 在 init 脚本中设置 `LD_LIBRARY_PATH` — `aaf319bb67`（SDK） |

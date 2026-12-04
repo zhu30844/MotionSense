@@ -2,7 +2,7 @@
 
 English | [简体中文](README_cn.md)
 
-Last edited: 2026-11-27
+Last edited: 2026-12-05
 
 > **Status.** To use MotionSense, take a
 > [v1 release](https://github.com/zhu30844/MotionSense/releases) or the
@@ -63,7 +63,7 @@ high rate:
 - Luckfox Pico Pro Max, SPI NAND boot
 - An SD card, **ext4**. It must not carry the `orphan_file` feature — the 5.10
   kernel cannot mount that read-write. See
-  [docs/BUILD.md](docs/BUILD.md#the-sd-card).
+  [docs/design/sd-card.md](docs/design/sd-card.md).
 - Enough card for the footage you want to keep. Below
   `storage.disk_free_min_mb`, 2 GB by default, the oldest day is deleted to
   make room; recording itself never stops.
@@ -130,12 +130,13 @@ the agent restarts without disturbing a recording.
 
 Configuration is one `config.json` on the SD card. The daemon writes it with
 the defaults on first boot and never overwrites it after that, so a blank card
-still records. [docs/BUILD.md](docs/BUILD.md#configuration) lists the keys.
+still records. [docs/design/configuration.md](docs/design/configuration.md)
+lists the keys.
 
 `S99motionsense` starts both; the vendor's `rkipc` app is not in the image. Each waits for the card to mount by itself, and is started again if it
 exits; a recorder that stops storing frames resets the board through the
-hardware watchdog. [docs/BUILD.md](docs/BUILD.md#supervision) has the
-details. The script ships in the
+hardware watchdog. [docs/design/supervision.md](docs/design/supervision.md)
+has the details. The script ships in the
 image, so a flashed board records from first boot with nothing to install and
 nothing to configure.
 
