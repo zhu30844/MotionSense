@@ -96,9 +96,8 @@ The app is on its own partition, so iterating does not need a full reflash:
 `rkflash.sh` also accepts `boot`, `rootfs`, `userdata`, `uboot`, `loader`,
 `update`, `erase`.
 
-Pushing the binary over adb and restarting the service is faster still. Stop
-the service first: a program that is only killed is started again while the
-push is still writing.
+Pushing the binary over adb and restarting the service is faster still, and
+is what `./ms deploy` does.
 
 ## Containers as a toolbox
 
@@ -149,16 +148,7 @@ The rate that `armclk` and `scaling_cur_freq` report is a label, not the speed:
 - The Pro Max feeds `VDD_ARM` from a buck converter that its feedback resistors fix at 0.9 V (U4 in the schematic). Software cannot change it, so the oscillator has one speed.
 - That speed is about 1290 MHz: the oscillator's counter (GRF offset 0x4001c, in MHz) reads 1281 to 1300, and a loop timed against the 600 MHz setting gives the same.
 
-Measured 2026-12-04 on kernel 5.10.160, with cpufreq working (`11cf11459`, SDK):
-
-- `scaling_available_frequencies` lists 408, 600, 816, 1104 and 1200 MHz; the governor is ondemand.
-- 816, 1104 and 1200 MHz run a timed loop in the same time, since all three are the PVTPLL. Nothing is faster than before the fix, when the clock read 1104 MHz.
-- Recording a still scene at 1 fps: ondemand stays mostly at 600 MHz and the CPU is 15 % busy, against 10 % with the performance governor. The SoC temperature is the same, 51 to 52 °C.
-- Recording with `fps_low` set to 30: ondemand stays in the PVTPLL rates. Both governors wrote the same number of frames over 94 s, twice each, with `dropped=0`; the CPU is 26 % busy against 20 %.
-
-So the fix gives a working governor and a lower clock under light load, with no saving in heat measured at this load. A CPU-bound job gets the same top speed as before; `performance` in `scaling_governor` restores the old behaviour.
-
-How this was found, with the commands: [the post on CPU frequency](blog/cpu-frequency.md).
+With cpufreq working (`11cf11459`, SDK) the governor is ondemand: it drops to 408 or 600 MHz under light load, and nothing is faster than before. The measurements, and how this was found, are in [the post on CPU frequency](blog/cpu-frequency.md).
 
 ## Unexplained
 

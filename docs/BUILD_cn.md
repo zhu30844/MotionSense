@@ -33,11 +33,13 @@ adb reboot loader                       # put the board in maskrom/loader mode
 
 submodule 嵌套两层——本应用在 SDK 之下，media-server 在本应用之下——因此 `--recurse-submodules` 不可省略。对已有的检出：`git submodule update --init --recursive`。
 
-SDK fork 中提供了一个 devcontainer（`.devcontainer/`），其中已配置好工具链、Go 以及 `LF_*` 环境变量。在主机上构建同样可行；`./build.sh` 会自行把交叉工具链加入 `PATH`。
+SDK fork 里有一个把这些都配好的 devcontainer；见 [README](../README_cn.md#开发容器) 的*开发容器*一节。
 
 ---
 
 ## 构建链
+
+这里讲的是 MotionSense 怎么构建。怎么把自己的应用放进 SDK 的构建，对任何板子都适用的做法，见[讲应用构建的那篇](blog/sdk-app-build_cn.md)。
 
 `./build.sh` 运行 SDK 的常规流水线。MotionSense 在 app 阶段进入其中：
 
@@ -353,16 +355,6 @@ cd sysdrv/source/buildroot/buildroot-2023.02.6 && make target-finalize && make
 cp sysdrv/tools/board/buildroot/*_defconfig \
    sysdrv/source/buildroot/buildroot-2023.02.6/configs/
 ```
-
----
-
-## 已验证
-
-用本目录树构建的完整镜像已烧录到 Pico Pro Max 上并运行：开发板以 `rv1106g-motionsense-pro-max.dts` 启动，SD 卡以读写方式自动挂载，两个守护进程自动启动，ISP 以 2304x1296 初始化传感器，HLS 分段和按天生成的 `EventLogs.db` 写入 `DCIM`，agent 连接到帧 socket，`/api/stream` 以每帧 44.7KB 提供 15.0 fps。
-
-## 许可
-
-`../LICENSE` 为 MIT，覆盖此处编写的代码。`THIRD-PARTY.md` 划定了与其他所有内容的边界：Rockchip OSD 源码（3-clause BSD）、DejaVu 字体、Video.js（Apache-2.0）、media-server（MIT，submodule），以及 Rockchip media 库——这些库被引用但不随本项目分发。
 
 ---
 
