@@ -63,7 +63,8 @@ What each check reports:
 
   Release notes under `docs/releases/` are published as they stand, so
   they have no title, date or link line: they need the pair, the same
-  headings and the same fences, nothing more.
+  headings and the same fences, nothing more. `CLAUDE.md` is one line
+  that imports `AGENTS.md`, not a document, and has no pair.
 - **`--tables`**: prose in a file under `docs/devnotes/`, the folder's
   README apart. Under its title and date a file there is headings and
   table rows only: one row for each thing that cost time to find. How it

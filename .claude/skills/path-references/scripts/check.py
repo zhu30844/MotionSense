@@ -381,7 +381,12 @@ def check_pairs():
     Release notes are published as they stand, so they carry neither line."""
     problems = []
     docs = {f: lines for f, lines in sources() if TEXT_EXT.search(f)}
-    docs = {f: l for f, l in docs.items() if not f.startswith(".claude/")}
+    # CLAUDE.md is one line that imports AGENTS.md, not a document.
+    docs = {
+        f: l
+        for f, l in docs.items()
+        if not f.startswith(".claude/") and posixpath.basename(f) != "CLAUDE.md"
+    }
 
     def date(f, pattern):
         for i, line in enumerate(docs[f][:10]):

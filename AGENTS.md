@@ -1,0 +1,100 @@
+# Notes for coding agents
+
+Last edited: 2026-12-05
+
+Rules for an AI agent working in this repository, and where to look things
+up. It holds rules and pointers only: what is known about MotionSense is in
+[`docs/`](docs/README.md). `CLAUDE.md` imports this file, so every tool reads
+the same text.
+
+## Where you are
+
+- MotionSense is the application of a Luckfox SDK fork and sits in it as a
+  submodule, at `project/app/motionsense`. Images are built from the SDK's
+  root. The SDK has an `AGENTS.md` of its own, on its pull requests, the
+  devcontainer and adb.
+- Two programs: the C daemon in `src/` and the Go agent in `agent/`, with the
+  front end in `agent/web`. The [README](README.md) says how they fit.
+- [`docs/README.md`](docs/README.md) says which folder holds what. Read
+  [`docs/devnotes/`](docs/devnotes/README.md) before debugging something
+  strange, and [`docs/manual/`](docs/manual/README.md) before building,
+  flashing or updating a board.
+
+## What you learn goes into the repository
+
+What you find out, how you tested it and what was decided are written into
+the documents, in the same change or the next. Do not keep them in a memory
+or in notes of your own: the owner works with other people, and their agents
+see the repository and nothing else.
+
+- A bug that cost time: a row in `docs/devnotes/`.
+- How it was found, or how a thing is tested: a post in `docs/blog/`.
+- How a part of ours works: `docs/design/`. What to type: `docs/manual/`.
+- A decision or a plan: `docs/roadmap/`.
+- If nothing fits, ask where it goes.
+
+Keep in a memory of your own only what belongs to the person you work with:
+the language they want answers in, which machines are theirs.
+
+The repositories are public. Leave out host names, network names, addresses
+on somebody's network, serial numbers, the models of people's own devices,
+and the names of people and places. What the image itself fixes, such as the
+board's address on the USB network, is not private.
+
+## Documents
+
+- Every document is a pair: one file in English and, beside it, the same
+  name ending in `_cn` in Simplified Chinese, as `README.md` has
+  `README_cn.md`. Edit both in the same change and set both date lines to
+  today.
+- English is hard-wrapped like the files around it. Chinese paragraphs are
+  not wrapped.
+- A link is relative to the file it is in. When a file is renamed, moved or
+  deleted, search for its path and for its bare name, and move its pair too.
+- Files in `docs/devnotes/` hold table rows and nothing else.
+- A folder's README has an "Index" heading. It says `TODO` until the owner
+  asks for it to be filled.
+- Before committing, run
+  `python3 -I -B .claude/skills/path-references/scripts/check.py` and fix
+  what it reports. The skill beside it explains each check.
+
+### Posts in `docs/blog/`
+
+- A post hands a job to someone who has the SDK: the method, what the SDK
+  requires and where in its source that is, the traps, the checks, and what
+  was not verified.
+- Point at upstream source by path and by the name of the function or macro,
+  not by line number. Check that each link opens.
+- Do not name other projects, and do not present this project's own tools:
+  show the interface, or the few lines of shell a reader can use.
+- Under the date, say which model wrote the post and whether a person has
+  reviewed it. The posts already there show the form.
+
+## Code
+
+- Comments: one short line at most, saying what the code cannot show. No
+  reasons at length and no history. When you change lines that carry a long
+  comment, shorten it.
+- The Go agent never deletes a file, and never truncates one it did not
+  write. What has to be removed is removed by a script on the board or by
+  the daemon: see [updates.md](docs/design/updates.md).
+- The Go agent is built without cgo.
+- The PC simulator, `vendor/pcsim` with `scripts/pcsim.sh`, exists so that
+  the front end can be worked on without a board: the real daemon and the
+  real agent, producing data in the board's format. It imitates the flow,
+  not the board. Turn down an addition that only makes it more like one.
+
+## Changes
+
+- Work on a branch and open a pull request. `main` takes squash merges
+  only. One subject to a pull request.
+- Do not merge unless the person you work for says so.
+- In the description, say what changed and what was checked, with the
+  result. If something was not run, say that.
+- A pull request based on another one's branch needs two steps. Before the
+  first is merged and its branch deleted, point the second at `main`: a
+  deleted base closes it. After the squash the second conflicts with `main`
+  although it contains it: check that `main`'s tree equals the commit the
+  second was built on, then `git merge -s ours origin/main`.
+- After a merge here, the SDK's pointer to this repository is moved by a
+  pull request there.
