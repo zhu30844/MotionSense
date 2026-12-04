@@ -103,15 +103,26 @@ Each of these presents as something other than its cause.
 
 ## Known, not yet fixed
 
-### The CPU runs at a fixed 1104 MHz; cpufreq never starts
+### cpufreq never starts; the CPU runs at one speed
 
-Found 2026-12-04 on kernel 5.10.160. `/sys/devices/system/cpu/cpufreq/` is empty, there is no `cpu0/cpufreq`, and `armclk` stays at 1104 MHz, although `CPU_FREQ`, `CPUFREQ_DT`, `ARM_ROCKCHIP_CPUFREQ` and `ROCKCHIP_OPP` are all built in.
+Found 2026-12-04 on kernel 5.10.160. `/sys/devices/system/cpu/cpufreq/` is empty, there is no `cpu0/cpufreq`, and `armclk` reads 1104 MHz, although `CPU_FREQ`, `CPUFREQ_DT`, `ARM_ROCKCHIP_CPUFREQ` and `ROCKCHIP_OPP` are all built in.
 
-The vendor `rv1106-luckfox-pico-pro-max-ipc.dtsi` declares `vdd_arm` as `regulator-fixed` but gives it a range of 0.8 to 1.0 V, while the OPP table in `rv1106.dtsi` asks for 0.85 to 1.0 V. The boot log stops at `cpu cpu0: leakage=15` with no error, probably below the recorded log level, so the exact failure was not captured.
+Cause: the vendor `rv1106-luckfox-pico-pro-max-ipc.dtsi` declares `vdd_arm` as `regulator-fixed` but gives it a range of 0.8 to 1.0 V. With the range replaced by 0.9 V, cpufreq starts.
 
-Cost is small: 1104 MHz at 0.9 V is stable; the gain would be up to 1200 MHz (about 9 %) and a lower clock when idle, which a recording board seldom is (load average about 10).
+The 1104 MHz is a label, not the speed:
 
-Upstream fix, still open: [LuckfoxTECH/luckfox-pico#305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305). It fixes `vdd_arm` at 0.9 V, sets every OPP to 0.9 V and deletes 1296 MHz and above, which need more than 0.9 V. It applies cleanly to this SDK. Check after the fix: `scaling_available_frequencies` lists 408 to 1200 MHz and the clock changes with load.
+- In `rv1106_cpuclk_rates` (`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`) every rate from 816 MHz up selects the CPU's PVTPLL, a ring oscillator whose speed follows the core voltage. Only 408 and 600 MHz come from the PLL.
+- The Pro Max feeds `VDD_ARM` from a buck converter that its feedback resistors fix at 0.9 V (U4 in the schematic). Software cannot change it, so the oscillator has one speed.
+- That speed is about 1290 MHz: the oscillator's counter (GRF offset 0x4001c, in MHz) reads 1281 to 1300, and a loop timed against the 600 MHz setting gives the same.
+
+Fix, tried on a board but not merged: pull request 38 of the SDK fork, which carries the upstream [pull request 305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305) unchanged. It sets `vdd_arm` and every OPP to 0.9 V and deletes 1296 MHz and above. Measured with it, 2026-12-04:
+
+- `scaling_available_frequencies` lists 408, 600, 816, 1104 and 1200 MHz; the governor is ondemand.
+- 816, 1104 and 1200 MHz run a timed loop in the same time, since all three are the PVTPLL. Nothing is faster than before the fix.
+- Recording a still scene at 1 fps: ondemand stays mostly at 600 MHz and the CPU is 15 % busy, against 10 % with the performance governor. The SoC temperature is the same, 51 to 52 °C.
+- Recording with `fps_low` set to 30: ondemand stays in the PVTPLL rates. Both governors wrote the same number of frames over 94 s, twice each, with `dropped=0`; the CPU is 26 % busy against 20 %.
+
+So the fix gives a working governor and a lower clock under light load, with no saving in heat measured at this load. A CPU-bound job gets the same top speed as before; `performance` in `scaling_governor` restores the old behaviour.
 
 ## Unexplained
 

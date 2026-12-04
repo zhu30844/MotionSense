@@ -82,15 +82,26 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 
 ## 已知，尚未修复
 
-### CPU 固定在 1104 MHz，cpufreq 没有启动
+### cpufreq 没有启动，CPU 只有一个速度
 
-2026-12-04 在 5.10.160 内核上发现。`/sys/devices/system/cpu/cpufreq/` 是空的，没有 `cpu0/cpufreq`，`armclk` 一直是 1104 MHz，尽管 `CPU_FREQ`、`CPUFREQ_DT`、`ARM_ROCKCHIP_CPUFREQ` 和 `ROCKCHIP_OPP` 都编进了内核。
+2026-12-04 在 5.10.160 内核上发现。`/sys/devices/system/cpu/cpufreq/` 是空的，没有 `cpu0/cpufreq`，`armclk` 读数是 1104 MHz，尽管 `CPU_FREQ`、`CPUFREQ_DT`、`ARM_ROCKCHIP_CPUFREQ` 和 `ROCKCHIP_OPP` 都编进了内核。
 
-厂商的 `rv1106-luckfox-pico-pro-max-ipc.dtsi` 把 `vdd_arm` 声明为 `regulator-fixed`，却给了 0.8 到 1.0 V 的范围，而 `rv1106.dtsi` 里的 OPP 表要求 0.85 到 1.0 V。启动日志停在 `cpu cpu0: leakage=15`，没有报错，可能是低于记录的日志级别，所以没有抓到确切的失败原因。
+原因：厂商的 `rv1106-luckfox-pico-pro-max-ipc.dtsi` 把 `vdd_arm` 声明为 `regulator-fixed`，却给了 0.8 到 1.0 V 的范围。把范围改成 0.9 V 后，cpufreq 就能启动。
 
-影响不大：1104 MHz、0.9 V 是稳定的；修好后最高能到 1200 MHz（约 9 %），空闲时也能降频，但录像中的板子很少空闲（负载约 10）。
+1104 MHz 只是一个标称值，不是实际速度：
 
-上游修复，尚未合并：[LuckfoxTECH/luckfox-pico#305](https://github.com/LuckfoxTECH/luckfox-pico/pull/305)。它把 `vdd_arm` 固定在 0.9 V，所有 OPP 设为 0.9 V，并删掉 1296 MHz 及以上（这些需要高于 0.9 V）。它能干净地打到本 SDK 上。修好后检查：`scaling_available_frequencies` 列出 408 到 1200 MHz，频率随负载变化。
+- 在 `rv1106_cpuclk_rates`（`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`）里，816 MHz 及以上的每一档都选用 CPU 的 PVTPLL，这是一个环形振荡器，速度跟着核心电压走。只有 408 和 600 MHz 来自锁相环。
+- Pro Max 的 `VDD_ARM` 由一个降压芯片供电，反馈电阻把它定在 0.9 V（原理图里的 U4）。软件改不了这个电压，所以振荡器只有一个速度。
+- 这个速度约为 1290 MHz：振荡器的计数器（GRF 偏移 0x4001c，单位 MHz）读数为 1281 到 1300，以 600 MHz 档为基准的循环计时也得到同样的结果。
+
+修复已在板上试过，尚未合并：SDK fork 的 38 号 PR，原样带入了上游的 [305 号 PR](https://github.com/LuckfoxTECH/luckfox-pico/pull/305)。它把 `vdd_arm` 和所有 OPP 设为 0.9 V，并删掉 1296 MHz 及以上。带上它之后，2026-12-04 的实测：
+
+- `scaling_available_frequencies` 列出 408、600、816、1104 和 1200 MHz；调速器是 ondemand。
+- 816、1104 和 1200 MHz 跑同一个计时循环用时相同，因为三档都是 PVTPLL。没有哪一档比修复前更快。
+- 以 1 fps 录静止画面：ondemand 大多停在 600 MHz，CPU 占用 15 %，performance 调速器下是 10 %。SoC 温度相同，51 到 52 °C。
+- 把 `fps_low` 设为 30 录像：ondemand 停在 PVTPLL 的几档。两种调速器在 94 s 内写出的帧数相同，各测两次，`dropped=0`；CPU 占用 26 % 对 20 %。
+
+所以这个修复带来的是一个能用的调速器，以及轻载时更低的时钟；在这个负载下没有测到发热的降低。吃 CPU 的任务得到的最高速度和以前一样；往 `scaling_governor` 写入 `performance` 就恢复原来的行为。
 
 ## 未解之谜
 
