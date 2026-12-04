@@ -126,11 +126,11 @@ the board every time: it answers when asked.
 A Linux client says it in its own words. In the journal of `wpa_supplicant`:
 
 ```
-wlp132s0f0: CTRL-EVENT-BEACON-LOSS
-wlp132s0f0: CTRL-EVENT-DISCONNECTED bssid=04:4a:69:xx:xx:xx reason=4 locally_generated=1
+wlp2s0: CTRL-EVENT-BEACON-LOSS
+wlp2s0: CTRL-EVENT-DISCONNECTED bssid=04:4a:69:xx:xx:xx reason=4 locally_generated=1
 ```
 
-and `iw dev wlp132s0f0 station dump` has a `beacon loss` count.
+and `iw dev wlp2s0 station dump` has a `beacon loss` count.
 
 The phone's wifi driver logs a heartbeat failure when beacons stop, asks the
 hotspot directly, and stays if it is answered:
@@ -247,6 +247,75 @@ It is not a way out. The `Makefile` one level up does not build it, and built
 by hand against this kernel it stops on about 20 kinds of error: timers, file
 reading, several cfg80211 callbacks, the proc interface. It also calls
 Rockchip's wifi power functions, which this kernel does not have.
+
+## Driving the clients from a script
+
+Every number here came from scripts on one machine, with nobody touching the
+phone. What that took:
+
+**A rooted Android phone over adb.** Android's own `cmd wifi` does the
+joining and needs no screen. Run these as root; without it,
+`connect-network` threw an exception here.
+
+```sh
+cmd wifi connect-network your-name wpa2 your-password
+cmd wifi status
+cmd wifi list-networks
+cmd wifi forget-network 3                                # an id from the list
+cmd wifi start-softap phone-ap wpa2 your-password -b 2   # the phone as hotspot, 2.4 GHz
+cmd wifi stop-softap
+cmd wifi set-wifi-enabled disabled
+iw dev wlan0 set power_save off
+```
+
+Whether `iw` and `iperf3` are on the phone depends on its system; ours, a
+community build of Android 14, had both. The reason for a drop is in the
+phone's own log, `logcat -b all` and `dmesg` as root, in lines from its wifi
+driver. Its clock was 8 minutes off the board's: compare the clocks before
+lining two logs up.
+
+**A Linux workstation's own card as the second client, with its wired network
+left alone:**
+
+```sh
+nmcli radio wifi on
+nmcli con add type wifi ifname wlp2s0 con-name bench ssid your-name \
+    wifi-sec.key-mgmt wpa-psk wifi-sec.psk your-password \
+    ipv4.never-default yes ipv6.method disabled connection.autoconnect no
+nmcli con up bench
+iw event -t                           # joins, drops and their reasons, as they happen
+iw dev wlp2s0 station dump            # signal, rates, beacon loss
+nmcli con delete bench
+nmcli radio wifi off
+```
+
+`never-default` keeps the default route on the wire. Turning the radio on
+lets the machine join a network it has saved before `con up` moves it; ours
+did, for a second. None of the lines above needed root.
+
+**No iperf3 on the workstation: ssh is a TCP stream.** `ssh root@192.168.4.1
+'dd if=/dev/zero bs=64k count=3000'`, piped into anything that counts bytes
+each second. The board encrypts what it sends, so read the rate as a lower
+bound.
+
+**Count stalls, not averages.** `iperf3 -J -i 1` gives a rate for every
+second. We counted the seconds under a quarter of the median, and the runs of
+them. An average hides a link that is perfect for 3 s and dead for 7.
+
+**Watch the board during a stall.** Once a second, the interface's counters
+in `/sys/class/net/wlan0/statistics` and the SDIO controller's interrupt
+count in `/proc/interrupts`. During a stall here all of them stood still:
+nothing sent, nothing received, no interrupts, against 20 to 60 thousand
+interrupts a second while data flowed.
+
+Three ways our own scripts misled us:
+
+- `ssh board "echo $(some command)"` runs the command on the machine you type
+  on. Use single quotes.
+- `setsid ssh ...`, used to keep ssh away from the terminal, returned before
+  ssh had printed anything. `setsid -w` waits.
+- `pkill -f pattern`, in a command line that contains the pattern, kills the
+  shell running it.
 
 ## Traps
 

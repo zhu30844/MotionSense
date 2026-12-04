@@ -91,11 +91,11 @@ iw dev wlan0 scan freq 2437 flush passive | grep '^BSS'
 Linux 客户端会用自己的话说出来。在 `wpa_supplicant` 的日志里：
 
 ```
-wlp132s0f0: CTRL-EVENT-BEACON-LOSS
-wlp132s0f0: CTRL-EVENT-DISCONNECTED bssid=04:4a:69:xx:xx:xx reason=4 locally_generated=1
+wlp2s0: CTRL-EVENT-BEACON-LOSS
+wlp2s0: CTRL-EVENT-DISCONNECTED bssid=04:4a:69:xx:xx:xx reason=4 locally_generated=1
 ```
 
-`iw dev wlp132s0f0 station dump` 里还有一个 `beacon loss` 计数。
+`iw dev wlp2s0 station dump` 里还有一个 `beacon loss` 计数。
 
 手机的 WiFi 驱动在信标停掉时会记一次心跳失败，然后直接去问热点，得到应答就留下：
 
@@ -164,6 +164,53 @@ make -C /path/to/sdk/sysdrv/source/objs_kernel M=$PWD ARCH=arm \
 先是什么都没做，然后做了个彻底的。从 v5.10 到 v7.3，主线内核里这个判断没有变过。2026-10-08，主线把 staging 里的这个驱动整个删掉了（提交 c520f3af7df4，"staging: rtl8723bs: remove the obsolete driver"），因为有人维护的 Realtek 驱动 rtw88 现在能支持这颗芯片了。那个驱动面向的内核比 SDK 的新得多，所以没有补丁可以拿。
 
 SDK 的内核里还有这颗芯片的第二个驱动，是 Realtek 自己 2018 年的版本，在 [`sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs`](https://github.com/LuckfoxTECH/luckfox-pico/tree/main/sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs) 下面。它不是出路。上一级的 `Makefile` 不会编它，手动拿它对着这个内核编，会停在大约 20 类错误上：定时器、读文件、cfg80211 的几个回调、proc 接口。它还调用了瑞芯微的 WiFi 电源函数，而这个内核里没有。
+
+## 用脚本驱动客户端
+
+这里的每一个数字都出自同一台机器上的脚本，没有人去碰手机。要做到这一点需要：
+
+**一台 root 过的安卓手机，通过 adb。** 安卓自带的 `cmd wifi` 负责连网，不需要屏幕。下面这些用 root 执行；不用 root 时，`connect-network` 在这里抛了异常。
+
+```sh
+cmd wifi connect-network your-name wpa2 your-password
+cmd wifi status
+cmd wifi list-networks
+cmd wifi forget-network 3                                # 列表里的某个 id
+cmd wifi start-softap phone-ap wpa2 your-password -b 2   # 手机开热点，2.4 GHz
+cmd wifi stop-softap
+cmd wifi set-wifi-enabled disabled
+iw dev wlan0 set power_save off
+```
+
+手机上有没有 `iw` 和 `iperf3` 取决于它的系统；我们这台是社区编译的 Android 14，两样都有。掉线的原因在手机自己的日志里：用 root 看 `logcat -b all` 和 `dmesg`，找它的 WiFi 驱动打印的那些行。它的时钟比板子慢了 8 分钟：对照两份日志之前，先把时钟对一下。
+
+**Linux 工作站自己的网卡作为第二个客户端，同时不动它的有线网络：**
+
+```sh
+nmcli radio wifi on
+nmcli con add type wifi ifname wlp2s0 con-name bench ssid your-name \
+    wifi-sec.key-mgmt wpa-psk wifi-sec.psk your-password \
+    ipv4.never-default yes ipv6.method disabled connection.autoconnect no
+nmcli con up bench
+iw event -t                           # 连接、断开及其原因，实时打印
+iw dev wlp2s0 station dump            # 信号、速率、信标丢失
+nmcli con delete bench
+nmcli radio wifi off
+```
+
+`never-default` 让默认路由留在有线上。打开无线之后，在 `con up` 把它切过来之前，机器会先连上一个它保存过的网络；我们这台就连了一秒钟。上面这些命令都不需要 root。
+
+**工作站上没有 iperf3：ssh 就是一条 TCP 流。** `ssh root@192.168.4.1 'dd if=/dev/zero bs=64k count=3000'`，接到任何能按秒统计字节数的东西上。板子要给发出去的数据加密，所以这个速率只能当下限看。
+
+**数卡顿，不要看平均值。** `iperf3 -J -i 1` 会给出每一秒的速率。我们数的是低于中位数四分之一的秒数，以及它们连续出现的长度。一条 3 s 完美、7 s 不通的链路，平均值是看不出来的。
+
+**卡顿的时候看板子。** 每秒一次，读 `/sys/class/net/wlan0/statistics` 里这个接口的计数，以及 `/proc/interrupts` 里 SDIO 控制器的中断数。在这里，卡顿期间它们全都不动：没有发出，没有收到，没有中断；而数据在流动时每秒有 2 到 6 万次中断。
+
+我们自己的脚本骗了我们三次：
+
+- `ssh board "echo $(some command)"` 会在你敲命令的那台机器上执行那条命令。用单引号。
+- 为了让 ssh 脱离终端而用的 `setsid ssh ...`，在 ssh 打印出任何东西之前就返回了。`setsid -w` 会等它。
+- 命令行里本身含有某个模式时，`pkill -f 模式` 会把正在执行它的那个 shell 杀掉。
 
 ## 陷阱
 
