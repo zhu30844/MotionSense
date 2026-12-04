@@ -131,4 +131,4 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 ## 许可证
 
-MIT——见 [LICENSE](LICENSE)。[docs/THIRD-PARTY_cn.md](docs/THIRD-PARTY_cn.md) 列出了树中所有不受其覆盖的内容。
+MIT——见 [LICENSE](LICENSE)。[docs/third-party/components_cn.md](docs/third-party/components_cn.md) 列出了树中所有不受其覆盖的内容。

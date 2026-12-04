@@ -25,4 +25,5 @@ SOFTWARE.
 This license covers the code written for this project. It does not cover the
 third-party components distributed alongside it, nor the Rockchip libraries
 this software is built against but which are not distributed here at all.
-See THIRD-PARTY.md for the boundary.
+See docs/third-party/components.md for the boundary; a release bundle carries
+that file as THIRD-PARTY.md.

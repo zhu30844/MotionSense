@@ -203,5 +203,6 @@ The author accepts no responsibility.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) lists everything
-in the tree that is not covered by it.
+MIT — see [LICENSE](LICENSE).
+[docs/third-party/components.md](docs/third-party/components.md) lists
+everything in the tree that is not covered by it.

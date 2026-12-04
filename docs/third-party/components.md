@@ -1,10 +1,10 @@
 # Third-party components
 
-Last edited: 2026-11-22
+Last edited: 2026-12-05
 
-`../LICENSE` (MIT) covers the code written for this project. This file lists
-everything else in the tree and the terms it carries. Paths are relative to
-the repository root, not to this directory.
+`LICENSE` (MIT), at the repository root, covers the code written for this
+project. This file lists everything else in the tree and the terms it
+carries. Paths are relative to the repository root, not to this directory.
 
 ## Covered by LICENSE (MIT)
 
