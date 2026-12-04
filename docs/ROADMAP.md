@@ -1,6 +1,6 @@
 # Roadmap
 
-Last edited: 2026-11-27
+Last edited: 2026-12-04
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes
 and hand-written pages. 2.0 replaces those assumptions; most features come
@@ -64,7 +64,7 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 
 ### Recording
 - [ ] Events as intervals, replacing the marks the databases hold today. The
-      design is [events.md](events.md)
+      design is [events.md](design/events.md)
 - [ ] Better switching between motion and stillness, so an action is recorded
       whole: today the frame rate drops back as soon as one still frame is
       reported (see *Known issues* in the [README](../README.md)). It is the
@@ -91,7 +91,7 @@ which the Ultra has and the Pro Max does not, has no use for now.
 - Updates: eMMC, and its own board file
 - CI releases both boards in parallel
 - Audio. The recording database is designed with room for it and nothing of
-  it is built: see *Not in this design* in [events.md](events.md#not-in-this-design)
+  it is built: see *Not in this design* in [events.md](design/events.md#not-in-this-design)
 
 ### Features
 - Peripherals
