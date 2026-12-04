@@ -1,8 +1,10 @@
-# 路线图
+# 里程碑
 
-[English](ROADMAP.md) | 简体中文
+[English](milestones.md) | 简体中文
 
 最后编辑：2026-12-05
+
+1.x 的前提是一块板子、一张 SD 卡、固定的路径、两个没人看护的进程和手写的页面。2.0 把这些前提换掉；大多数功能排在它之后，各自作为新结构上的一个模块。1.x 的修复进 `1.x` 分支。
 
 ## 2.0 里程碑
 
@@ -22,8 +24,8 @@
 - [x] 看门狗，只由录制进程来喂
 
 ### 升级
-- [x] 带 `misc`、`recovery` 和能放下升级包的 `userdata` 的分区表，在 2.0 发布前就位：以后再改就要再重刷一次。见 [partitions_cn.md](design/partitions_cn.md)
-- [x] 通过 recovery 升级：上传的升级包在重启后刷入，中途掉电的刷写会从头再来。见 [updates_cn.md](design/updates_cn.md)
+- [x] 带 `misc`、`recovery` 和能放下升级包的 `userdata` 的分区表，在 2.0 发布前就位：以后再改就要再重刷一次。见 [partitions_cn.md](../design/partitions_cn.md)
+- [x] 通过 recovery 升级：上传的升级包在重启后刷入，中途掉电的刷写会从头再来。见 [updates_cn.md](../design/updates_cn.md)
 - [ ] 升级接口提供给用户之前先有登录：现在任何能访问 agent 的人都能给板子刷固件
 - [x] `/api/status` 和状态页面上的版本号：看版本号就知道升级有没有成功
 - [ ] 升级页面
@@ -32,7 +34,7 @@
 - [ ] 重新设计前端，使用 Vue + Vite
 - [ ] 功能与现有页面持平
 - [ ] 日志页面，同时显示安全模式和失败启动计数
-- [x] agent 的路径已按 [api_cn.md](web/api_cn.md) 的命名空间划分。它的字段规则还有三处没做到：
+- [x] agent 的路径已按 [api_cn.md](../web/api_cn.md) 的命名空间划分。它的字段规则还有三处没做到：
 - [ ] `/api/status` 去掉格式化好的旧字段（`cpuTemp`、`systemUptime`、`lastRecord` 等）：它们随读取它们的手写页面一起移除
 - [ ] 录像接口返回的时间用 RFC 3339：现在的 `startTime` 只是当天的时刻
 - [ ] `/api/recordings/calendar` 的 `state` 说明含义，而不是一个数字
@@ -40,7 +42,7 @@
 - [x] 用 `<video>` 播放它的实时画面，`/v2/` 下的 Vue 页面和手写页面都已改用它
 
 ### 录制
-- [ ] 事件改为区间，取代数据库里现在的标记。设计见 [events_cn.md](design/events_cn.md)
+- [ ] 事件改为区间，取代数据库里现在的标记。设计见 [events_cn.md](../design/events_cn.md)
 - [ ] 优化运动/静止切换逻辑，使运动更连贯。它和事件在哪里结束是同一次判断
 - [ ] 设置和秘密放在板子上，不放在卡上；恢复出厂会擦除它们，通过长按按钮触发
 
@@ -60,7 +62,7 @@
 - 板级配置，包括挂载它外部存储的规则
 - 升级：eMMC，以及它自己的板级文件
 - CI 并行发布两个板子
-- 音频。录像数据库的设计给它留了位置，但一点都没有实现：见 [events_cn.md](design/events_cn.md#不在这份设计里) 的*不在这份设计里*一节
+- 音频。录像数据库的设计给它留了位置，但一点都没有实现：见 [events_cn.md](../design/events_cn.md#不在这份设计里) 的*不在这份设计里*一节
 
 ### 功能
 - 外设

@@ -182,7 +182,7 @@ board has taught, the bugs that present as something else among it.
 
 ## Planned
 
-See the [roadmap](docs/ROADMAP.md).
+See the [roadmap](docs/roadmap/README.md).
 
 ## Scope
 
