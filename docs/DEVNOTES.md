@@ -119,7 +119,7 @@ Measured 2026-12-04 on kernel 5.10.160, with cpufreq working (`11cf11459`, SDK):
 
 So the fix gives a working governor and a lower clock under light load, with no saving in heat measured at this load. A CPU-bound job gets the same top speed as before; `performance` in `scaling_governor` restores the old behaviour.
 
-How this was found, with the commands: [the post on CPU frequency](../blog/cpu-frequency.md).
+How this was found, with the commands: [the post on CPU frequency](blog/cpu-frequency.md).
 
 ## Unexplained
 
