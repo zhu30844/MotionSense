@@ -53,11 +53,12 @@ IGNORED_SOURCES = [
 ]
 
 # Tokens that look like paths but name things that are never committed:
-# build output, and the SDK's generated trees.
+# build output, and the SDK's generated trees. A document is never build
+# output: docs/build/x.md is checked like any other.
 IGNORED_TARGETS = [
     re.compile(p)
     for p in (
-        r"(^|/)(output|out|build)(/|$)",
+        r"(^|/)(output|out|build)(/|$)(?!.*\.md$)",
         r"^https?:",
         # Product names: Video.js, Node.js, ...
         r"^[A-Z][A-Za-z]*\.js$",
@@ -83,7 +84,7 @@ HASH_COMMENT = re.compile(r"(\.(sh|py|ya?ml|cmake|mk)$|(^|/)(CMakeLists\.txt|Mak
 TEXT_EXT = re.compile(r"\.md$")
 
 # ASCII on purpose: in Python, \w matches CJK, and a path written straight
-# after Chinese text ("见BUILD.md") must still be found.
+# after Chinese text ("见README.md") must still be found.
 FILE_TOKEN = re.compile(
     r"(?<![\w@/.~$*<>{}-])"
     r"((?:\.{1,2}/)*(?:[\w@.-]+/)*[\w-][\w.-]*"

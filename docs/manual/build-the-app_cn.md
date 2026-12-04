@@ -26,7 +26,7 @@ cmake -S . -B build && cmake --build build -j
 
 工具链按以下顺序解析：显式的 `-DCMAKE_C_COMPILER`（SDK 构建会传入），然后是 `$LF_TOOLCHAIN`，再然后是相对于本目录树在 SDK 中位置的 `../../../tools/linux/toolchain/...`。工具链已不再 vendor 在本仓库中。
 
-独立构建还需要 `vendor/` 下的 Rockchip 库，它们不在仓库中——见 [BUILD_cn.md](../BUILD_cn.md#rockchip-库) 的 *Rockchip 库*一节。用以下命令填充一次：
+独立构建还需要 `vendor/` 下的 Rockchip 库，它们不在仓库中——见 [build/dependencies_cn.md](../build/dependencies_cn.md#rockchip-库) 的 *Rockchip 库*一节。用以下命令填充一次：
 
 ```bash
 ./scripts/sync-vendor.sh            # or: ./scripts/sync-vendor.sh <sdk-path>
