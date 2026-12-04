@@ -11,7 +11,7 @@ MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND
 
 构建产物有两个：C 守护进程 `MotionSense`，以及 `agent/` 下的 Go HTTP UI/API `motionsense-agent`。两者都安装到 `/oem/usr/bin`，并由同一个 init 脚本启动。
 
-这份文档讲构建的原理和 SDK 的结构。要敲什么命令，从构建并烧录镜像到发布，在 [`manual/`](manual/README_cn.md) 下。镜像跑起来之后是什么样子，从设备上各样东西的位置到分区和升级，在 [`design/`](design/README_cn.md) 下。在运行中的板子上干活的日常流程在 [DEVNOTES_cn.md](DEVNOTES_cn.md)。
+这份文档讲构建的原理和 SDK 的结构。要敲什么命令，从构建并烧录镜像，到往运行中的板子上推文件，再到发布，在 [`manual/`](manual/README_cn.md) 下。镜像跑起来之后是什么样子，从设备上各样东西的位置到分区和升级，在 [`design/`](design/README_cn.md) 下。
 
 ---
 

@@ -14,11 +14,10 @@ the Go HTTP UI/API under `agent/`. Both land in `/oem/usr/bin` and are started
 by the same init script.
 
 This file is about how the build works and how the SDK is laid out. What to
-type, from building and flashing an image to making a release, is under
-[`manual/`](manual/README.md). What the image is like once it runs, from
-where things are on the device to partitions and updates, is under
-[`design/`](design/README.md). The loop on a running board is in
-[DEVNOTES.md](DEVNOTES.md).
+type, from building and flashing an image to pushing to a running board and
+making a release, is under [`manual/`](manual/README.md). What the image is
+like once it runs, from where things are on the device to partitions and
+updates, is under [`design/`](design/README.md).
 
 ---
 
