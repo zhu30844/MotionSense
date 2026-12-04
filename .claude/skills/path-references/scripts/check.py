@@ -366,7 +366,8 @@ def check_pairs():
     """Every doc has an English X.md and a Simplified Chinese X_cn.md. Both
     carry their last edited date under the title, the Chinese one links back,
     and the two have the same heading levels and the same number of code
-    fences. A Chinese copy dated before its English source is stale."""
+    fences. A Chinese copy dated before its English source is stale.
+    Release notes are published as they stand, so they carry neither line."""
     problems = []
     docs = {f: lines for f, lines in sources() if TEXT_EXT.search(f)}
     docs = {f: l for f, l in docs.items() if not f.startswith(".claude/")}
@@ -390,15 +391,18 @@ def check_pairs():
             problems.append(f"{f}:1  no Chinese copy {cn}")
             continue
         en_lines, cn_lines = docs[f], docs[cn]
+        published = f.startswith("docs/releases/")  # the file is the release's text
 
-        en_date, cn_date = date(f, EN_DATE), date(cn, CN_DATE)
+        en_date = cn_date = None
+        if not published:
+            en_date, cn_date = date(f, EN_DATE), date(cn, CN_DATE)
         if en_date and cn_date and cn_date < en_date:
             problems.append(
                 f"{cn}:1  Chinese copy dated {cn_date}, English edited {en_date}: stale"
             )
 
         back = f"[English]({posixpath.basename(f)}) | 简体中文"
-        if not any(line.strip() == back for line in cn_lines[:6]):
+        if not published and not any(line.strip() == back for line in cn_lines[:6]):
             problems.append(f"{cn}:1  missing '{back}' under the title")
         if f == "README.md" and "[简体中文](README_cn.md)" not in "\n".join(en_lines[:6]):
             problems.append(f"{f}:1  missing the [简体中文](README_cn.md) link")

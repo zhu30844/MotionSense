@@ -2,7 +2,7 @@
 
 [English](BUILD.md) | 简体中文
 
-最后编辑：2026-11-27
+最后编辑：2026-12-04
 
 MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND）。它作为 Luckfox SDK 内的一个应用进行构建，位于该 SDK 一个 fork 中的 `project/app/motionsense`：
 
@@ -712,7 +712,7 @@ SDK 仓库的 `.github/workflows/release.yml` 在推送 `motionsense-vX.Y.Z` tag
 - 没有这个文件、且是补丁版（`vX.Y.Z`，Z 大于 0）：用 GitHub 自动生成的改动列表，直接发布。
 - 没有这个文件、且是小版本或大版本（`vX.Y.0`）：资产照常上传，但建成 **draft**，在 GitHub 上写完说明再点 Publish。draft 不建 tag，tag 在 Publish 时打在同一个 commit 上。
 
-三种情况正文末尾都会附上两个仓库的精确 commit。已发布的版本都在 `docs/releases/` 下留一份，内容与 GitHub 上的正文一致。
+三种情况正文末尾都会附上两个仓库的精确 commit。已发布的版本都在 `docs/releases/` 下留一份，内容与 GitHub 上的正文一致。它旁边还有一份文件名带 `_cn` 的中文版，和所有文档一样；发布页上用的是英文那份。
 
 ---
 
