@@ -59,6 +59,10 @@ What each check reports:
     - **a Chinese copy dated before its English source is reported as
       stale.**
 
+  Release notes under `docs/releases/` are published as they stand, so
+  they have no title, date or link line: they need the pair, the same
+  headings and the same fences, nothing more.
+
 Not checked: `3rdparty/`, `vendor/`, the vendored Video.js tree, minified
 files, and this skill's own files.
 

@@ -1,6 +1,6 @@
 # Building and installing MotionSense
 
-Last edited: 2026-11-27
+Last edited: 2026-12-04
 
 MotionSense targets the Luckfox Pico Pro Max (Rockchip RV1106, SPI NAND).
 It is built as an application inside the Luckfox SDK, and lives at
@@ -1120,7 +1120,7 @@ The release notes are chosen as follows:
 - No such file and a patch version (`vX.Y.Z`, Z above 0): GitHub's generated change list, published at once.
 - No such file and a minor or major version (`vX.Y.0`): the assets are uploaded but the release is created as a **draft**, to be written up on GitHub and published by hand. A draft creates no tag; the tag is placed on the same commit when it is published.
 
-In every case the body ends with the exact commits of both repositories. Every published version keeps a copy of its notes under `docs/releases/`, matching the text on GitHub.
+In every case the body ends with the exact commits of both repositories. Every published version keeps a copy of its notes under `docs/releases/`, matching the text on GitHub. Beside it is a Chinese copy with `_cn` in its name, like every document's; the release itself carries the English text.
 
 ---
 
