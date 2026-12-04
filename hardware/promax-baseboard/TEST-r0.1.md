@@ -2,7 +2,7 @@
 
 Last edited: 2026-12-04
 
-The first SMT-assembled baseboard, tested on 2026-12-04 in China, driven remotely over USB from a PC next to it. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.
+The first SMT-assembled baseboard, tested remotely on 2026-12-04 over USB from a PC next to it. Testing this way was awkward, so the board will be tested again later. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.
 
 The board ran an image built from 6ee542b (the self-test of #45, since reverted in #46), with two binaries replaced by hand: the agent (see "Recordings" below) and an AP-capable wpa_supplicant. None of today's code changes are on main.
 
