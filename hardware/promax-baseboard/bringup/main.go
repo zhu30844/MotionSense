@@ -214,7 +214,7 @@ func testOLED() {
 // ---- input voltage ----
 
 func testVin() {
-	fmt.Println("vin: SARADC channel 1, VIN / 11")
+	fmt.Println("vin: SARADC channel 1, VIN / 11 with the Pro Max pull-up")
 	raws, _ := filepath.Glob("/sys/bus/iio/devices/iio:device*/in_voltage1_raw")
 	if len(raws) == 0 {
 		fail("no SARADC in /sys/bus/iio")
@@ -226,7 +226,10 @@ func testVin() {
 		fail("cannot read the SARADC: %v %v", err1, err2)
 		return
 	}
-	vin := raw * scale / 1000 * 11
+	// The Pro Max pulls SARADC_IN1 up to 1.8 V through its own 10k (R57), against R1/R2's 9.09k.
+	const rpu, rth = 10.0, 100.0 * 10 / 110
+	v := raw * scale / 1000
+	vin := 11 * (v*(rpu+rth) - 1.8*rth) / rpu
 	detail = fmt.Sprintf("%.1fV", vin)
 	switch {
 	case vin < 1 && strict:
