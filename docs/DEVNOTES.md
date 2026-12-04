@@ -1,6 +1,6 @@
 # Development notes
 
-Last edited: 2026-11-27
+Last edited: 2026-12-04
 
 Working practices for this board, recorded because each one cost time to
 establish. Build and configuration details are in [BUILD.md](BUILD.md); this
@@ -100,6 +100,24 @@ Each of these presents as something other than its cause.
 | Between local midnight and 08:00 the status card names yesterday as the last recording, while today's segments are on the card | Go reads TZ and /etc/localtime, never /etc/TZ, and the image ships no zoneinfo, so time.Local is UTC while the daemon names directories in local time. Today's directory then sorts ahead of Go's "today" and the future-date guard discards it | Agent parses /etc/TZ into time.Local — `8a2ee60` |
 | A freshly flashed board with a blank card shows "Failed to load motion data" and the connection is dropped rather than answered | The agent opens VideoMetadata.db mode=ro at startup, which fails on a file that does not exist; the daemon only creates it on the first segment, and the nil *Storage that resulted reached the handlers and was dereferenced | Connect on first use, empty calendar while absent — `dceebcc` |
 | After boot only the agent is running, the preview spins forever, `/api/status` says `frameFlow:false`, and the daemon log ends in `sqlite exec: database is locked` → `storage_init failed` | Both processes open `VideoMetadata.db` at boot; the agent has a 5 s busy_timeout, the daemon had none, so a held lock returned `SQLITE_BUSY` at once and nothing restarts the daemon | `sqlite3_busy_timeout(5000)` on the daemon's open too |
+| `/sys/devices/system/cpu/cpufreq/` is empty and the CPU clock never changes, with every cpufreq driver built in | Vendor dts gives the fixed regulator `vdd_arm` a 0.8 to 1.0 V range. `reg-fixed-voltage` refuses it 0.05 s into the log (`vdd-arm: Fixed regulator specified with variable voltages`), and `cpufreq-dt` then waits for its supply for ever, silently; it is listed in `/sys/kernel/debug/devices_deferred` | Regulator and OPPs at 0.9 V — `11cf11459` (SDK) |
+
+## The CPU's real speed
+
+The rate that `armclk` and `scaling_cur_freq` report is a label, not the speed:
+
+- In `rv1106_cpuclk_rates` (`sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`) every rate from 816 MHz up selects the CPU's PVTPLL, a ring oscillator whose speed follows the core voltage. Only 408 and 600 MHz come from the PLL.
+- The Pro Max feeds `VDD_ARM` from a buck converter that its feedback resistors fix at 0.9 V (U4 in the schematic). Software cannot change it, so the oscillator has one speed.
+- That speed is about 1290 MHz: the oscillator's counter (GRF offset 0x4001c, in MHz) reads 1281 to 1300, and a loop timed against the 600 MHz setting gives the same.
+
+Measured 2026-12-04 on kernel 5.10.160, with cpufreq working (`11cf11459`, SDK):
+
+- `scaling_available_frequencies` lists 408, 600, 816, 1104 and 1200 MHz; the governor is ondemand.
+- 816, 1104 and 1200 MHz run a timed loop in the same time, since all three are the PVTPLL. Nothing is faster than before the fix, when the clock read 1104 MHz.
+- Recording a still scene at 1 fps: ondemand stays mostly at 600 MHz and the CPU is 15 % busy, against 10 % with the performance governor. The SoC temperature is the same, 51 to 52 °C.
+- Recording with `fps_low` set to 30: ondemand stays in the PVTPLL rates. Both governors wrote the same number of frames over 94 s, twice each, with `dropped=0`; the CPU is 26 % busy against 20 %.
+
+So the fix gives a working governor and a lower clock under light load, with no saving in heat measured at this load. A CPU-bound job gets the same top speed as before; `performance` in `scaling_governor` restores the old behaviour.
 
 ## Unexplained
 
