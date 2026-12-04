@@ -1,4 +1,4 @@
-# 构建与安装 MotionSense
+# MotionSense 是怎么构建的
 
 [English](BUILD.md) | 简体中文
 
@@ -11,29 +11,7 @@ MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND
 
 构建产物有两个：C 守护进程 `MotionSense`，以及 `agent/` 下的 Go HTTP UI/API `motionsense-agent`。两者都安装到 `/oem/usr/bin`，并由同一个 init 脚本启动。
 
-这份文档只讲构建。镜像跑起来之后是什么样子，从设备上各样东西的位置到分区和升级，在 [`design/`](design/README_cn.md) 下；怎么发布在 [RELEASING_cn.md](RELEASING_cn.md)；在运行中的板子上干活的日常流程在 [DEVNOTES_cn.md](DEVNOTES_cn.md)。
-
----
-
-## 快速开始
-
-```bash
-git clone --recurse-submodules git@github.com:zhu30844/luckfox-pico-sdk.git
-cd luckfox-pico-sdk
-printf '9\n15\n' | ./build.sh lunch     # hardware "custom" -> MotionSense
-./build.sh                              # ~20 min cold, minutes warm
-
-adb reboot loader                       # put the board in maskrom/loader mode
-./rkflash.sh update
-```
-
-`upgrade_tool` 在某些主机上会段错误，而在 devcontainer 内运行正常，所以如果 `./rkflash.sh` 崩溃，就在 devcontainer 内烧录。打不开板子时它同样会段错误：Maskrom 模式下的 USB 节点是 `root:root` 0664，除非主机上有 udev 规则，所以 devcontainer 里的 `dev` 在 `root` 组里。`rkflash.sh` 的单分区目标（`boot`、`rootfs` 等）不会先上传 loader，会以 "parameter is invalid" 失败；`update` 才是可用的路径。
-
-镜像为 `output/image/update.img`，另有一份带时间戳的副本位于 `IMAGE/IPC_SPI_NAND_BUILDROOT_RV1106_MOTIONSENSE_<date>_RELEASE_TEST/`。
-
-submodule 嵌套两层——本应用在 SDK 之下，media-server 在本应用之下——因此 `--recurse-submodules` 不可省略。对已有的检出：`git submodule update --init --recursive`。
-
-SDK fork 里有一个把这些都配好的 devcontainer；见 [README](../README_cn.md#开发容器) 的*开发容器*一节。
+这份文档讲构建的原理和 SDK 的结构。要敲什么命令，从构建并烧录镜像，到往运行中的板子上推文件，再到发布，在 [`manual/`](manual/README_cn.md) 下。镜像跑起来之后是什么样子，从设备上各样东西的位置到分区和升级，在 [`design/`](design/README_cn.md) 下。
 
 ---
 
@@ -195,40 +173,6 @@ LF_JOBS=$(nproc) ./build.sh rootfs
 
 `BR2_JLEVEL` 并不是它看上去那样的开关。当 `MAKEFLAGS` 已带有 `-j` 时，Buildroot 会省略自己的 `-j`，而 `sysdrv/Makefile` 总是传入 `-j$(SYSDRV_JOBS)`，因此 package 的子 make 从该 jobserver 获得并行度——`.NOTPARALLEL` 只串行化声明它的那个 make，不影响递归调用的 make。`BR2_JLEVEL` 仍然控制的是在 buildroot 目录树内手动运行的裸 `make`，这正是调试单个 package 的方式；vendor 基线将其固定为 4，fragment 将其设为 0（每个 CPU 一个 job，再加一）。
 
-### 仅构建本应用
-
-```bash
-cd project/app/motionsense
-make            # both binaries, staged into project/app/out
-make c-daemon   # C only
-make go-agent   # Go only
-make clean
-make info       # prints the resolved toolchain / media / output paths
-```
-
-`go-agent` 依赖 `c-daemon` 纯粹是为了排序：`Makefile.param` 设置了 `MAKEFLAGS += -j`，没有这个依赖，两者会产生竞争，`MAROC_STRIP_DEBUG_SYMBOL` 可能会处理到一个写了一半的 agent 二进制文件。
-
-之后在 SDK 根目录运行 `./build.sh firmware` 重新打包镜像。
-
-### 以前的构建留下的东西
-
-有两个目录会留着以前的构建放进去的东西，所以应用不再安装的文件仍然会被打包：各应用安装到的 `project/app/out`，以及拼装 oem 分区的 `output/out/oem`。改了 `RK_APP_TYPE`，或者从安装清单里去掉了某个文件之后，构建前要执行 `./build.sh clean app` 并删掉 `output/out/oem`。漏掉后者，曾让一个不含 rkipc 的镜像里仍然带着 rkipc 的 `RkLunch-stop.sh`、一个字体和两个库。CI 是从空目录构建的，不受影响。
-
-### 独立构建（不生成镜像，仅二进制文件）
-
-```bash
-cd project/app/motionsense
-cmake -S . -B build && cmake --build build -j
-```
-
-工具链按以下顺序解析：显式的 `-DCMAKE_C_COMPILER`（SDK 构建会传入），然后是 `$LF_TOOLCHAIN`，再然后是相对于本目录树在 SDK 中位置的 `../../../tools/linux/toolchain/...`。工具链已不再 vendor 在本仓库中。
-
-独立构建还需要 `vendor/` 下的 Rockchip 库，它们不在仓库中——见下文 *Rockchip 库*。用以下命令填充一次：
-
-```bash
-./scripts/sync-vendor.sh            # or: ./scripts/sync-vendor.sh <sdk-path>
-```
-
 ### Go agent
 
 ```
@@ -315,8 +259,6 @@ sysdrv/tools/board/buildroot/motionsense_defconfig
 
 这些符号链接不可或缺。`post_overlay()` 和 pre-build hook 相对于板级配置自身所在目录解析名称，且 `post_overlay()` 用 `[ -d ]` 做判断，会静默跳过缺失的 overlay。没有这些链接，构建仍会成功，但镜像中会缺少 vendor 的 init 脚本。
 
-该板级配置不在 `./build.sh lunch` 的编号菜单中——那个列表硬编码在 `build.sh` 里。通过最后一项 `custom` 选择它，该项列出所有匹配 `BoardConfig_*/BoardConfig*.mk` 的文件。如果增删板级配置，索引（上文中的 15）会变化。
-
 ### 设备树
 
 `rv1106g-motionsense-pro-max.dts` include vendor 的 `rv1106-luckfox-pico-pro-max-ipc.dtsi`，只覆盖不同之处，因此从不修改 vendor dts。添加 `.dts` 无需修改 Makefile：内核通过通用的 `%.dtb` 模式规则，经 `make <name>.img` 构建它，而 vendor 的 luckfox dts 文件也都没有在 `arch/arm/boot/dts/Makefile` 中注册。
@@ -340,21 +282,6 @@ sysdrv/tools/board/buildroot/motionsense_defconfig
 | `project/build.sh` | 读取 `LF_JOBS`，以及让板子指定自己 recovery 脚本的 `RK_RECOVERY_LUNCH_SCRIPT` |
 
 **关闭**一个 package 不只是把它列出来。追加在基础 defconfig 之后的 `# BR2_X is not set` 行会被当作注释，不起任何作用，因此 `gen-buildroot-defconfig.sh` 改为从基础文件中删除启用该 package 的那一行。
-
-Buildroot 也从不移除已取消选择的 package 之前安装的内容。`output/target/` 是增量构建的，因此这些文件会保留下来并被打包进 `rootfs.tar`，尽管该 package 已不再构建——取消选择 ntp 后，镜像中仍留有 `/usr/sbin/ntpd` 和 `/etc/init.d/S49ntp`。在已有目录树上，强制重建 target：
-
-```bash
-cd sysdrv/source/buildroot/buildroot-2023.02.6 && make target-finalize && make
-```
-
-全新的检出不会遇到这个问题：该 package 根本不会被构建。
-
-`sysdrv/Makefile` 中的 defconfig 复制只在 buildroot 尚未解压时运行。在已有目录树上修改 `motionsense_defconfig` 后，需要手动复制进去；否则构建会使用过时的版本：
-
-```bash
-cp sysdrv/tools/board/buildroot/*_defconfig \
-   sysdrv/source/buildroot/buildroot-2023.02.6/configs/
-```
 
 ---
 

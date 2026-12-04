@@ -1,6 +1,6 @@
 # 发布
 
-[English](RELEASING.md) | 简体中文
+[English](releasing.md) | 简体中文
 
 最后编辑：2026-12-05
 
@@ -12,7 +12,7 @@ project/app/motionsense/scripts/mk-release.sh --version v1.1.0
 # -> output/release/MotionSense-v1.1.0-luckfox-pico-pro-max-update.tar
 ```
 
-zip 用来通过 USB 烧录板子。tar 是给运行中的板子用的升级包，由 `scripts/mk-update.sh` 打出；见 [updates_cn.md](design/updates_cn.md)。
+zip 用来通过 USB 烧录板子。tar 是给运行中的板子用的升级包，由 `scripts/mk-update.sh` 打出；见 [updates_cn.md](../design/updates_cn.md)。
 
 板型默认取 `.BoardConfig.mk` 指向的目录，并与 `--board` 核对，所以不会把一块板的镜像装进另一块板的包里。文件名里的板型简称来自脚本内的 `slug_for()`，新板型在那里加一行。
 

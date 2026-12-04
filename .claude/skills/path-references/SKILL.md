@@ -39,7 +39,8 @@ What each check reports:
 
 - **`--refs`**: a Markdown link to a missing file, and a path-like token in
   prose or in a code comment that resolves to nothing git knows about.
-  A token resolves relative to its file, to the MotionSense root, to the
+  A link is followed from the file it is in and nowhere else, as GitHub
+  follows it. A token resolves relative to its file, to the MotionSense root, to the
   SDK root (docs give commands such as `./build.sh` from there), as a path
   under some subdirectory, or, for a bare filename, anywhere. Files in the
   nested `3rdparty/media-server` submodule count. String literals are not
