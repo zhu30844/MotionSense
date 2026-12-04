@@ -50,7 +50,7 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [ ] A redesigned front end on Vue and Vite
 - [ ] The same functions as the current pages
 - [ ] A log page, which also shows safe mode and the count of bad boots
-- [x] The agent's routes are in the namespaces of [API.md](API.md). Three of
+- [x] The agent's routes are in the namespaces of [api.md](web/api.md). Three of
       its field rules are still broken:
 - [ ] `/api/status` drops the formatted fields (`cpuTemp`, `systemUptime`,
       `lastRecord`, …): they go with the hand-written pages that read them

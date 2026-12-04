@@ -32,7 +32,7 @@
 - [ ] 重新设计前端，使用 Vue + Vite
 - [ ] 功能与现有页面持平
 - [ ] 日志页面，同时显示安全模式和失败启动计数
-- [x] agent 的路径已按 [API_cn.md](API_cn.md) 的命名空间划分。它的字段规则还有三处没做到：
+- [x] agent 的路径已按 [api_cn.md](web/api_cn.md) 的命名空间划分。它的字段规则还有三处没做到：
 - [ ] `/api/status` 去掉格式化好的旧字段（`cpuTemp`、`systemUptime`、`lastRecord` 等）：它们随读取它们的手写页面一起移除
 - [ ] 录像接口返回的时间用 RFC 3339：现在的 `startTime` 只是当天的时刻
 - [ ] `/api/recordings/calendar` 的 `state` 说明含义，而不是一个数字
