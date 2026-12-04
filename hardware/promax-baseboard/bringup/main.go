@@ -4,7 +4,6 @@
 //	./bringup              every test that moves nothing: i2c oled vin leds buttons sd
 //	./bringup servo        sweeps both servos; keep the head clear
 //	./bringup i2c vin      only the tests named
-//	./bringup panel        every test, shown on the OLED and the lights; see panel.go
 //
 // It needs a kernel whose device tree enables what the baseboard uses: i2c1 and i2c3 (their m1
 // pins only), pwm10 and pwm11 (m1 pins only), and sdio on sdmmc1m0. A test that finds its device
@@ -46,11 +45,7 @@ const (
 	addrSdio    = "ff9a0000"
 )
 
-var (
-	failed int
-	detail string // a short reading the last test leaves for the screen
-	strict bool   // panel mode: no supply on VIN is a failure, not a note
-)
+var failed int
 
 func pass(format string, a ...any) { fmt.Printf("  ok    "+format+"\n", a...) }
 func note(format string, a ...any) { fmt.Printf("        "+format+"\n", a...) }
@@ -108,12 +103,6 @@ func testI2C() {
 		fail("no /dev/i2c-%d: enable i2c%d with its m1 pins in the device tree", *boardBus, *boardBus)
 		return
 	}
-	testRTC()
-	testMAC()
-	testSHT()
-}
-
-func testRTC() {
 	if d, err := openI2C(*boardBus, 0x68); err != nil {
 		fail("DS3231 at 0x68: %v", err)
 	} else {
@@ -129,9 +118,6 @@ func testRTC() {
 			}
 		}
 	}
-}
-
-func testMAC() {
 	if d, err := openI2C(*boardBus, 0x50); err != nil {
 		fail("24AA02E48 at 0x50: %v", err)
 	} else {
@@ -144,9 +130,6 @@ func testMAC() {
 			pass("24AA02E48: address %02x:%02x:%02x:%02x:%02x:%02x", r[0], r[1], r[2], r[3], r[4], r[5])
 		}
 	}
-}
-
-func testSHT() {
 	if d, err := openI2C(*boardBus, 0x44); err != nil {
 		fail("SHT40 at 0x44: %v", err)
 	} else {
@@ -173,12 +156,7 @@ func sht40(d *i2c) {
 	t := -45 + 175*float64(uint16(buf[0])<<8|uint16(buf[1]))/65535
 	rh := -6 + 125*float64(uint16(buf[3])<<8|uint16(buf[4]))/65535
 	pass("SHT40: %.1f C, %.0f %% relative humidity", t, rh)
-	detail = fmt.Sprintf("%.0fC %.0f%%", t, rh)
 }
-
-// SSD1306, 128x64: on, horizontal addressing, whole screen as the window.
-var ssd1306Setup = []byte{0xae, 0xd5, 0x80, 0xa8, 0x3f, 0xd3, 0x00, 0x40, 0x8d, 0x14, 0x20, 0x00, 0xa1, 0xc8, 0xda, 0x12,
-	0x81, 0xcf, 0xd9, 0xf1, 0xdb, 0x40, 0xa4, 0xa6, 0x21, 0, 127, 0x22, 0, 7, 0xaf}
 
 func testOLED() {
 	fmt.Printf("oled: bus %d\n", *headBus)
@@ -188,7 +166,10 @@ func testOLED() {
 		return
 	}
 	defer d.f.Close()
-	for _, c := range ssd1306Setup {
+	// SSD1306, 128x64: on, horizontal addressing, whole screen as the window.
+	setup := []byte{0xae, 0xd5, 0x80, 0xa8, 0x3f, 0xd3, 0x00, 0x40, 0x8d, 0x14, 0x20, 0x00, 0xa1, 0xc8, 0xda, 0x12,
+		0x81, 0xcf, 0xd9, 0xf1, 0xdb, 0x40, 0xa4, 0xa6, 0x21, 0, 127, 0x22, 0, 7, 0xaf}
+	for _, c := range setup {
 		if _, err := d.f.Write([]byte{0x00, c}); err != nil {
 			fail("SSD1306 at 0x3c does not answer: %v", err)
 			return
@@ -214,7 +195,7 @@ func testOLED() {
 // ---- input voltage ----
 
 func testVin() {
-	fmt.Println("vin: SARADC channel 1, VIN / 11 with the Pro Max pull-up")
+	fmt.Println("vin: SARADC channel 1, VIN / 11")
 	raws, _ := filepath.Glob("/sys/bus/iio/devices/iio:device*/in_voltage1_raw")
 	if len(raws) == 0 {
 		fail("no SARADC in /sys/bus/iio")
@@ -226,14 +207,8 @@ func testVin() {
 		fail("cannot read the SARADC: %v %v", err1, err2)
 		return
 	}
-	// The Pro Max pulls SARADC_IN1 up to 1.8 V through its own 10k (R57), against R1/R2's 9.09k.
-	const rpu, rth = 10.0, 100.0 * 10 / 110
-	v := raw * scale / 1000
-	vin := 11 * (v*(rpu+rth) - 1.8*rth) / rpu
-	detail = fmt.Sprintf("%.1fV", vin)
+	vin := raw * scale / 1000 * 11
 	switch {
-	case vin < 1 && strict:
-		fail("%.2f V at VIN: no 12 V supply seen; check the jack, D1/D7 and the divider R1/R2", vin)
 	case vin < 1:
 		note("%.2f V: nothing on the jack or the terminal (powered over Type-C?)", vin)
 	case vin < 8.5 || vin > 13.5:
@@ -291,35 +266,31 @@ func testLEDs() {
 
 func testButtons() {
 	fmt.Println("buttons: each line rests high and goes low while pressed")
-	testButton("NET", gpioBtnNet)
-	testButton("STOP", gpioBtnStop)
-	testRtcInt()
-}
-
-func testButton(name string, n int) {
-	p, err := gpio(n, "in")
-	if err != nil {
-		fail("%s on gpio %d: %v", name, n, err)
-		return
+	for _, b := range []struct {
+		name string
+		n    int
+	}{{"NET", gpioBtnNet}, {"STOP", gpioBtnStop}} {
+		p, err := gpio(b.n, "in")
+		if err != nil {
+			fail("%s on gpio %d: %v", b.name, b.n, err)
+			continue
+		}
+		if v, _ := level(p); v == 0 {
+			fail("%s reads low without being pressed: pull-up missing, or the switch's legs are joined the other way", b.name)
+			continue
+		}
+		fmt.Printf("        press %s within %v ...\n", b.name, *wait)
+		pressed := false
+		for end := time.Now().Add(*wait); time.Now().Before(end) && !pressed; time.Sleep(20 * time.Millisecond) {
+			v, _ := level(p)
+			pressed = v == 0
+		}
+		if pressed {
+			pass("%s pressed", b.name)
+		} else {
+			fail("%s never went low", b.name)
+		}
 	}
-	if v, _ := level(p); v == 0 {
-		fail("%s reads low without being pressed: pull-up missing, or the switch's legs are joined the other way", name)
-		return
-	}
-	fmt.Printf("        press %s within %v ...\n", name, *wait)
-	pressed := false
-	for end := time.Now().Add(*wait); time.Now().Before(end) && !pressed; time.Sleep(20 * time.Millisecond) {
-		v, _ := level(p)
-		pressed = v == 0
-	}
-	if pressed {
-		pass("%s pressed", name)
-	} else {
-		fail("%s never went low", name)
-	}
-}
-
-func testRtcInt() {
 	if p, err := gpio(gpioRtcInt, "in"); err != nil {
 		note("RTC interrupt line on gpio %d: %v", gpioRtcInt, err)
 	} else if v, _ := level(p); v == 1 {
@@ -429,9 +400,8 @@ func testSD() {
 			return
 		}
 	}
-	speed := float64(total>>20) / time.Since(start).Seconds()
-	pass("card %q: read %d MiB at %.1f MiB/s without an error", strings.TrimSpace(string(name)), total>>20, speed)
-	detail = fmt.Sprintf("%.0fMB/s", speed)
+	pass("card %q: read %d MiB at %.1f MiB/s without an error", strings.TrimSpace(string(name)), total>>20,
+		float64(total>>20)/time.Since(start).Seconds())
 	note("run `dmesg | grep -i mmc` as well: CRC errors there mean the lines want a lower clock")
 }
 
@@ -440,16 +410,6 @@ func main() {
 	tests := map[string]func(){"i2c": testI2C, "oled": testOLED, "vin": testVin, "leds": testLEDs,
 		"buttons": testButtons, "servo": testServo, "sd": testSD}
 	names := flag.Args()
-	if len(names) == 1 && names[0] == "panel" {
-		panel()
-		return
-	}
-	if len(names) == 1 && names[0] == "held" { // for the boot script: exit 0 while STOP is down
-		if stopHeld() {
-			os.Exit(0)
-		}
-		os.Exit(1)
-	}
 	if len(names) == 0 {
 		names = []string{"i2c", "oled", "vin", "leds", "buttons", "sd"}
 	}

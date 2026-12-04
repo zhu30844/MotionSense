@@ -35,8 +35,6 @@ MS_STAGE_DIR := $(CURRENT_DIR)/install-sdk
 MS_AGENT_DIR := $(CURRENT_DIR)/agent
 MS_AGENT_BIN := motionsense-agent
 MS_GO_ENV := GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0
-# Baseboard self-test; S98bringup runs it when STOP is held at power-on.
-MS_BRINGUP_DIR := $(CURRENT_DIR)/hardware/promax-baseboard/bringup
 
 # Where the SDK's freshly built Rockchip media libraries and headers live.
 MS_MEDIA_DIR := $(RK_APP_PATH_LIB_INCLUDE)
@@ -75,7 +73,6 @@ c-daemon:
 	$(call MAROC_COPY_PKG_TO_APP_OUTPUT, $(RK_APP_OUTPUT)/share/MotionSense/fonts, $(MS_STAGE_DIR)/fonts)
 	# root/ goes into the rootfs, not the oem partition (__PACKAGE_ROOTFS).
 	$(call MAROC_COPY_PKG_TO_APP_OUTPUT, $(RK_APP_OUTPUT)/root/etc/init.d, $(CURRENT_DIR)/S99motionsense)
-	$(call MAROC_COPY_PKG_TO_APP_OUTPUT, $(RK_APP_OUTPUT)/root/etc/init.d, $(CURRENT_DIR)/S98bringup)
 	# Scripts of ours that are gone, which an output directory from before may still hold.
 	rm -f $(RK_APP_OUTPUT)/root/etc/init.d/S51usbaddr $(RK_APP_OUTPUT)/root/etc/init.d/S49sshdir
 	# Takes the place of the vendor's script of this name.
@@ -97,13 +94,10 @@ go-agent:
 		go build -trimpath -buildvcs=false \
 			-ldflags="-s -w -X github.com/motionsense/agent/internal/server.Version=$$($(CURRENT_DIR)/scripts/version.sh)" \
 			-o $(RK_APP_OUTPUT)/bin/$(MS_AGENT_BIN) .
-	@echo -e "$(C_GREEN) [MotionSense] build baseboard self-test $(C_NORMAL)"
-	cd $(MS_BRINGUP_DIR) && $(MS_GO_ENV) \
-		go build -trimpath -buildvcs=false -ldflags="-s -w" -o $(RK_APP_OUTPUT)/bin/bringup .
 
 clean:
 	rm -rf $(MS_BUILD_DIR) $(MS_STAGE_DIR) $(MS_AGENT_DIR)/static/v2
-	rm -f $(RK_APP_OUTPUT)/bin/$(MS_AGENT_BIN) $(RK_APP_OUTPUT)/bin/bringup
+	rm -f $(RK_APP_OUTPUT)/bin/$(MS_AGENT_BIN)
 
 distclean: clean
 

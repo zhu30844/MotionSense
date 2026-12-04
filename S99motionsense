@@ -24,8 +24,6 @@ BOOT_COUNT="/userdata/motionsense/boot_count"
 # In RAM, so each lasts one boot.
 COUNTED_FLAG="/tmp/motionsense-boot-counted"
 SAFE_FLAG="/tmp/motionsense-safe-mode"
-# Left by S98bringup when STOP was held at power-on.
-TEST_FLAG="/tmp/motionsense-self-test"
 
 say() { logger -t S99motionsense "$*"; }
 
@@ -125,10 +123,7 @@ boot_ok() {
 case "$1" in
     start)
         rm -f "$SAFE_FLAG"
-        if [ -e "$TEST_FLAG" ]; then
-            # No camera on the bench, and a crashing daemon would reboot the board mid-test.
-            say "baseboard self-test, recording not started and this boot not counted"
-        elif boot_ok; then
+        if boot_ok; then
             # RkLunch.sh loads the modules at boot; this is for when it has not.
             if [ ! -d /dev/mpi ]; then
                 cd /oem/usr/ko && sh insmod_ko.sh >/dev/null 2>&1
