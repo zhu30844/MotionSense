@@ -72,7 +72,7 @@ md5sum project/app/out/bin/motionsense-agent
 
 `rkflash.sh` 还接受 `boot`、`rootfs`、`userdata`、`uboot`、`loader`、`update`、`erase`。
 
-通过 adb 推送二进制文件并重启服务还要更快。推送前先停止服务：只是杀掉程序的话，它会在文件还没写完时被重新拉起。
+通过 adb 推送二进制文件并重启服务还要更快，`./ms deploy` 做的就是这件事。
 
 ## 把容器当工具箱
 
@@ -117,16 +117,7 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 - Pro Max 的 `VDD_ARM` 由一个降压芯片供电，反馈电阻把它定在 0.9 V（原理图里的 U4）。软件改不了这个电压，所以振荡器只有一个速度。
 - 这个速度约为 1290 MHz：振荡器的计数器（GRF 偏移 0x4001c，单位 MHz）读数为 1281 到 1300，以 600 MHz 档为基准的循环计时也得到同样的结果。
 
-2026-12-04 在 5.10.160 内核上、cpufreq 正常工作时（`11cf11459`，SDK）的实测：
-
-- `scaling_available_frequencies` 列出 408、600、816、1104 和 1200 MHz；调速器是 ondemand。
-- 816、1104 和 1200 MHz 跑同一个计时循环用时相同，因为三档都是 PVTPLL。没有哪一档比修复前更快，修复前时钟读数是 1104 MHz。
-- 以 1 fps 录静止画面：ondemand 大多停在 600 MHz，CPU 占用 15 %，performance 调速器下是 10 %。SoC 温度相同，51 到 52 °C。
-- 把 `fps_low` 设为 30 录像：ondemand 停在 PVTPLL 的几档。两种调速器在 94 s 内写出的帧数相同，各测两次，`dropped=0`；CPU 占用 26 % 对 20 %。
-
-所以这个修复带来的是一个能用的调速器，以及轻载时更低的时钟；在这个负载下没有测到发热的降低。吃 CPU 的任务得到的最高速度和以前一样；往 `scaling_governor` 写入 `performance` 就恢复原来的行为。
-
-这是怎么查出来的，连同用到的命令：[讲 CPU 调频的那篇](blog/cpu-frequency_cn.md)。
+cpufreq 正常工作时（`11cf11459`，SDK）调速器是 ondemand：轻载时降到 408 或 600 MHz，没有哪一档比以前更快。实测数据，以及这是怎么查出来的，见[讲 CPU 调频的那篇](blog/cpu-frequency_cn.md)。
 
 ## 未解之谜
 

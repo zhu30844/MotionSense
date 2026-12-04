@@ -1,6 +1,6 @@
 # CPU frequency scaling on a board with a fixed core supply
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -296,7 +296,9 @@ At the full frame rate the two governors wrote the same number of frames in
 - **Going faster is not a software change.** Putting the deleted rates back
   would add names, not speed. The speed is set by the two resistors.
 - **The load average is not the CPU's load here.** It read about 10 with the
-  CPU two thirds idle; why was not looked into. Use `top` or `/proc/stat`.
+  CPU two thirds idle: ten threads of the vendor's media stack sleep
+  uninterruptibly while they wait for work, and each counts as 1.0. Use `top`
+  or `/proc/stat`.
 
 ## Checks
 

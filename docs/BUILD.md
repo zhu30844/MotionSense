@@ -48,13 +48,16 @@ Submodules nest two deep — this app under the SDK, and media-server under this
 app — so `--recurse-submodules` is not optional. On an existing checkout:
 `git submodule update --init --recursive`.
 
-A devcontainer is provided (`.devcontainer/` in the SDK fork) with the
-toolchain, Go, and the `LF_*` environment variables already set. Building on
-the host works too; `./build.sh` puts the cross toolchain on `PATH` itself.
+The SDK fork has a devcontainer with all of this set up; see *Development
+container* in the [README](../README.md#development-container).
 
 ---
 
 ## The build chain
+
+This is how MotionSense is built. How to put an app of your own into the
+SDK's build, on any board, is in
+[the post on the app build](blog/sdk-app-build.md).
 
 `./build.sh` runs the SDK's normal pipeline. MotionSense enters it at the
 app stage:
@@ -538,24 +541,6 @@ copy it in manually; otherwise the build uses a stale one:
 cp sysdrv/tools/board/buildroot/*_defconfig \
    sysdrv/source/buildroot/buildroot-2023.02.6/configs/
 ```
-
----
-
-## Verified
-
-A full image built from this tree has been flashed to a Pico Pro Max and run:
-the board comes up on `rv1106g-motionsense-pro-max.dts`, the SD card auto-mounts
-read-write, both daemons autostart, the ISP initialises the sensor at
-2304x1296, HLS segments and the per-day `EventLogs.db` land in `DCIM`, the
-agent connects to the frame socket, and `/api/stream` delivers 15.0 fps at
-44.7KB per frame.
-
-## Licensing
-
-`../LICENSE` is MIT and covers the code written here. `THIRD-PARTY.md` draws the
-boundary against everything else: the Rockchip OSD sources (3-clause BSD), the
-DejaVu font, Video.js (Apache-2.0), media-server (MIT, a submodule), and the
-Rockchip media libraries, which are referenced but not distributed.
 
 ---
 

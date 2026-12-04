@@ -17,6 +17,7 @@ directory, so no separate step is needed at packaging time.
 Without it the device runs on UTC, and both the OSD timestamp and the
 recording start times — which call `localtime()` — are off by the offset.
 
-The clock itself comes from the RTC at boot and from ntpd afterwards. A cold
-start with a flat RTC battery records its first segment under whatever date
-the clock held before ntpd corrects it.
+The clock itself comes from the RTC at boot, and nothing corrects it
+afterwards: the image has no ntpd. `./ms time` sets the clock and the RTC from
+a PC. A cold start with a flat RTC battery records under whatever date the
+clock holds.

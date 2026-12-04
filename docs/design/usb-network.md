@@ -76,3 +76,6 @@ Tried on a Pro Max, serial `81d0a07cd3bbb4c8`: `usb0` is `7e:94:2d:cd:97:8e`
 and the PC's card is `enx500457289b23` after every boot and after the cable
 is pulled and put back. With the vendor's script the PC's card had a new name
 at every boot.
+
+This is what was built here. The same subject on any board with this SDK is
+in [the post on network addresses](../blog/network-identity.md#the-usb-network).

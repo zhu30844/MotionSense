@@ -59,3 +59,5 @@ recovery 脚本通过 `RK_RECOVERY_LUNCH_SCRIPT` 进入镜像，这是加在 `bu
 - 完整刷完却仍然起不来的新系统需要通过 USB 重刷。
 - 只支持 NAND。Ultra 是 eMMC：它的分区表需要 `misc` 和 `recovery`，脚本需要一个写块设备的分支，它还需要自己的板级文件。现在它和 Pro Max 共用一份，连名字也是。
 - 还没有页面。`/api/status` 里的 `version` 能看出升级是否成功；结果文件和日志是留给 adb 查看的。
+
+这里写的是我们做出来的东西。通过 SDK 的 recovery 升级是怎么回事，对任何板子都适用的讲法，见[讲升级的那篇](../blog/recovery-updates_cn.md)。

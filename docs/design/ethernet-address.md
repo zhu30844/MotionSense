@@ -59,3 +59,7 @@ U-Boot from the second; `00:11:22:33:44:55` written by hand was still there
 after a reboot; `0a:00:00:00:00:01` written by hand was replaced without the
 mark, stayed through two reboots with it, and was replaced once the mark was
 cleared. Not tried with a cable, so not seen from a router.
+
+This is what was chosen here. Where a board's addresses come from in this
+SDK, on any board, is in
+[the post on network addresses](../blog/network-identity.md).

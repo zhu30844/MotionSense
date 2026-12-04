@@ -110,3 +110,6 @@ Not covered:
   board file. Today it shares the Pro Max's, name included.
 - No page yet. The `version` in `/api/status` tells whether an update took;
   the result file and the log are for looking at over adb.
+
+This is what was built here. How updating through the SDK's recovery works,
+on any board, is in [the post on updates](../blog/recovery-updates.md).

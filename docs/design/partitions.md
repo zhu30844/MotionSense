@@ -52,3 +52,6 @@ it in red, which is the packer skipping it and not a failure.
 
 `userdata` is sized so that the largest possible package still fits: with
 `boot`, `rootfs` and `oem` all full it is about 93 MB, in 107 MB.
+
+This is what was chosen here. How to change a partition table with this SDK,
+on any board, is in [the post on partitions](../blog/partitions.md).
