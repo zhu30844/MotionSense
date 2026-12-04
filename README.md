@@ -167,8 +167,8 @@ itself — provided the SDK's build dependencies are installed.
 connecting to a board, pushing to it, releasing.
 [docs/build/](docs/build/README.md) covers how the build works and how the SDK
 is laid out. [docs/design/](docs/design/README.md) covers what is on the device
-once it runs. [docs/DEVNOTES.md](docs/DEVNOTES.md) has what working on the
-board has taught, the bugs that present as something else among it.
+once it runs. [docs/devnotes/](docs/devnotes/README.md) has what working on
+the board has taught, the bugs that present as something else among it.
 
 ## Known issues
 

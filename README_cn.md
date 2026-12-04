@@ -102,7 +102,7 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 修改这个应用，就是在那个工作区里修改 `project/app/motionsense`。直接在主机上构建也可以—— `./build.sh` 会自己把工具链加进 `PATH`——前提是装好了 SDK 的构建依赖。
 
-[docs/manual/](docs/manual/README_cn.md) 里是要敲的命令：构建、烧录、连接板子、往板子上推文件、发布。[docs/build/](docs/build/README_cn.md) 讲构建的原理和 SDK 的结构。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/DEVNOTES_cn.md](docs/DEVNOTES_cn.md) 记的是在板子上干活学到的东西，包括那些看起来像别的问题的 bug。
+[docs/manual/](docs/manual/README_cn.md) 里是要敲的命令：构建、烧录、连接板子、往板子上推文件、发布。[docs/build/](docs/build/README_cn.md) 讲构建的原理和 SDK 的结构。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/devnotes/](docs/devnotes/README_cn.md) 记的是在板子上干活学到的东西，包括那些看起来像别的问题的 bug。
 
 ## 已知问题
 

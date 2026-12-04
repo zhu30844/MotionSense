@@ -1,15 +1,11 @@
-# Development notes
+# Bugs worth remembering
 
 Last edited: 2026-12-05
-
-One row for each thing that cost time to find: what was seen, what it was, what fixed it. Nothing here is longer than a row. How a thing was found, when that is worth telling, is a post in [`blog/`](blog/README.md).
-
-## Bugs worth remembering
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Build fails in the app stage after ~20 min, `output/image` half populated | Go stamps VCS info by running git, which fails under `safe.directory` when the build user does not own the checkout | `-buildvcs=false` — `70d750e` |
-| `/mnt/sdcard` never mounts, no daemon starts, nothing explains why | Card's ext4 carries `orphan_file` (e2fsprogs 1.47+); the 5.10 kernel cannot mount it read-write, and the auto-mount rule asks for read-write | `tune2fs -O ^orphan_file` — see design/sd-card.md |
+| `/mnt/sdcard` never mounts, no daemon starts, nothing explains why | Card's ext4 carries `orphan_file` (e2fsprogs 1.47+); the 5.10 kernel cannot mount it read-write, and the auto-mount rule asks for read-write | `tune2fs -O ^orphan_file` — see [design/sd-card.md](../design/sd-card.md) |
 | Card enumerates on reseat but not at boot | Vendor dts sets `non-removable`, so the core scans once and never uses the card-detect pin; this card does not answer at the first probe frequency | dts omits it — `c5aaf49be2` (SDK) |
 | First `.ts` of a session fails with `MEDIA_ERR_DECODE`, later ones play | Encoder does not necessarily return an IDR first, and libhls opens a segment on whatever it is given, producing a first segment with no SPS/PPS | Drop frames until the first keyframe — `ab8af80` |
 | Daemon exits at start with `can't load library 'librockchip_mpp.so.1'` while the file is present | RPATH resolves the daemon's own NEEDED entries but not `librockit.so`'s | `LD_LIBRARY_PATH` in the init script — `aaf319bb67` (SDK) |
@@ -20,14 +16,4 @@ One row for each thing that cost time to find: what was seen, what it was, what 
 | A freshly flashed board with a blank card shows "Failed to load motion data" and the connection is dropped rather than answered | The agent opens VideoMetadata.db mode=ro at startup, which fails on a file that does not exist; the daemon only creates it on the first segment, and the nil *Storage that resulted reached the handlers and was dereferenced | Connect on first use, empty calendar while absent — `dceebcc` |
 | After boot only the agent is running, the preview spins forever, `/api/status` says `frameFlow:false`, and the daemon log ends in `sqlite exec: database is locked` → `storage_init failed` | Both processes open `VideoMetadata.db` at boot; the agent has a 5 s busy_timeout, the daemon had none, so a held lock returned `SQLITE_BUSY` at once and nothing restarts the daemon | `sqlite3_busy_timeout(5000)` on the daemon's open too |
 | `/sys/devices/system/cpu/cpufreq/` is empty and the CPU clock never changes, with every cpufreq driver built in | Vendor dts gives the fixed regulator `vdd_arm` a 0.8 to 1.0 V range. `reg-fixed-voltage` refuses it 0.05 s into the log (`vdd-arm: Fixed regulator specified with variable voltages`), and `cpufreq-dt` then waits for its supply for ever, silently; it is listed in `/sys/kernel/debug/devices_deferred` | Regulator and OPPs at 0.9 V — `11cf11459` (SDK) |
-| `armclk` reads 1104 or 1200 MHz, yet 816, 1104 and 1200 MHz run the same loop in the same time | From 816 MHz up the CPU's clock is its PVTPLL, a ring oscillator that follows the core voltage, and this board fixes that at 0.9 V: about 1290 MHz whatever rate is set. Only 408 and 600 MHz come from the PLL | Nothing to fix; measure the speed, do not read it. [The post on CPU frequency](blog/cpu-frequency.md) |
-
-## Unexplained
-
-| Seen | What is known | What cleared it |
-|---|---|---|
-| The SPI NAND and SD controllers both timing out, once: `rockchip-sfc ffac0000.spi: wait sfc idle timeout`, `ubi0 error: ubi_io_read: error -5 while reading 188 bytes from PEB 413`, `dwmmc_rockchip ffaa0000.mmc: DTO timeout when already completed`, `mmc1: tried to HW reset card, got error -110`. The agent kept answering, being already resident | It followed a session with repeated `killall -9` against a daemon that was writing to the card. A correlation, not a diagnosis | A power cycle; the next boot showed no storage errors |
-
----
-
-Written by Claude (Opus 5) while working on this board. Reviewed by ZIXUAN ZHU.
+| `armclk` reads 1104 or 1200 MHz, yet 816, 1104 and 1200 MHz run the same loop in the same time | From 816 MHz up the CPU's clock is its PVTPLL, a ring oscillator that follows the core voltage, and this board fixes that at 0.9 V: about 1290 MHz whatever rate is set. Only 408 and 600 MHz come from the PLL | Nothing to fix; measure the speed, do not read it. [The post on CPU frequency](../blog/cpu-frequency.md) |
