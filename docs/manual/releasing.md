@@ -10,7 +10,7 @@ project/app/motionsense/scripts/mk-release.sh --version v1.1.0
 # -> output/release/MotionSense-v1.1.0-luckfox-pico-pro-max-update.tar
 ```
 
-The zip is for flashing a board over USB. The tar is the update package for a running board, made by `scripts/mk-update.sh`; see [updates.md](../design/updates.md).
+The zip is for flashing a board over USB. The tar is the update package for a running board, made by `scripts/mk-update.sh`; how to use it is in [update-a-board.md](update-a-board.md).
 
 The board defaults to whatever `.BoardConfig.mk` points at and is checked against `--board`, so one board's images cannot end up in another's bundle. The board slug in the file name comes from `slug_for()` in the script; a new board is one more line there.
 

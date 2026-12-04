@@ -14,13 +14,7 @@
 | `SHA256SUMS` | 每个镜像一行 |
 | `recovery.img`、`boot.img`、`rootfs.img`、`oem.img` | 默认四个都带，47 MB；`--only oem` 只打应用 |
 
-```bash
-scripts/mk-update.sh                           # all four, for the board that was built
-scripts/mk-update.sh --only "boot rootfs oem"  # without recovery
-scripts/mk-update.sh --only oem                # the app alone
-```
-
-板名取自构建放进 rootfs 的那份 `board.json`，也就是板子拿来和升级包比对的那个文件；版本号取自 `scripts/version.sh`。要用别的值就给 `--slug` 和 `--version`。文件输出到 SDK 的 `output/release/`。
+怎么打包、怎么送过去、怎么确认结果，见[手册](../manual/update-a-board_cn.md)。
 
 永远不带 `uboot`：写它的时候断电，板子就完全起不来了。永远不带 `userdata`：配置和升级包本身都在里面。
 
