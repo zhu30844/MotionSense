@@ -98,7 +98,7 @@ docker run --rm -v "$PWD":/x alpine:latest rm -rf /x/build-output
 
 所以这个修复带来的是一个能用的调速器，以及轻载时更低的时钟；在这个负载下没有测到发热的降低。吃 CPU 的任务得到的最高速度和以前一样；往 `scaling_governor` 写入 `performance` 就恢复原来的行为。
 
-这是怎么查出来的，连同用到的命令：[讲 CPU 调频的那篇](../blog/cpu-frequency_cn.md)。
+这是怎么查出来的，连同用到的命令：[讲 CPU 调频的那篇](blog/cpu-frequency_cn.md)。
 
 ## 未解之谜
 

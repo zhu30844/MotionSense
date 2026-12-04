@@ -72,7 +72,7 @@ Later the same day, on a second Pro Max with no baseboard, with a rooted Android
 - The last row is the same with the phone's power saving on or off, and the workstation gets 36 Mbit/s in that direction, so it looks like this phone's side. Not looked into.
 - As a client of the phone's own hotspot the board was stable without any fix: TCP about 19 Mbit/s out and 21 in over 2 minutes each.
 
-How it was found, with the commands: [the post on the hotspot](../../blog/wifi-hotspot-beacons.md).
+How it was found, with the commands: [the post on the hotspot](../../docs/blog/wifi-hotspot-beacons.md).
 
 ## Recordings
 
