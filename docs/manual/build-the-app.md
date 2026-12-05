@@ -1,5 +1,7 @@
 # Building only the app
 
+English | [简体中文](build-the-app_cn.md)
+
 [docs](../README.md) / [manual](README.md)
 
 Last edited: 2026-12-05

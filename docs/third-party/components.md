@@ -1,5 +1,7 @@
 # Third-party components
 
+English | [简体中文](components_cn.md)
+
 [docs](../README.md) / [third-party](README.md)
 
 Last edited: 2026-12-05

@@ -1,5 +1,7 @@
 # MotionSense blog
 
+English | [简体中文](README_cn.md)
+
 [docs](../README.md)
 
 Last edited: 2026-12-05

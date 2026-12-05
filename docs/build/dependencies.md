@@ -1,5 +1,7 @@
 # Where dependencies come from
 
+English | [简体中文](dependencies_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05

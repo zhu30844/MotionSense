@@ -1,5 +1,7 @@
 # Baseboard r0.1: how it was designed
 
+English | [简体中文](DESIGN-r0.1_cn.md)
+
 Last edited: 2026-12-05
 
 What was decided for the first baseboard and its enclosure in the design

@@ -1,5 +1,7 @@
 # Connections
 
+English | [简体中文](connections_cn.md)
+
 [docs](../README.md) / [manual](README.md)
 
 Last edited: 2026-12-05

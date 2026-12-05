@@ -1,5 +1,7 @@
 # CPU frequency scaling on a board with a fixed core supply
 
+English | [简体中文](cpu-frequency_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-12-05

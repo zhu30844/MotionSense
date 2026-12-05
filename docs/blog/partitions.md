@@ -1,5 +1,7 @@
 # Changing the partition table of a Rockchip SDK image
 
+English | [简体中文](partitions_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-11-26

@@ -1,5 +1,7 @@
 # MotionSense web front end
 
+English | [简体中文](README_cn.md)
+
 Last edited: 2026-11-22
 
 Vue 3, TypeScript and Vite. It will replace the hand-written pages in

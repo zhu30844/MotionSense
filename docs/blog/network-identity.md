@@ -1,5 +1,7 @@
 # Giving a board network addresses that stay
 
+English | [简体中文](network-identity_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-11-26

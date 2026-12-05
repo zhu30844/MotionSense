@@ -1,5 +1,7 @@
 # Pushing to a running board over adb
 
+English | [简体中文](push-to-a-board_cn.md)
+
 [docs](../README.md) / [manual](README.md)
 
 Last edited: 2026-12-05

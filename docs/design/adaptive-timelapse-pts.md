@@ -1,5 +1,7 @@
 # Adaptive time-lapse PTS
 
+English | [简体中文](adaptive-timelapse-pts_cn.md)
+
 [docs](../README.md) / [design](README.md)
 
 Last edited: 2026-11-25

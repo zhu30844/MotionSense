@@ -1,5 +1,7 @@
 # Notes for coding agents
 
+English | [简体中文](AGENTS_cn.md)
+
 Last edited: 2026-12-05
 
 Rules for an AI agent working in this repository, and where to look things
@@ -51,6 +53,8 @@ board's address on the USB network, is not private.
   name ending in `_cn` in Simplified Chinese, as `README.md` has
   `README_cn.md`. Edit both in the same change and set both date lines to
   today.
+- Each copy links to the other under its title, in the form the README at
+  the top has. The check prints the line when it is missing.
 - English is hard-wrapped like the files around it. Chinese paragraphs are
   not wrapped.
 - A link is relative to the file it is in. When a file is renamed, moved or
