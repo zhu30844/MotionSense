@@ -56,3 +56,15 @@ AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。�
 - 在说明里写改了什么、检查了什么、结果如何。没跑的东西要说没跑。
 - 一个 pull request 以另一个的分支为基础时，要多做两步。前一个合并并删掉分支之前，先把后一个改成指向 `main`：基础分支一删，它就被关掉。squash 之后，后一个会和 `main` 冲突，尽管它已经包含了那些改动：先确认 `main` 的树和后一个当初所基于的那个提交相同，再 `git merge -s ours origin/main`。
 - 这里合并之后，SDK 指向本仓库的指针由那边的一个 pull request 来挪。
+
+## Issue
+
+- issue 用来记还没做完或还没定下来的事。已经知道的东西写进文档，issue 里放链接。
+- issue 都提在这个仓库里，SDK fork 的问题也提在这里：那边没有开 issue。
+- 标题是 `[领域] 组件: 主题`，用英文写成 `[area] component: subject`。
+  - 领域是 `hardware`、`software` 或 `docs`。
+  - 组件是涉及的那个部分，用仓库里自己的叫法：`baseboard`、`enclosure`、`bringup`；`daemon`、`agent`、`web`、`update`、`image`、`build`。
+  - 主题说的是哪里不对或缺了什么，不是该怎么办。
+  - 例如：`[hardware] baseboard: VIN reads 0.3 to 0.4 V above the expected value`。
+- 正文写：看到了什么，带上数字；已经知道什么，带上写在哪里的链接；怎样才能把它定下来。
+- 一个 issue 只讲一件事，用英文写。公开仓库里不该写的东西，这里同样不写。
