@@ -15,7 +15,8 @@
 | `src/`、`include/` | C 守护进程 |
 | `agent/` | Go agent 及其 Web 资源，`agent/static/js/video-js-*/` 除外 |
 | `cmake/`、`scripts/`、`Makefile`、`CMakeLists.txt` | 构建 |
-| `S99motionsense`、`*.sh`、`docs/` | 打包与文档 |
+| `onboard/` | 原样装到板子上的东西：脚本和它们的配置 |
+| `ms`、`docs/` | 日常命令，以及文档 |
 
 ## 在此分发，适用其各自的条款
 

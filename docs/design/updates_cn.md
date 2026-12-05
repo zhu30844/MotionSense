@@ -25,9 +25,9 @@
 一次升级的过程：
 
 1. 用 `PUT /api/update` 上传升级包。agent 把它存成 `/userdata/update/incoming.tar`，然后运行 `ms-update`。
-2. `update/ms-update` 检查板子有 `misc` 和 `recovery`、manifest 写的是这块板子（板级文件里的 `name`）、每个成员都是那四个镜像之一、校验和正确。然后把包移成 `update.tar`，把失败启动计数清零，在 `misc` 的 16 KB 偏移处写上 `boot-recovery`，板子重启。被它拒绝的包会被删掉，原因返回给调用方。
+2. `onboard/update/ms-update` 检查板子有 `misc` 和 `recovery`、manifest 写的是这块板子（板级文件里的 `name`）、每个成员都是那四个镜像之一、校验和正确。然后把包移成 `update.tar`，把失败启动计数清零，在 `misc` 的 16 KB 偏移处写上 `boot-recovery`，板子重启。被它拒绝的包会被删掉，原因返回给调用方。
 3. U-Boot 看到标记，启动 `recovery` 而不是 `boot`。
-4. `update/recovery.sh` 在擦除任何东西之前再检查一遍升级包，然后逐个分区擦、写，镜像从 tar 里直接流出来。它在 `/userdata/update/result` 里留一行（`ok: boot rootfs oem` 或 `failed: ...`），旁边留一份日志，最后才清掉标记并重启。
+4. `onboard/update/recovery.sh` 在擦除任何东西之前再检查一遍升级包，然后逐个分区擦、写，镜像从 tar 里直接流出来。它在 `/userdata/update/result` 里留一行（`ok: boot rootfs oem` 或 `failed: ...`），旁边留一份日志，最后才清掉标记并重启。
 5. `S99motionsense` 在开机时删掉 `/userdata/update` 里残留的升级包。
 
 中途断电时标记还在，所以下次开机仍进 recovery，从头再刷一遍。写入失败会重试三次；断电不算一次。
@@ -36,7 +36,7 @@ LED 显示 recovery 进行到哪里：写入时快闪，成功后慢闪五秒，
 
 agent 从不删除文件。删掉被拒绝或只传了一半的升级包是 `ms-update` 的事（后者用 `--discard`），开机清理是启动脚本的事。
 
-recovery 脚本通过 `RK_RECOVERY_LUNCH_SCRIPT` 进入镜像，这是加在 `build.sh` 里的一个钩子：板级配置指定自己目录下的一个文件，这里是指向 `update/recovery.sh` 的符号链接。`RK_MISC` 设为 `blank-misc.img`，即空标记；不设置时默认是 `recovery-misc.img`，它会让第一次启动就进入 recovery 并带上 `--wipe_all`。
+recovery 脚本通过 `RK_RECOVERY_LUNCH_SCRIPT` 进入镜像，这是加在 `build.sh` 里的一个钩子：板级配置指定自己目录下的一个文件，这里是指向 `onboard/update/recovery.sh` 的符号链接。`RK_MISC` 设为 `blank-misc.img`，即空标记；不设置时默认是 `recovery-misc.img`，它会让第一次启动就进入 recovery 并带上 `--wipe_all`。
 
 在板子上试过的：
 

@@ -128,7 +128,7 @@ cmd_deploy() {
     say "pushing"
     push "$APP/install/MotionSense/MotionSense" "$BIN/MotionSense"
     push "$out/motionsense-agent"               "$BIN/motionsense-agent"
-    push "$APP/S99motionsense"                  "$INIT"
+    push "$APP/onboard/S99motionsense"          "$INIT"
     adb shell "chmod 755 $BIN/MotionSense $BIN/motionsense-agent $INIT"
 
     say "starting the service"
