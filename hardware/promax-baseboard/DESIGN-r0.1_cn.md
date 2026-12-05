@@ -62,6 +62,8 @@
 
 凭记忆写出来的立创商城编号错过好几次。`gen_sch.py` 的 `LCSC` 表里每一个编号都在商城网站上搜过，再用 `easyeda2kicad --full --lcsc_id=<编号>` 按编号取回，它会带回符号、封装和 3D 模型。这样取回的封装和模型在 `baseboard.pretty` 和 `baseboard.3dshapes` 里。
 
+在那个网站上搜索的地址是 `https://so.szlcsc.com/global.html?k=<关键词>`。某个器件的数据手册在 `https://item.szlcsc.com/datasheet/x/<商品 id>.html`，商品 id 在搜索结果里指向该器件的链接中。没登录的访客搜几次之后会被转到登录页。
+
 ## 文件归脚本管
 
 没有任何东西是在 KiCad 里手画的：在那里改的东西，下次运行脚本就没了。

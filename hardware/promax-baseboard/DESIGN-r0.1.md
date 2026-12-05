@@ -87,6 +87,11 @@ fetched by number with `easyeda2kicad --full --lcsc_id=<number>`, which
 brings the symbol, the footprint and a 3D model. The footprints and models
 taken that way are in `baseboard.pretty` and `baseboard.3dshapes`.
 
+A search on that site is `https://so.szlcsc.com/global.html?k=<keyword>`. A
+part's datasheet is at `https://item.szlcsc.com/datasheet/x/<item id>.html`,
+the item id being in the search result's link to the part. After a few
+searches the site sends a visitor who is not logged in to its login page.
+
 ## The scripts own the files
 
 Nothing is drawn by hand in KiCad: an edit there is lost on the next run.
