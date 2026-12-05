@@ -172,13 +172,9 @@ the board has taught, the bugs that present as something else among it.
 
 ## Known issues
 
-- Switching between views raises the client count. Above about five clients
-  the agent stops responding for a while.
-- Motion has no hold window: the frame rate returns to 1 fps as soon as a
-  still frame is reported. Events are typically under a second, so the end of
-  an action can be recorded at the idle rate.
-- Daylight saving is not honoured. Only the standard-time half of `/etc/TZ` is
-  read, so a zone with DST is an hour out for half the year.
+Known problems are kept as
+[issues](https://github.com/zhu30844/MotionSense/issues). Each says what is
+seen, what is known about it and what would settle it.
 
 ## Planned
 
