@@ -622,6 +622,16 @@ above. The Pro Max does not. Its schematic shows `VDD_ARM` taken from the
 resistors, with no line from the chip to it. One voltage, so one speed, and
 1290 MHz at 0.9 V is near the table's 1296 MHz at 0.875 V.
 
+Rockchip's datasheet for the chip, revision 2.2, names no top rate for the
+CPU. What it gives is the CPU's supply: 0.85 V at least, 0.9 V typical and
+1.05 V at most, in a voltage domain of its own "to support DVFS". The
+table's 1.0 V for 1608 MHz is inside that. The 1.2 GHz that sellers print
+for boards with this chip is not in the datasheet; it is the top rate the
+table gives at its lowest voltage. So the rates above it belong to the chip
+and are out of reach of this board: the kernel can list them, and a supply
+fixed at 0.9 V cannot give what they ask. They were not tried on a board
+that can.
+
 The oscillator can be read. `CPU_PVTPLL_OSC_CNT_AVG` in the same file is
 offset 0x4001c in the GRF, which `rv1106.dtsi` puts at 0xff000000; read from
 the code, `_grf_pvtpll_calibrate` compares it with a rate in MHz:
