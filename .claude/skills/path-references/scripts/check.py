@@ -422,7 +422,7 @@ def check_pairs():
         back = f"[English]({posixpath.basename(f)}) | 简体中文"
         if not published and not any(line.strip() == back for line in cn_lines[:6]):
             problems.append(f"{cn}:1  missing '{back}' under the title")
-        if f == "README.md" and "[简体中文](README_cn.md)" not in "\n".join(en_lines[:6]):
+        if posixpath.basename(f) == "README.md" and "[简体中文](README_cn.md)" not in "\n".join(en_lines[:6]):
             problems.append(f"{f}:1  missing the [简体中文](README_cn.md) link")
 
         en_h = [lvl for _, lvl, _ in headings(en_lines)]

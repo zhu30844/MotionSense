@@ -55,8 +55,8 @@ What each check reports:
 - **`--pairs`**: for every doc,
     - `X.md` has `X_cn.md` and the reverse;
     - `Last edited: YYYY-MM-DD` / `最后编辑：YYYY-MM-DD` under each title;
-    - `[English](X.md) | 简体中文` under the Chinese title, and the root
-      README links `[简体中文](README_cn.md)`;
+    - `[English](X.md) | 简体中文` under the Chinese title, and every
+      README links `[简体中文](README_cn.md)` under its own;
     - the same sequence of heading levels and the same number of code
       fences in both;
     - **a Chinese copy dated before its English source is reported as

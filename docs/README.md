@@ -1,5 +1,7 @@
 # MotionSense documentation
 
+English | [简体中文](README_cn.md)
+
 [MotionSense](../README.md)
 
 Last edited: 2026-12-05

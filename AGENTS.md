@@ -51,6 +51,8 @@ board's address on the USB network, is not private.
   name ending in `_cn` in Simplified Chinese, as `README.md` has
   `README_cn.md`. Edit both in the same change and set both date lines to
   today.
+- The Chinese copy links to the English one under its title, and a README
+  links to its Chinese copy the same way, as the README at the top does.
 - English is hard-wrapped like the files around it. Chinese paragraphs are
   not wrapped.
 - A link is relative to the file it is in. When a file is renamed, moved or

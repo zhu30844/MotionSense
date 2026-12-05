@@ -1,5 +1,7 @@
 # Baseboard r0.1: the soldering and test guide
 
+English | [简体中文](README_cn.md)
+
 Last edited: 2026-12-05
 
 The source of a printed guide, in Chinese, for the person who finishes an
