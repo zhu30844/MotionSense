@@ -1,6 +1,6 @@
 # Baseboard r0.1: bench test results
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 The first SMT-assembled baseboard, tested remotely on 2026-12-04 over USB from a PC next to it. Testing this way was awkward, so the board will be tested again later. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.
 
@@ -29,16 +29,18 @@ The SD card was not detected at first; it had not been pushed fully into the slo
 - The servos' direction was not recorded.
 - No coin cell was fitted.
 
-## Finding: VIN reads high on main
+## Finding: VIN read high
 
-The Pro Max has its own 10k pull-up to 1.8 V on SARADC_IN1 (its R57), which pulls against R1/R2 (100k/10k). `bringup vin` on main computes VIN / 11 alone, so it reads 9.6 V with nothing on the jack, and 19.8 V on a bare core board. The ADC voltage v gives:
+The Pro Max has its own 10k pull-up to 1.8 V on SARADC_IN1 (its R57, 5 %), which pulls against R1/R2 (100k/10k). `bringup vin` computed VIN / 11 alone, so it read 9.6 V with nothing on the jack, and 19.8 V on a bare core board. The ADC voltage v gives:
 
 ```
 Rth = 100k * 10k / 110k
 VIN = 11 * (v * (10k + Rth) - 1.8 * Rth) / 10k
 ```
 
-The values above use this formula. It was in #45 and left main with the revert.
+That is VIN = 21 v - 18. The values above use this formula. It was in #45, left main with the revert, and was put back by itself on 2026-12-05.
+
+On the 12 V jack the reading is about 0.4 V above what 12 V less a diode would give. No meter was on the board, so whether that is the supply or the reading is not known: the 5 % of the pull-up alone is worth about 0.2 V at 12 V.
 
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 
