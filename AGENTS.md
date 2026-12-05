@@ -79,6 +79,13 @@ board's address on the USB network, is not private.
   was not verified.
 - After the opening it says what it was done on, the board, its storage and
   the SDK's version, and what it was not tried on.
+- At each step it names the files the step involves, in this repository or
+  in the SDK fork, and shows their code. Length is not a concern.
+- A block introduced by a line that begins "From" and the file's path in
+  backticks quotes that file: each of its lines is a line of the file, and
+  `...` alone on a line stands for what is left out. The check compares.
+- It ends with a table of every piece: where it is, and what in it is this
+  product's own and a reader would change.
 - Point at upstream source by path and by the name of the function or macro,
   not by line number. Check that each link opens.
 - Do not name other projects.

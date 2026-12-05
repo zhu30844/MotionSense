@@ -33,7 +33,9 @@
 
 ## SDK 提供了什么
 
-**一个 recovery 镜像。** 在板级配置里：
+**一个 recovery 镜像。** 它在板级配置里打开。我们的板级配置在 SDK fork 里，这几行是随[提交 97cc5f9c7](https://github.com/zhu30844/luckfox-pico-sdk/commit/97cc5f9c7) 加进去的。
+
+摘自 `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`：
 
 ```sh
 export RK_ENABLE_RECOVERY=y
@@ -43,14 +45,25 @@ export RK_MISC=blank-misc.img
 
 [`project/build.sh`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/project/build.sh) 里的 `build_recovery` 用这个片段构建一个内核，再加一个从内存运行的 busybox 系统，打包成 `recovery.img`，这里是 4 MB。因为它从内存运行，所以除了自己所在的分区，它可以擦除任何分区。
 
-**一个放你的脚本的位置。** 同一个函数往那个系统里写入一个启动脚本，它的 `start` 只有一行 `sh /usr/bin/RkLunch.sh`，并且把 `project/scripts/RkLunch-recovery.sh` 复制成这个名字。要运行你自己的脚本，就得改掉被复制的是哪个文件：没有变量可以指定它。我们加了一个，在 `build_recovery` 里四行，这是我们对厂商文件为数不多的改动之一：
+**一个放你的脚本的位置。** 同一个函数往那个系统里写入一个启动脚本，它的 `start` 只有一行 `sh /usr/bin/RkLunch.sh`，并且把 `project/scripts/RkLunch-recovery.sh` 复制成这个名字。要运行你自己的脚本，就得改掉被复制的是哪个文件：没有变量可以指定它。我们加了一个，在 `build_recovery` 里四行，这是我们对厂商文件为数不多的改动之一。它是 SDK fork 的[提交 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)。
+
+摘自 `project/build.sh`：
 
 ```sh
+# RK_RECOVERY_LUNCH_SCRIPT: a board's own script, in its config directory
 local lunch_script=$PROJECT_TOP_DIR/scripts/RkLunch-recovery.sh
 if [ -n "$RK_RECOVERY_LUNCH_SCRIPT" ]; then
 	lunch_script=$(dirname $(realpath $BOARD_CONFIG))/$RK_RECOVERY_LUNCH_SCRIPT
 fi
 cp -fL $lunch_script $RK_PROJECT_PATH_RAMDISK_TINY_ROOTFS/usr/bin/RkLunch.sh
+```
+
+然后板级配置指明这个脚本的名字。板级配置旁边叫这个名字的文件是一个符号链接，指向真正的脚本，也就是本仓库里的 [`onboard/update/recovery.sh`](../../onboard/update/recovery.sh)。`cp -fL` 会跟着链接走，所以进镜像的是文件本身。
+
+摘自 `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`：
+
+```sh
+export RK_RECOVERY_LUNCH_SCRIPT=motionsense-recovery.sh
 ```
 
 **工具。** Recovery 的 busybox 里有 `flash_eraseall`、`nandwrite`、`tar`、`sha256sum` 和 `reboot`，还有 `/dev/block/by-name/<分区名>` 这些链接。这就够了；不需要往镜像里加任何东西。
@@ -80,11 +93,83 @@ flash_eraseall /dev/block/by-name/misc
 
 清单里带板子的名字，是因为另一块板子的镜像能完美地刷进去，然后启动不了。板子上的名字来自只读系统里的一个文件，而不是升级包能带来的任何东西。
 
+升级包是在构建机上由 [`scripts/mk-update.sh`](../../scripts/mk-update.sh) 用一次完成的构建产出的镜像做出来的。板子的名字，它取自板子将来拿来比对的同一个文件，也就是构建放进根文件系统里的那一份。
+
+摘自 `scripts/mk-update.sh`：
+
+```sh
+board=$(ls "$SDK"/output/out/rootfs_*/etc/motionsense/board.json 2>/dev/null | head -n 1) || true
+...
+SLUG=$(sed -n 's/.*"name"[^"]*"\([^"]*\)".*/\1/p' "$board" | head -n 1)
+```
+
+然后它复制镜像，写出那两个小文件，再打包。镜像在构建输出里是符号链接，所以用了 `-L`。
+
+摘自 `scripts/mk-update.sh`：
+
+```sh
+for part in $PARTS; do
+    case "$part" in boot|rootfs|oem|recovery) ;; *) die "$part is never updated" ;; esac
+    [ -s "$IMG_DIR/$part.img" ] || die "$IMG_DIR/$part.img missing or empty: run ./build.sh first"
+    # -L: rootfs.img and oem.img are symlinks to the variant for this flash
+    cp -L "$IMG_DIR/$part.img" "$STAGE/"
+    files+=("$part.img")
+done
+...
+printf 'board=%s\nversion=%s\n' "$SLUG" "$VERSION" > "$STAGE/manifest"
+(cd "$STAGE" && sha256sum "${files[@]}" > SHA256SUMS)
+...
+tar -C "$STAGE" --owner=0 --group=0 --numeric-owner -cf "$OUT" manifest SHA256SUMS "${files[@]}"
+```
+
 ## 路径
 
 ### 1. 上传
 
 网页服务器接收一个 `PUT` 请求的请求体，把它写进 `userdata` 里的一个文件。然后它运行检查脚本，把结论传回去：接受是 202，拒绝是 422 并以文本说明原因，已有升级在进行是 409。有大小限制，上传也有期限，免得一个卡住的客户端永远占着锁。返回 202 之后它重启。
+
+在这里，它是 [`agent/internal/server/update.go`](../../agent/internal/server/update.go) 里的 `updateHandler`，一个 Go 写的 HTTP 处理函数，对应 `PUT /api/update`。任何能把请求体写进文件、再运行一个脚本的网页服务器都可以。大小限制和期限是两个常量。
+
+摘自 `agent/internal/server/update.go`：
+
+```go
+	// Larger than boot, rootfs and oem can hold together.
+	updateMaxBytes = 100 << 20
+	// Long enough for the response to reach the browser.
+	rebootDelay = 2 * time.Second
+	// A stalled upload must not hold the lock for good.
+	uploadTimeout = 10 * time.Minute
+```
+
+它们用在把请求体复制到文件的地方。
+
+摘自 `agent/internal/server/update.go`：
+
+```go
+	if err := http.NewResponseController(w).SetReadDeadline(time.Now().Add(uploadTimeout)); err != nil {
+		log.Printf("update: no upload deadline: %v", err)
+	}
+	if _, err := io.Copy(f, http.MaxBytesReader(w, r.Body, updateMaxBytes)); err != nil {
+		f.Close()
+		return err
+	}
+```
+
+处理函数自己不检查升级包，也不删除它。它运行检查脚本，脚本在标准错误上打印的内容就是 422 的响应体。上传本身失败时，它请同一个脚本把已经写下的东西删掉。
+
+摘自 `agent/internal/server/update.go`：
+
+```go
+		// ms-update says why on stderr, in words meant for the user.
+		var stderr bytes.Buffer
+		cmd := exec.Command(msUpdate, "--no-reboot", pkg)
+		cmd.Stderr = &stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("update: rejected: %s", bytes.TrimSpace(stderr.Bytes()))
+			http.Error(w, string(bytes.TrimSpace(stderr.Bytes())), http.StatusUnprocessableEntity)
+			return
+		}
+```
 
 ### 2. 在运行中的系统里检查
 
@@ -97,21 +182,74 @@ flash_eraseall /dev/block/by-name/misc
 
 通不过的升级包被删除，原因返回给调用者。
 
-### 3. Recovery 自己的分区
+这些全在一个 shell 脚本里：[`onboard/update/ms-update`](../../onboard/update/ms-update)，装到板子上是 `/oem/usr/bin/ms-update`。它用 busybox 的 `sh` 运行，只用到 `tar`、`sed`、`sha256sum` 和几个 flash 工具。每一次拒绝都经过同一个函数，上传的文件也是在这里删掉的。
 
-如果升级包里有 `recovery.img`，它在这里由运行中的系统处理，**在设置任何标记之前**：
+摘自 `onboard/update/ms-update`：
 
 ```sh
-size=$(tar -tvf "$pkg" recovery.img | awk '{print $3}')
-on_flash() { nanddump -q -l "$size" "$rec" | sha256sum | cut -d' ' -f1; }
+die() {
+    echo "ms-update: $*" >&2
+    [ "$src" = "$INCOMING" ] && rm -f "$INCOMING"
+    exit 1
+}
+```
 
-if [ "$(on_flash)" != "$want" ]; then
-    touch "$pending" && sync
-    flash_eraseall "$rec"
-    tar -xOf "$pkg" recovery.img | nandwrite -p "$rec" -
-    [ "$(on_flash)" = "$want" ] || fail
+拿板子的名字和清单里的名字比：
+
+摘自 `onboard/update/ms-update`：
+
+```sh
+have=$(sed -n 's/.*"name"[^"]*"\([^"]*\)".*/\1/p' "$BOARD_FILE" 2>/dev/null)
+want=$(tar -xOf "$src" manifest 2>/dev/null | sed -n 's/^board=//p')
+[ -n "$want" ] || die "not an update package: no manifest"
+[ "$have" = "$want" ] || die "package is for $want, this board is ${have:-unnamed}"
+```
+
+然后是各个成员，按完整的名字比对，每个都核对校验和。那个 `case` 就是允许列表；`uboot.img` 会落到它的最后一行。
+
+摘自 `onboard/update/ms-update`：
+
+```sh
+while read -r sum file; do
+    part=${file%.img}
+    case "$part" in
+        boot|rootfs|oem) rest=y ;;
+        recovery) new_recovery=$sum ;;
+        *) die "package carries $file, which is never updated" ;;
+    esac
+    [ -n "$(mtd_of "$part")" ] || die "this board has no $part partition"
+    [ "$(tar -xOf "$src" "$file" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$sum" ] \
+        || die "$file is damaged"
+    found=y
+done < /tmp/ms-update.sums
+```
+
+### 3. Recovery 自己的分区
+
+如果升级包里有 `recovery.img`，它在这里由运行中的系统处理，**在设置任何标记之前**。这是同一个脚本接下来的部分。
+
+摘自 `onboard/update/ms-update`：
+
+```sh
+if [ -n "$new_recovery" ]; then
+    rec=/dev/$(mtd_of recovery)
+    size=$(tar -tvf "$src" recovery.img | awk '{print $3}')
+    on_flash() { nanddump -q -l "$size" "$rec" 2>/dev/null | sha256sum | cut -d' ' -f1; }
+    if [ "$(on_flash)" = "$new_recovery" ]; then
+        echo "ms-update: recovery is current"
+    else
+        mkdir -p "$DIR" && touch "$PENDING" && sync || die "cannot write to $DIR"
+        flash_eraseall "$rec" > /dev/null 2>&1 || die "cannot erase recovery"
+        tar -xOf "$src" recovery.img | nandwrite -p "$rec" - > /dev/null || die "cannot write recovery"
+        [ "$(on_flash)" = "$new_recovery" ] || die "recovery does not read back as written"
+        echo "ms-update: recovery written"
+    fi
+    rm -f "$PENDING"
+    sync
+    ...
 fi
-rm -f "$pending"
+# A mark with a half-written recovery would leave nothing to boot.
+[ -e "$PENDING" ] && die "recovery was not written completely: send a package that carries recovery"
 ```
 
 它先读分区，不一样才写，所以大多数升级不会动 recovery。写的时候断电，在那一刻不会有任何损失：没有设置标记，板子启动的还是原来在运行的系统。
@@ -120,30 +258,85 @@ rm -f "$pending"
 
 ### 4. 交接
 
-升级包被改成它最终的名字。失败启动的计数被清零：我们的启动脚本在连续几次没撑住的启动之后会停止录像，而升级是一次很短但并非失败的启动。然后是标记：
+升级包被改成它最终的名字。失败启动的计数被清零：我们的启动脚本在连续几次没撑住的启动之后会停止录像，而升级是一次很短但并非失败的启动。然后是标记。这是脚本的结尾。重启由调用者来做；手工运行、不带 `--no-reboot` 时，由脚本自己重启。
+
+摘自 `onboard/update/ms-update`：
 
 ```sh
+# S99motionsense's count of bad boots: an update is not one of them.
+[ -d /userdata/motionsense ] && echo 0 > /userdata/motionsense/boot_count
+mv "$src" "$PKG" 2>/dev/null || cp "$src" "$PKG" || {
+    rm -f "$PKG"
+    die "cannot store the package in $DIR"
+}
+sync
+
+# U-Boot reads the mark 16 KB into misc; an erased misc boots normally.
+bcb=/tmp/ms-update.bcb
 {
     dd if=/dev/zero bs=1024 count=16
     printf 'boot-recovery'
     dd if=/dev/zero bs=1 count=2035
-} > /tmp/bcb 2>/dev/null
-flash_eraseall /dev/mtdN            # misc
-nandwrite -p /dev/mtdN /tmp/bcb
-reboot
+} > "$bcb" 2>/dev/null
+flash_eraseall "/dev/$misc" > /dev/null 2>&1 || die "cannot erase misc"
+nandwrite -p "/dev/$misc" "$bcb" > /dev/null || die "cannot write misc"
+sync
 ```
 
 ### 5. 在 recovery 里刷写
 
-在擦除任何东西之前，把全部检查再做一遍。然后对每个镜像：
+这就是那个钩子放进 recovery 镜像的脚本：[`onboard/update/recovery.sh`](../../onboard/update/recovery.sh)。Recovery 的 init 在启动时把它当作 `/usr/bin/RkLunch.sh` 来运行。
+
+在擦除任何东西之前，把全部检查再做一遍。这个循环和运行中系统里的那个一样，只有两处不同：recovery 自己的镜像被跳过；失败时走的是 `finish`，它会清掉标记，而不是重试。
+
+摘自 `onboard/update/recovery.sh`：
 
 ```sh
-dev=$(realpath /dev/block/by-name/$part)
-flash_eraseall "$dev"              || retry "erasing $part failed"
-tar -xOf "$pkg" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed"
+while read -r want file; do
+    part=${file%.img}
+    # Never uboot: a power loss while writing it leaves no way back here.
+    case "$part" in
+        boot|rootfs|oem) ;;
+        # ms-update wrote it before setting the mark.
+        recovery) continue ;;
+        *) finish "failed: package carries $file" ;;
+    esac
+    [ -e "$BY_NAME/$part" ] || finish "failed: no $part partition"
+    [ "$(sum_of "$file")" = "$want" ] || finish "failed: $file is damaged"
+    parts="$parts $part"
+done < /tmp/sums
+```
+
+然后对每个镜像：
+
+摘自 `onboard/update/recovery.sh`：
+
+```sh
+for part in $parts; do
+    dev=$(realpath "$BY_NAME/$part")
+    say "writing $part to $dev"
+    flash_eraseall "$dev" || retry "erasing $part failed"
+    tar -xOf "$PKG" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed"
+done
 ```
 
 `retry` 把存在一个文件里的计数加一，带着标记重启；到三次就放弃。断电不会经过 `retry`，所以不被计数，刷写只是从头再来。
+
+摘自 `onboard/update/recovery.sh`：
+
+```sh
+retry() {
+    n=$(cat "$TRIES" 2>/dev/null)
+    case "$n" in ''|*[!0-9]*) n=0 ;; esac
+    n=$((n + 1))
+    [ "$n" -lt "$MAX_TRIES" ] || finish "failed: $1, gave up after $MAX_TRIES tries"
+    echo "$n" > "$TRIES"
+    say "$1; try $n of $MAX_TRIES failed, will retry"
+    sync
+    reboot
+    exit 1
+}
+```
 
 ### 6. 收尾
 
@@ -157,6 +350,36 @@ tar -xOf "$pkg" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed
 6. 重启。
 
 结果是在一切都落定之后才显示的，所以有人盯着 LED 看的时候断电，什么都不会改变。
+
+摘自 `onboard/update/recovery.sh`：
+
+```sh
+finish() {
+    say "$1"
+    [ -d "$DIR" ] && echo "$1" > "$RESULT"
+    rm -f "$TRIES"
+    flash_eraseall "$BY_NAME/misc" || say "could not erase misc"
+    rm -f "$PKG"
+    sync
+    # Everything is settled by now, so losing power during the show is harmless.
+    case "$1" in
+        ok*) led_blink "$BLINK_SLOW_US" ;;
+        *)   led_steady ;;
+    esac
+    sleep "$SHOW_S"
+    reboot
+    exit 0
+}
+```
+
+还有一件事留给新系统。主系统启动时如果 `userdata` 里还有升级包，那它要么从来没被标记过，要么已经刷完了，启动脚本会把它删掉。这个脚本是 [`onboard/S99motionsense`](../../onboard/S99motionsense)，它是第三处、也是最后一处会删除东西的地方。
+
+摘自 `onboard/S99motionsense`：
+
+```sh
+    # A package still here at boot was never marked, or is already flashed.
+    rm -f /userdata/update/update.tar /userdata/update/incoming.tar
+```
 
 ## 在每个位置断电会怎样
 
@@ -185,6 +408,33 @@ tar -xOf "$pkg" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed
 
 事后要看的话，`userdata` 里有一份日志，每一步一行，带着启动以来的时间。每一行后面都跟着 `sync`。不这样做的话，一次断电的刷写留下的日志，缺的恰恰是没来得及写到 flash 上的那一段。
 
+两样都是 recovery 脚本里的几行。LED 是内核里叫 `work` 的那一个；闪烁是后台的一个循环，要停就把它杀掉。
+
+摘自 `onboard/update/recovery.sh`：
+
+```sh
+# Synced, so the log still says how far it got after a power loss.
+say() {
+    echo "recovery: $*"
+    [ -d "$DIR" ] && echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$LOG" && sync
+}
+```
+
+摘自 `onboard/update/recovery.sh`：
+
+```sh
+# $1 = microseconds on, and the same off
+led_blink() {
+    led_steady
+    [ -d "$LED" ] || return 0
+    while :; do
+        echo 0 > "$LED/brightness"; usleep "$1"
+        echo 1 > "$LED/brightness"; usleep "$1"
+    done &
+    blinker=$!
+}
+```
+
 ## 陷阱
 
 - **在 NAND 上用 `dd`。** 它不擦除，也不跳过坏块。要用 `flash_eraseall` 和 `nandwrite -p`；读回用 `nanddump`。
@@ -210,3 +460,21 @@ tar -xOf "$pkg" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed
 - 上传的期限。
 - **谁可以升级。** 任何能访问网页服务器的人都能给板子刷固件，而且升级包没有签名。在有登录之前，它只适用于你信任的网络。
 - eMMC。这些脚本擦写的是 NAND；eMMC 的板子需要换成对块设备用 `dd`，这里没有在那样的板子上试过。
+
+## 每一块在哪里
+
+一份完整的实现，在本仓库和它所在的 [SDK fork](https://github.com/zhu30844/luckfox-pico-sdk) 里。最后一列是每一块里属于这个产品自己的、拿去用时要改的东西。
+
+| 哪一块 | 在哪里 | 这个产品自己的部分 |
+|---|---|---|
+| 升级需要的分区：`misc`、`recovery`，以及放得下升级包的 `userdata` | SDK fork，[提交 1a07cfff0](https://github.com/zhu30844/luckfox-pico-sdk/commit/1a07cfff0)；见[分区那一篇](partitions_cn.md) | 各分区的大小 |
+| recovery 镜像和空的 `misc` | SDK fork 的板级配置，[提交 97cc5f9c7](https://github.com/zhu30844/luckfox-pico-sdk/commit/97cc5f9c7) | 那三行里没有 |
+| 让板子在 recovery 里跑自己的脚本 | SDK fork，`project/build.sh` 里的 `build_recovery`，[提交 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141) | 没有：任何板子都可以设置这个变量 |
+| 做升级包 | [`scripts/mk-update.sh`](../../scripts/mk-update.sh) | 板子名字从哪里读，以及升级包的文件名 |
+| 接收上传 | [`agent/internal/server/update.go`](../../agent/internal/server/update.go) | 整个都是这个 agent 的；该留下的是大小限制和期限 |
+| 检查、写 recovery、设置标记 | [`onboard/update/ms-update`](../../onboard/update/ms-update) | 板级文件的路径，以及把失败启动计数清零的那一行 |
+| 刷写，以及 LED | [`onboard/update/recovery.sh`](../../onboard/update/recovery.sh) | LED 的名字 |
+| 启动时删掉残留的文件 | [`onboard/S99motionsense`](../../onboard/S99motionsense) 里的 `boot_ok` | 那个脚本的其余部分 |
+| 安装这两个脚本 | [`Makefile`](../../Makefile)，以及板级配置旁边的符号链接 | 路径 |
+
+总共大约 400 行，大部分在本仓库的四个文件里。

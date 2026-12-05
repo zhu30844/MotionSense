@@ -26,6 +26,7 @@ python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
 python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
 python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
 python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index, with a way back
+python3 .claude/skills/path-references/scripts/check.py --excerpts # quoted code is in the file it names
 ```
 
 Run it from anywhere inside the MotionSense checkout. It exits 1 when it
@@ -78,6 +79,13 @@ What each check reports:
   under `docs/` without the line, under its title, that leads back to
   the indexes above it; the report gives the line to write. Release
   notes have none.
+- **`--excerpts`**: a code block that claims a file and does not match it.
+  A line beginning ``From `path` `` (or `摘自` in a Chinese copy) just
+  before a fenced block says the block quotes that file, in this
+  repository or in the SDK. Each line of the block must then be a line
+  of the file, whatever its indentation; `...` alone on a line stands
+  for what is left out. When the code changes, the document that quotes
+  it is reported until it follows.
 
 Not checked: `3rdparty/`, `vendor/`, the vendored Video.js tree, minified
 files, and this skill's own files.
