@@ -15,7 +15,15 @@ MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND
 
 ## 索引
 
-TODO
+| 文档 | 讲什么 |
+|---|---|
+| [构建链](build-chain_cn.md) | `./build.sh` 怎么走到这个应用，`build_firmware` 拿产物做了什么，镜像里的文件归谁 |
+| [Luckfox 在 Rockchip SDK 之上添加的内容](luckfox-additions_cn.md) | 厂商的 hook、脚本和 overlay，以及它们在这个镜像里各自的去向 |
+| [构建并行度](parallelism_cn.md) | buildroot 为什么一次只构建一个 package，哪个设置能改变它，实测结果如何 |
+| [Go agent](go-agent_cn.md) | 构建 agent 用的参数，以及每个参数为什么在那里 |
+| [依赖来源](dependencies_cn.md) | Rockchip 的库、media-server，以及向 buildroot 要的 package |
+| [板级配置](board-configuration_cn.md) | 产品在 SDK fork 里自己的那个目录，以及它的设备树 |
+| [无法迁出的上游改动](upstream-deltas_cn.md) | 原地修改的那些厂商文件，和上游同步时要手工合并 |
 
 ---
 

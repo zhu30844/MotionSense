@@ -8,4 +8,6 @@ is and on what terms. A release bundle carries the list of components as
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [Third-party components](components.md) | Everything in the tree that the project's licence does not cover, with its owner and its terms |

@@ -9,4 +9,6 @@ the sources, which holds the front end alone; the agent that answers is in
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [The agent's URLs](api.md) | The pages and endpoints the agent serves, and the rules a new route or field follows |

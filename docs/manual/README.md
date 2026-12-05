@@ -10,4 +10,13 @@ making a release. How the build works and how the SDK is laid out is in
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [Building and flashing an image](build-and-flash.md) | From the clone to a flashed board |
+| [Building only the app](build-the-app.md) | The two programs without the image, inside the SDK or by themselves |
+| [After changing buildroot's configuration](buildroot-changes.md) | What a tree that was built before needs done by hand |
+| [Connections](connections.md) | Ethernet, USB and the serial console, and what each is for |
+| [Pushing to a running board over adb](push-to-a-board.md) | The `ms` commands, checking a push, and reflashing just the app |
+| [Updating a running board](update-a-board.md) | Making an update package, sending it and checking the result |
+| [Containers as a toolbox](containers.md) | Tools from the devcontainer or a throwaway image, without installing them |
+| [Releasing](releasing.md) | Assembling the release bundle from a finished build |

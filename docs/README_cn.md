@@ -4,8 +4,18 @@
 
 最后编辑：2026-12-05
 
-关于 MotionSense 写下来的东西都在这里，一类一个文件夹。构建的原理和 SDK 的结构在 [`build/`](build/README_cn.md) 里。构建、烧录、在板子上干活、发布要敲的命令在 [`manual/`](manual/README_cn.md) 里。它自己的各个部分是怎么设计的，在 [`design/`](design/README_cn.md) 里。它通过 HTTP 提供什么，在 [`web/`](web/README_cn.md) 里。它要往哪里去，在 [`roadmap/`](roadmap/README_cn.md) 里。在板子上干活学到了什么，一件事一行，在 [`devnotes/`](devnotes/README_cn.md) 里。讲某件事是怎么弄明白的那些文章在 [`blog/`](blog/README_cn.md) 里。源码树里哪些东西是别人的、按什么条款，在 [`third-party/`](third-party/README_cn.md) 里。
+关于 MotionSense 写下来的东西都在这里，一类一个文件夹。关于底板的文档和底板放在一起，在 [`hardware/promax-baseboard/`](../hardware/promax-baseboard/) 里。
 
 ## 索引
 
-TODO
+| 文件夹 | 放什么 |
+|---|---|
+| [`build/`](build/README_cn.md) | 构建的原理和 SDK 的结构 |
+| [`manual/`](manual/README_cn.md) | 构建、烧录、在板子上干活、发布要敲的命令 |
+| [`design/`](design/README_cn.md) | 专为 MotionSense 设计的各个部分怎么工作，为什么这样设计 |
+| [`web/`](web/README_cn.md) | 板子通过 HTTP 提供什么 |
+| [`roadmap/`](roadmap/README_cn.md) | 它要往哪里去，以及一路上定了什么 |
+| [`devnotes/`](devnotes/README_cn.md) | 在板子上干活学到了什么，一件事一行 |
+| [`blog/`](blog/README_cn.md) | 讲某件事是怎么弄明白的那些文章 |
+| [`releases/`](releases/) | 每个版本的发布说明，按发布时的原样 |
+| [`third-party/`](third-party/README_cn.md) | 源码树里哪些东西是别人的，按什么条款 |

@@ -8,4 +8,7 @@ and for the next step, and the picture of the whole.
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [Milestones](milestones.md) | What 2.0 must have, and what comes after it |
+| [Decisions](decisions.md) | What was decided and why, what was looked at and left as it is, and what is waiting |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check that paths cited in docs and comments exist, that Markdown anchors
-resolve, that every English doc and its Simplified Chinese twin agree, and
-that the development notes hold only tables.
+resolve, that every English doc and its Simplified Chinese twin agree, that
+the development notes hold only tables, and that every doc is in the index
+of its folder.
 
 Standard library only, so it runs unchanged on the host and in the SDK
 devcontainer (which has python3 but no node). Run from anywhere inside the
@@ -12,6 +13,7 @@ MotionSense checkout:
     python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
     python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
     python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
+    python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index
 
 Exits 1 when it reports anything.
 """
@@ -461,6 +463,40 @@ def check_tables():
     return problems
 
 
+INDEX_HEADINGS = ("## Index", "## 索引")
+
+
+def check_index():
+    """A README under docs/ lists, under its Index heading, every document
+    beside it and the README of every folder below it. The Chinese README
+    lists the Chinese copies."""
+    problems = []
+    docs = {f: lines for f, lines in sources() if TEXT_EXT.search(f) and f.startswith("docs/")}
+    for readme in sorted(docs):
+        name = posixpath.basename(readme)
+        if name not in ("README.md", "README_cn.md"):
+            continue
+        lines, folder = docs[readme], posixpath.dirname(readme)
+        start = next((i for i, line in enumerate(lines) if line.strip() in INDEX_HEADINGS), None)
+        if start is None:
+            problems.append(f"{readme}:1  no Index heading")
+            continue
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+        listed = set()
+        for line in lines[start + 1 : end]:
+            for target in MD_LINK.findall(line):
+                listed.add(posixpath.normpath(posixpath.join(folder, re.sub(r"[#?].*$", "", target))))
+        for f in sorted(docs):
+            if f == readme or f.endswith("_cn.md") != name.endswith("_cn.md"):
+                continue
+            base, parent = posixpath.basename(f), posixpath.dirname(f)
+            beside = parent == folder and not base.startswith("README")
+            below = posixpath.dirname(parent) == folder and base == name
+            if (beside or below) and f not in listed:
+                problems.append(f"{readme}:{start + 1}  {f} is not in the index")
+    return problems
+
+
 def sort_key(problem):
     loc = problem.split()[0]
     f, _, line = loc.rpartition(":")
@@ -472,6 +508,7 @@ CHECKS = [
     ("--anchors", "Anchors", check_anchors),
     ("--pairs", "English/Chinese pairs", check_pairs),
     ("--tables", "Tables-only documents", check_tables),
+    ("--index", "Indexes", check_index),
 ]
 
 
