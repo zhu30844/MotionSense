@@ -10,7 +10,7 @@ AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。�
 
 - MotionSense 是一个 Luckfox SDK fork 里的应用，以 submodule 的形式放在 `project/app/motionsense`。镜像从 SDK 的根目录构建。SDK 有自己的 `AGENTS.md`，讲它的 pull request、devcontainer 和 adb。
 - 两个程序：`src/` 里的 C 守护进程和 `agent/` 里的 Go agent，前端在 `agent/web`。它们怎么配合见 [README](README_cn.md)。
-- 原样装到板子上的东西（脚本和它们的配置）在 `onboard/` 里。在电脑上跑的脚本在 `scripts/` 里，只有日常命令 `ms` 例外，它留在根目录。
+- 原样装到板子上的东西（脚本和它们的配置）在 `onboard/` 里。在电脑上跑的脚本在 `scripts/` 里，只有日常命令 `ms` 例外，它留在根目录。向 buildroot 要什么，声明在 `buildroot/` 里。
 - 哪个文件夹放什么，见 [`docs/README_cn.md`](docs/README_cn.md)。排查奇怪的问题之前先读 [`docs/devnotes/`](docs/devnotes/README_cn.md)；构建、烧录或升级板子之前先读 [`docs/manual/`](docs/manual/README_cn.md)。
 
 ## 学到的东西写进仓库

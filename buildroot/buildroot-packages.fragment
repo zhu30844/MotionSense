@@ -81,7 +81,7 @@ BR2_PACKAGE_CJSON=y     # libcjson.so.1    -> cjson::cjson
 # BR2_PACKAGE_BASH is not set
 
 # busybox.fragment beside this file switches telnet off in busybox.
-BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../../../project/app/motionsense/busybox.fragment"
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../../../project/app/motionsense/buildroot/busybox.fragment"
 
 # root's password, "luckfox", as an MD5 hash with each $ doubled for make. The
 # toolchain's uClibc has no SHA-256 crypt(), so sshd turns down a password

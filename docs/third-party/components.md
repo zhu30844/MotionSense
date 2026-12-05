@@ -14,7 +14,7 @@ carries. Paths are relative to the repository root, not to this directory.
 |---|---|
 | `src/`, `include/` | the C daemon |
 | `agent/` | the Go agent and its web assets, except `agent/static/js/video-js-*/` |
-| `cmake/`, `scripts/`, `Makefile`, `CMakeLists.txt` | build |
+| `cmake/`, `scripts/`, `buildroot/`, `Makefile`, `CMakeLists.txt` | build |
 | `onboard/` | what is installed on the board as it is: scripts and their configuration |
 | `ms`, `docs/` | the day-to-day commands, and docs |
 

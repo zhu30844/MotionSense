@@ -14,7 +14,7 @@
 |---|---|
 | `src/`、`include/` | C 守护进程 |
 | `agent/` | Go agent 及其 Web 资源，`agent/static/js/video-js-*/` 除外 |
-| `cmake/`、`scripts/`、`Makefile`、`CMakeLists.txt` | 构建 |
+| `cmake/`、`scripts/`、`buildroot/`、`Makefile`、`CMakeLists.txt` | 构建 |
 | `onboard/` | 原样装到板子上的东西：脚本和它们的配置 |
 | `ms`、`docs/` | 日常命令，以及文档 |
 
