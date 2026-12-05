@@ -57,9 +57,8 @@ ms-vendor set 200 01
 `ms-vendor set 200 00` gives the board back its worked-out address at the
 next boot. `ms-vendor get 3` prints what is stored.
 
-Tried on the Pro Max, serial `b6e432ffe46093d3`, worked-out address
-`86:e2:85:8d:2e:d2`: it is on `eth0` from the first boot and comes from
-U-Boot from the second; `00:11:22:33:44:55` written by hand was still there
+Tried on the Pro Max: the worked-out address is on `eth0` from the first
+boot and comes from U-Boot from the second; `00:11:22:33:44:55` written by hand was still there
 after a reboot; `0a:00:00:00:00:01` written by hand was replaced without the
 mark, stayed through two reboots with it, and was replaced once the mark was
 cleared. Not tried with a cable, so not seen from a router.

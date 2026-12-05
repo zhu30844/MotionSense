@@ -4,7 +4,7 @@ English | [简体中文](recovery-updates_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-11-26
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -15,7 +15,9 @@ back, and pulling the plug in the middle does no harm. This is the whole
 path, from the uploaded bytes to the new system's first boot, with the order
 that makes it safe and the reasons for the order.
 
-Done on a Pico Pro Max: RV1106, 256 MB of SPI NAND. Paths are in the SDK,
+Done on a Pico Pro Max: RV1106, 256 MB of SPI NAND, version 1.4 of the SDK.
+The scripts erase and write NAND: a board with eMMC needs other commands in
+their place, and nothing here was tried on one. Paths are in the SDK,
 linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico). It
 builds on [the partitions post](partitions.md), which has the table and the
@@ -57,7 +59,11 @@ Six rules, each from something that went wrong or nearly did.
 
 ## What the SDK provides
 
-**A recovery image.** In the board configuration:
+**A recovery image.** It is switched on in the board configuration. Ours is
+in the SDK fork, and these lines came with
+[commit 97cc5f9c7](https://github.com/zhu30844/luckfox-pico-sdk/commit/97cc5f9c7).
+
+From `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`:
 
 ```sh
 export RK_ENABLE_RECOVERY=y
@@ -76,14 +82,30 @@ that system whose `start` is one line, `sh /usr/bin/RkLunch.sh`, and copies
 `project/scripts/RkLunch-recovery.sh` to that name. To run your own you have
 to change which file is copied: there is no variable for it. We added one,
 four lines in `build_recovery`, and it is one of our few edits to a vendor
-file:
+file. It is
+[commit 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)
+of the SDK fork.
+
+From `project/build.sh`:
 
 ```sh
+# RK_RECOVERY_LUNCH_SCRIPT: a board's own script, in its config directory
 local lunch_script=$PROJECT_TOP_DIR/scripts/RkLunch-recovery.sh
 if [ -n "$RK_RECOVERY_LUNCH_SCRIPT" ]; then
 	lunch_script=$(dirname $(realpath $BOARD_CONFIG))/$RK_RECOVERY_LUNCH_SCRIPT
 fi
 cp -fL $lunch_script $RK_PROJECT_PATH_RAMDISK_TINY_ROOTFS/usr/bin/RkLunch.sh
+```
+
+The board configuration then names the script, and the file of that name
+beside it is a symbolic link to the real one, which is in this repository as
+[`onboard/update/recovery.sh`](../../onboard/update/recovery.sh). `cp -fL`
+follows the link, so the image gets the file.
+
+From `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`:
+
+```sh
+export RK_RECOVERY_LUNCH_SCRIPT=motionsense-recovery.sh
 ```
 
 **The tools.** Recovery's busybox has `flash_eraseall`, `nandwrite`, `tar`,
@@ -122,6 +144,39 @@ The board's name is in the manifest because images for another board flash
 perfectly and do not boot. The name on the board comes from a file in the
 read-only system, not from anything the package could bring.
 
+The package is made on the build machine by
+[`scripts/mk-update.sh`](../../scripts/mk-update.sh), from the images of a
+finished build. It takes the board's name from the same file the board will
+compare it with, as the build left it in the root filesystem.
+
+From `scripts/mk-update.sh`:
+
+```sh
+board=$(ls "$SDK"/output/out/rootfs_*/etc/motionsense/board.json 2>/dev/null | head -n 1) || true
+...
+SLUG=$(sed -n 's/.*"name"[^"]*"\([^"]*\)".*/\1/p' "$board" | head -n 1)
+```
+
+Then it copies the images, writes the two small files and packs them. The
+images are symbolic links in the build's output, hence `-L`.
+
+From `scripts/mk-update.sh`:
+
+```sh
+for part in $PARTS; do
+    case "$part" in boot|rootfs|oem|recovery) ;; *) die "$part is never updated" ;; esac
+    [ -s "$IMG_DIR/$part.img" ] || die "$IMG_DIR/$part.img missing or empty: run ./build.sh first"
+    # -L: rootfs.img and oem.img are symlinks to the variant for this flash
+    cp -L "$IMG_DIR/$part.img" "$STAGE/"
+    files+=("$part.img")
+done
+...
+printf 'board=%s\nversion=%s\n' "$SLUG" "$VERSION" > "$STAGE/manifest"
+(cd "$STAGE" && sha256sum "${files[@]}" > SHA256SUMS)
+...
+tar -C "$STAGE" --owner=0 --group=0 --numeric-owner -cf "$OUT" manifest SHA256SUMS "${files[@]}"
+```
+
 ## The path
 
 ### 1. Upload
@@ -131,6 +186,56 @@ The web server takes the body of one `PUT` and writes it to a file in
 202 if accepted, 422 with the reason as text if not, 409 if an update is
 already under way. A size limit, and a deadline on the upload so that a
 stalled client does not hold the lock for ever. After a 202 it reboots.
+
+Here that is `updateHandler` in
+[`agent/internal/server/update.go`](../../agent/internal/server/update.go),
+a Go HTTP handler behind `PUT /api/update`. Any web server that can write a
+request's body to a file and run a script will do. The limit and the
+deadline are two constants.
+
+From `agent/internal/server/update.go`:
+
+```go
+	// Larger than boot, rootfs and oem can hold together.
+	updateMaxBytes = 100 << 20
+	// Long enough for the response to reach the browser.
+	rebootDelay = 2 * time.Second
+	// A stalled upload must not hold the lock for good.
+	uploadTimeout = 10 * time.Minute
+```
+
+They are applied where the body is copied to the file.
+
+From `agent/internal/server/update.go`:
+
+```go
+	if err := http.NewResponseController(w).SetReadDeadline(time.Now().Add(uploadTimeout)); err != nil {
+		log.Printf("update: no upload deadline: %v", err)
+	}
+	if _, err := io.Copy(f, http.MaxBytesReader(w, r.Body, updateMaxBytes)); err != nil {
+		f.Close()
+		return err
+	}
+```
+
+The handler does not check the package and does not delete it. It runs the
+checking script, and what the script prints on its standard error is the
+body of the 422. When the upload itself fails, it asks the same script to
+remove what was written.
+
+From `agent/internal/server/update.go`:
+
+```go
+		// ms-update says why on stderr, in words meant for the user.
+		var stderr bytes.Buffer
+		cmd := exec.Command(msUpdate, "--no-reboot", pkg)
+		cmd.Stderr = &stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("update: rejected: %s", bytes.TrimSpace(stderr.Bytes()))
+			http.Error(w, string(bytes.TrimSpace(stderr.Bytes())), http.StatusUnprocessableEntity)
+			return
+		}
+```
 
 ### 2. Check, in the running system
 
@@ -144,22 +249,80 @@ Before anything is changed:
 
 A package that fails is removed and the reason returned.
 
+All of it is one shell script,
+[`onboard/update/ms-update`](../../onboard/update/ms-update), installed on
+the board as `/oem/usr/bin/ms-update`. It runs with busybox `sh` and uses
+nothing but `tar`, `sed`, `sha256sum` and the flash tools. Every refusal
+goes through one function, which is also where the upload is removed.
+
+From `onboard/update/ms-update`:
+
+```sh
+die() {
+    echo "ms-update: $*" >&2
+    [ "$src" = "$INCOMING" ] && rm -f "$INCOMING"
+    exit 1
+}
+```
+
+The board's name against the manifest's:
+
+From `onboard/update/ms-update`:
+
+```sh
+have=$(sed -n 's/.*"name"[^"]*"\([^"]*\)".*/\1/p' "$BOARD_FILE" 2>/dev/null)
+want=$(tar -xOf "$src" manifest 2>/dev/null | sed -n 's/^board=//p')
+[ -n "$want" ] || die "not an update package: no manifest"
+[ "$have" = "$want" ] || die "package is for $want, this board is ${have:-unnamed}"
+```
+
+And the members, by whole name, each with its checksum. The `case` is the
+list of what is allowed; `uboot.img` falls into its last line.
+
+From `onboard/update/ms-update`:
+
+```sh
+while read -r sum file; do
+    part=${file%.img}
+    case "$part" in
+        boot|rootfs|oem) rest=y ;;
+        recovery) new_recovery=$sum ;;
+        *) die "package carries $file, which is never updated" ;;
+    esac
+    [ -n "$(mtd_of "$part")" ] || die "this board has no $part partition"
+    [ "$(tar -xOf "$src" "$file" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$sum" ] \
+        || die "$file is damaged"
+    found=y
+done < /tmp/ms-update.sums
+```
+
 ### 3. Recovery's own partition
 
 If the package carries `recovery.img`, it is handled here, by the running
-system, **before any mark is set**:
+system, **before any mark is set**. It is the next part of the same script.
+
+From `onboard/update/ms-update`:
 
 ```sh
-size=$(tar -tvf "$pkg" recovery.img | awk '{print $3}')
-on_flash() { nanddump -q -l "$size" "$rec" | sha256sum | cut -d' ' -f1; }
-
-if [ "$(on_flash)" != "$want" ]; then
-    touch "$pending" && sync
-    flash_eraseall "$rec"
-    tar -xOf "$pkg" recovery.img | nandwrite -p "$rec" -
-    [ "$(on_flash)" = "$want" ] || fail
+if [ -n "$new_recovery" ]; then
+    rec=/dev/$(mtd_of recovery)
+    size=$(tar -tvf "$src" recovery.img | awk '{print $3}')
+    on_flash() { nanddump -q -l "$size" "$rec" 2>/dev/null | sha256sum | cut -d' ' -f1; }
+    if [ "$(on_flash)" = "$new_recovery" ]; then
+        echo "ms-update: recovery is current"
+    else
+        mkdir -p "$DIR" && touch "$PENDING" && sync || die "cannot write to $DIR"
+        flash_eraseall "$rec" > /dev/null 2>&1 || die "cannot erase recovery"
+        tar -xOf "$src" recovery.img | nandwrite -p "$rec" - > /dev/null || die "cannot write recovery"
+        [ "$(on_flash)" = "$new_recovery" ] || die "recovery does not read back as written"
+        echo "ms-update: recovery written"
+    fi
+    rm -f "$PENDING"
+    sync
+    ...
 fi
-rm -f "$pending"
+# A mark with a half-written recovery would leave nothing to boot.
+[ -e "$PENDING" ] && die "recovery was not written completely: send a package that carries recovery"
 ```
 
 It reads the partition first and writes only if it differs, so most updates
@@ -175,32 +338,93 @@ there. Every package we release carries recovery, so any of them repairs it.
 
 The package is moved to its final name. The count of bad boots is cleared:
 our start-up script stops recording after several boots in a row that did
-not last, and an update is a short boot that is not a failure. Then the mark:
+not last, and an update is a short boot that is not a failure. Then the mark.
+This is the end of the script. The reboot is the caller's, or the script's
+own when it is run by hand without `--no-reboot`.
+
+From `onboard/update/ms-update`:
 
 ```sh
+# S99motionsense's count of bad boots: an update is not one of them.
+[ -d /userdata/motionsense ] && echo 0 > /userdata/motionsense/boot_count
+mv "$src" "$PKG" 2>/dev/null || cp "$src" "$PKG" || {
+    rm -f "$PKG"
+    die "cannot store the package in $DIR"
+}
+sync
+
+# U-Boot reads the mark 16 KB into misc; an erased misc boots normally.
+bcb=/tmp/ms-update.bcb
 {
     dd if=/dev/zero bs=1024 count=16
     printf 'boot-recovery'
     dd if=/dev/zero bs=1 count=2035
-} > /tmp/bcb 2>/dev/null
-flash_eraseall /dev/mtdN            # misc
-nandwrite -p /dev/mtdN /tmp/bcb
-reboot
+} > "$bcb" 2>/dev/null
+flash_eraseall "/dev/$misc" > /dev/null 2>&1 || die "cannot erase misc"
+nandwrite -p "/dev/$misc" "$bcb" > /dev/null || die "cannot write misc"
+sync
 ```
 
 ### 5. Flash, in recovery
 
-Check again, all of it, before erasing anything. Then, for each image:
+This is the script the hook put into the recovery image,
+[`onboard/update/recovery.sh`](../../onboard/update/recovery.sh). Recovery's
+init runs it at boot as `/usr/bin/RkLunch.sh`.
+
+Check again, all of it, before erasing anything. The loop is the one of the
+running system, with two differences: recovery's own image is passed over,
+and a failure ends in `finish`, which clears the mark, and not in a retry.
+
+From `onboard/update/recovery.sh`:
 
 ```sh
-dev=$(realpath /dev/block/by-name/$part)
-flash_eraseall "$dev"              || retry "erasing $part failed"
-tar -xOf "$pkg" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed"
+while read -r want file; do
+    part=${file%.img}
+    # Never uboot: a power loss while writing it leaves no way back here.
+    case "$part" in
+        boot|rootfs|oem) ;;
+        # ms-update wrote it before setting the mark.
+        recovery) continue ;;
+        *) finish "failed: package carries $file" ;;
+    esac
+    [ -e "$BY_NAME/$part" ] || finish "failed: no $part partition"
+    [ "$(sum_of "$file")" = "$want" ] || finish "failed: $file is damaged"
+    parts="$parts $part"
+done < /tmp/sums
+```
+
+Then, for each image:
+
+From `onboard/update/recovery.sh`:
+
+```sh
+for part in $parts; do
+    dev=$(realpath "$BY_NAME/$part")
+    say "writing $part to $dev"
+    flash_eraseall "$dev" || retry "erasing $part failed"
+    tar -xOf "$PKG" "$part.img" | nandwrite -p "$dev" || retry "writing $part failed"
+done
 ```
 
 `retry` adds one to a count kept in a file and reboots with the mark still
 set; at three it gives up. A power cut does not pass through `retry`, so it
 is not counted, and the flash simply starts over.
+
+From `onboard/update/recovery.sh`:
+
+```sh
+retry() {
+    n=$(cat "$TRIES" 2>/dev/null)
+    case "$n" in ''|*[!0-9]*) n=0 ;; esac
+    n=$((n + 1))
+    [ "$n" -lt "$MAX_TRIES" ] || finish "failed: $1, gave up after $MAX_TRIES tries"
+    echo "$n" > "$TRIES"
+    say "$1; try $n of $MAX_TRIES failed, will retry"
+    sync
+    reboot
+    exit 1
+}
+```
 
 ### 6. Finish
 
@@ -216,6 +440,40 @@ In this order, for a success and for a failure that is final:
 
 The outcome is shown after everything is settled, so losing power while
 someone is looking at the LED changes nothing.
+
+From `onboard/update/recovery.sh`:
+
+```sh
+finish() {
+    say "$1"
+    [ -d "$DIR" ] && echo "$1" > "$RESULT"
+    rm -f "$TRIES"
+    flash_eraseall "$BY_NAME/misc" || say "could not erase misc"
+    rm -f "$PKG"
+    sync
+    # Everything is settled by now, so losing power during the show is harmless.
+    case "$1" in
+        ok*) led_blink "$BLINK_SLOW_US" ;;
+        *)   led_steady ;;
+    esac
+    sleep "$SHOW_S"
+    reboot
+    exit 0
+}
+```
+
+One thing is left to the new system. A package still in `userdata` when the
+main system boots was either never marked or is already flashed, and the
+start-up script removes it. That script,
+[`onboard/S99motionsense`](../../onboard/S99motionsense), is the third and
+last place that deletes.
+
+From `onboard/S99motionsense`:
+
+```sh
+    # A package still here at boot was never marked, or is already flashed.
+    rm -f /userdata/update/update.tar /userdata/update/incoming.tar
+```
 
 ## What a power cut does, at each point
 
@@ -249,6 +507,35 @@ For looking at afterwards there is a log in `userdata`, one line for each
 step with the time since boot. Each line is followed by `sync`. Without it,
 the log of a flash that lost power is exactly the part that was never
 written to flash.
+
+Both are a few lines of the recovery script. The LED is the one the kernel
+calls `work`; the blinking is a loop in the background, stopped by killing
+it.
+
+From `onboard/update/recovery.sh`:
+
+```sh
+# Synced, so the log still says how far it got after a power loss.
+say() {
+    echo "recovery: $*"
+    [ -d "$DIR" ] && echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$LOG" && sync
+}
+```
+
+From `onboard/update/recovery.sh`:
+
+```sh
+# $1 = microseconds on, and the same off
+led_blink() {
+    led_steady
+    [ -d "$LED" ] || return 0
+    while :; do
+        echo 0 > "$LED/brightness"; usleep "$1"
+        echo 1 > "$LED/brightness"; usleep "$1"
+    done &
+    blinker=$!
+}
+```
 
 ## Traps
 
@@ -294,3 +581,24 @@ All six were done. Not done, and worth knowing before you rely on this:
   network you trust.
 - eMMC. The scripts erase and write NAND; a board with eMMC needs `dd` to
   block devices in their place, and nothing here was tried on one.
+
+## Where each piece is
+
+A whole implementation, in this repository and in
+[the SDK fork](https://github.com/zhu30844/luckfox-pico-sdk) it is built in.
+The last column is what in each piece is this product's own and would be
+yours to change.
+
+| Piece | Where | This product's own |
+|---|---|---|
+| The partitions the update needs: `misc`, `recovery`, a `userdata` that holds the package | SDK fork, [commit 1a07cfff0](https://github.com/zhu30844/luckfox-pico-sdk/commit/1a07cfff0); see [the partitions post](partitions.md) | The sizes |
+| The recovery image and an empty `misc` | SDK fork, the board configuration, [commit 97cc5f9c7](https://github.com/zhu30844/luckfox-pico-sdk/commit/97cc5f9c7) | Nothing in the three lines |
+| A board's own script in recovery | SDK fork, `build_recovery` in `project/build.sh`, [commit 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141) | Nothing: any board can set the variable |
+| Making the package | [`scripts/mk-update.sh`](../../scripts/mk-update.sh) | Where the board's name is read from, and the package's file name |
+| Taking the upload | [`agent/internal/server/update.go`](../../agent/internal/server/update.go) | All of it is this agent's; the size limit and the deadline are what to keep |
+| Checking, writing recovery, setting the mark | [`onboard/update/ms-update`](../../onboard/update/ms-update) | The board file's path, and the line that clears the count of bad boots |
+| Flashing, and the LED | [`onboard/update/recovery.sh`](../../onboard/update/recovery.sh) | The LED's name |
+| Removing what is left over at boot | `boot_ok` in [`onboard/S99motionsense`](../../onboard/S99motionsense) | The rest of that script |
+| Installing the two scripts | [`Makefile`](../../Makefile), and the symbolic link beside the board configuration | The paths |
+
+About 400 lines in all, most of them the four files in this repository.

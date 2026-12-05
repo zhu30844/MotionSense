@@ -25,8 +25,8 @@ How to make one, send it and check the result is in
 [the manual](../manual/update-a-board.md).
 
 Never `uboot`: losing power while it is written leaves a board that cannot
-boot at all. Never `userdata`: it holds the configuration and the package
-itself.
+boot at all. Never `userdata`: it holds the package itself, and the
+update's result.
 
 A package carries `recovery.img` too unless `--only` leaves it out. Recovery
 cannot rewrite itself, so `ms-update` handles it from the main system, before

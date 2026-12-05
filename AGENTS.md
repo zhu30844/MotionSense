@@ -77,10 +77,18 @@ board's address on the USB network, is not private.
 - A post hands a job to someone who has the SDK: the method, what the SDK
   requires and where in its source that is, the traps, the checks, and what
   was not verified.
+- After the opening it says what it was done on, the board, its storage and
+  the SDK's version, and what it was not tried on.
+- At each step it names the files the step involves, in this repository or
+  in the SDK fork, and shows their code. Length is not a concern.
+- A block introduced by a line that begins "From" and the file's path in
+  backticks quotes that file: each of its lines is a line of the file, and
+  `...` alone on a line stands for what is left out. The check compares.
+- It ends with a table of every piece: where it is, and what in it is this
+  product's own and a reader would change.
 - Point at upstream source by path and by the name of the function or macro,
   not by line number. Check that each link opens.
-- Do not name other projects, and do not present this project's own tools:
-  show the interface, or the few lines of shell a reader can use.
+- Do not name other projects.
 - Under the date, say that an AI model wrote the post and whether a person
   has reviewed it, without the model's version. The posts already there show
   the form. This is the one byline there is.
@@ -101,8 +109,11 @@ board's address on the USB network, is not private.
 
 ## Changes
 
-- Work on a branch and open a pull request. `main` takes squash merges
-  only. One subject to a pull request.
+- Work on a branch and open a pull request. One subject to a pull request.
+- Pull requests are merged by squash: it is the only method this
+  repository's settings allow.
+- Do not push to `main`. No setting stops a push that only adds commits;
+  this rule is all there is.
 - Do not merge unless the person you work for says so.
 - In the description, say what changed and what was checked, with the
   result. If something was not run, say that.

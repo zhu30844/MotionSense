@@ -14,6 +14,7 @@ MotionSense checkout:
     python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
     python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
     python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index, with a way back
+    python3 .claude/skills/path-references/scripts/check.py --excerpts # quoted code is in the file it names
 
 Exits 1 when it reports anything.
 """
@@ -526,6 +527,48 @@ def check_index():
     return problems
 
 
+EXCERPT = re.compile(r"^(?:From|摘自) `([^`]+)`")
+ELIDED = ("...", "# ...", "// ...")
+
+
+def check_excerpts():
+    """A code block introduced by a line that begins "From `path`" (or 摘自)
+    quotes that file: each of its lines is a line of the file, whatever the
+    indentation. A line of "..." stands for what was left out. The path is in
+    this repository or in the SDK."""
+    problems = []
+    for f, lines in sources():
+        if not TEXT_EXT.search(f):
+            continue
+        i = 0
+        while i < len(lines):
+            m = EXCERPT.match(lines[i])
+            j = i + 1
+            while m and j < len(lines) and not lines[j].strip():
+                j += 1
+            if not m or j >= len(lines) or not FENCE.match(lines[j]):
+                i += 1
+                continue
+            path = m.group(1)
+            full = os.path.join(ROOT, path)
+            if not os.path.isfile(full) and SUPER:
+                full = os.path.join(SUPER, path)
+            have = None
+            if os.path.isfile(full):
+                with open(full, encoding="utf-8", errors="replace") as fh:
+                    have = {line.strip() for line in fh}
+            else:
+                problems.append(f"{f}:{i + 1}  no file {path} to quote from")
+            k = j + 1
+            while k < len(lines) and not FENCE.match(lines[k]):
+                s = lines[k].strip()
+                if have is not None and s and s not in ELIDED and s not in have:
+                    problems.append(f"{f}:{k + 1}  not a line of {path}: {s[:50]}")
+                k += 1
+            i = k + 1
+    return problems
+
+
 def sort_key(problem):
     loc = problem.split()[0]
     f, _, line = loc.rpartition(":")
@@ -538,6 +581,7 @@ CHECKS = [
     ("--pairs", "English/Chinese pairs", check_pairs),
     ("--tables", "Tables-only documents", check_tables),
     ("--index", "Indexes", check_index),
+    ("--excerpts", "Quoted code", check_excerpts),
 ]
 
 

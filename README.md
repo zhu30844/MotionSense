@@ -15,6 +15,30 @@ RV1106; the Pico Ultra is planned for after 2.0). Records H.264 to HLS on
 the SD card, serves a live view over WebRTC and a playback UI over HTTP, and
 logs motion events to SQLite.
 
+## What is in this repository
+
+Two things.
+
+**The program**, which the rest of this page is about: what it is for, how to
+use it and how it is built.
+
+**What it took to build it on the Luckfox Pico SDK**, written so that someone
+with the same chip can use it without the program:
+
+- [docs/blog/](docs/blog/README.md): one problem to a post, with the method,
+  the place in the SDK's source, the traps and the checks. Putting an
+  application of your own into the SDK's build, changing the partition table,
+  updating through recovery, network addresses that stay, CPU frequency
+  scaling, a Wi-Fi hotspot.
+- [docs/build/](docs/build/README.md): how the SDK's build works, and what
+  Luckfox added on top of Rockchip's.
+- [docs/devnotes/](docs/devnotes/README.md): bugs by symptom, cause and fix.
+- [The SDK fork](https://github.com/zhu30844/luckfox-pico-sdk): the board
+  configuration, the device tree and a devcontainer, with this repository in
+  it as a submodule.
+
+All of it was done on a Pico Pro Max: RV1106, SPI NAND.
+
 ## What it is for
 
 Originally written for a shared fridge — who took what. It may suit other
