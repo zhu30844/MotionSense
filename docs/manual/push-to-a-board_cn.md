@@ -38,12 +38,18 @@ md5sum project/app/out/bin/motionsense-agent
 
 ## 仅重新烧录应用
 
-应用位于独立分区，因此迭代时无需完整重新烧录：
+应用位于独立分区，因此迭代时无需完整重新烧录。做一个只含这个分区的升级包发过去，板子自己刷好再起来，`userdata` 保持原样：
 
 ```bash
-./rkflash.sh oem
+scripts/mk-update.sh --only oem
+curl -T MotionSense-dev-1234abc-luckfox-pico-pro-max-update.tar http://172.32.0.93/api/update
 ```
 
-`rkflash.sh` 还接受 `boot`、`rootfs`、`userdata`、`uboot`、`loader`、`update`、`erase`。
+其余细节见 [update-a-board_cn.md](update-a-board_cn.md)。在一块 Pro Max 上实测：20 MB，上传 9 秒，从开始上传算起 48 秒后板子重新应答。
+
+不要用 `./rkflash.sh oem`，也不要用这个脚本其他的单分区目标。2026-12-05 用 `oem` 试过：
+
+- 照原样用，`adb reboot loader` 之后它打印 "parameter is invalid"，什么也没写：板子在 Maskrom 模式，而脚本不会先下载 loader。它的退出码仍然是 0。
+- 先用 `upgrade_tool db output/image/download.bin` 把 loader 下载进去，写入会报告成功。下一次启动时内核既挂不上 `oem` 也挂不上 `userdata`，厂商的挂载脚本把两个都格式化，板子上没有了应用，于是反复重启。`./rkflash.sh update` 能把它救回来，但 `userdata` 里原来的东西没有了。
 
 通过 adb 推送二进制文件并重启服务还要更快，`./ms deploy` 做的就是这件事。

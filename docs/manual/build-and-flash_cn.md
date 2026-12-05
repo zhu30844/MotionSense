@@ -14,7 +14,9 @@ adb reboot loader                       # put the board in maskrom/loader mode
 ./rkflash.sh update
 ```
 
-`upgrade_tool` 在某些主机上会段错误，而在 devcontainer 内运行正常，所以如果 `./rkflash.sh` 崩溃，就在 devcontainer 内烧录。打不开板子时它同样会段错误：Maskrom 模式下的 USB 节点是 `root:root` 0664，除非主机上有 udev 规则，所以 devcontainer 里的 `dev` 在 `root` 组里。`rkflash.sh` 的单分区目标（`boot`、`rootfs` 等）不会先上传 loader，会以 "parameter is invalid" 失败；`update` 才是可用的路径。
+`upgrade_tool` 在某些主机上会段错误，而在 devcontainer 内运行正常，所以如果 `./rkflash.sh` 崩溃，就在 devcontainer 内烧录。打不开板子时它同样会段错误：Maskrom 模式下的 USB 节点是 `root:root` 0664，除非主机上有 udev 规则，所以 devcontainer 里的 `dev` 在 `root` 组里。
+
+`update` 才是可用的路径。不要用 `rkflash.sh` 的单分区目标（`boot`、`rootfs`、`oem` 等）：照原样用会以 "parameter is invalid" 失败，想办法让它写进去则会让板子丢掉上面的东西。见[*仅重新烧录应用*](push-to-a-board_cn.md#仅重新烧录应用)。
 
 镜像为 `output/image/update.img`，另有一份带时间戳的副本位于 `IMAGE/IPC_SPI_NAND_BUILDROOT_RV1106_MOTIONSENSE_<date>_RELEASE_TEST/`。
 

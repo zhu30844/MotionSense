@@ -16,9 +16,12 @@ adb reboot loader                       # put the board in maskrom/loader mode
 devcontainer, so flash from there if `./rkflash.sh` dies. It also segfaults
 when it cannot open the board: in Maskrom mode the USB node is `root:root`
 0664 unless the host has a udev rule, which is why `dev` in the devcontainer
-is in group `root`. `rkflash.sh`'s
-single-partition targets (`boot`, `rootfs`, ...) do not upload the loader
-first and fail with "parameter is invalid"; `update` is the working path.
+is in group `root`.
+
+`update` is the working path. Do not use `rkflash.sh`'s single-partition
+targets (`boot`, `rootfs`, `oem`, ...): as they are they fail with "parameter
+is invalid", and made to work they cost the board what is on it. See
+[*Reflashing just the app*](push-to-a-board.md#reflashing-just-the-app).
 
 The image is `output/image/update.img`, with a timestamped copy under
 `IMAGE/IPC_SPI_NAND_BUILDROOT_RV1106_MOTIONSENSE_<date>_RELEASE_TEST/`.
