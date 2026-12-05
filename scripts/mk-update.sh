@@ -1,5 +1,5 @@
 #!/bin/bash
-# Packs the update package that update/ms-update takes, from a finished build.
+# Packs the update package that onboard/update/ms-update takes, from a finished build.
 #
 # Usage: scripts/mk-update.sh [--only "oem"] [--slug NAME] [--version V]
 #                             [--sdk DIR] [--out FILE]

@@ -40,14 +40,14 @@ How an update runs:
 
 1. The package is uploaded with `PUT /api/update`. The agent stores it as
    `/userdata/update/incoming.tar` and runs `ms-update`.
-2. `update/ms-update` checks that the board has `misc` and `recovery`, that
+2. `onboard/update/ms-update` checks that the board has `misc` and `recovery`, that
    the manifest names this board (`name` in the board file), that every
    member is one of the four images and that the checksums match. It then
    moves the package to `update.tar`, clears the count of bad boots, writes
    `boot-recovery` 16 KB into `misc` and the board reboots. A package it
    turns down is removed and the reason goes back to the caller.
 3. U-Boot sees the mark and boots `recovery` instead of `boot`.
-4. `update/recovery.sh` checks the package again before erasing anything,
+4. `onboard/update/recovery.sh` checks the package again before erasing anything,
    then erases and writes each partition, streaming the image out of the tar.
    It leaves one line in `/userdata/update/result` (`ok: boot rootfs oem` or
    `failed: ...`) and a log beside it, clears the mark last and reboots.
@@ -67,7 +67,7 @@ the start script's.
 
 The recovery script gets into the image through `RK_RECOVERY_LUNCH_SCRIPT`,
 a hook added to `build.sh`: the board config names a file in its own
-directory, here a symlink to `update/recovery.sh`. `RK_MISC` is
+directory, here a symlink to `onboard/update/recovery.sh`. `RK_MISC` is
 `blank-misc.img`, an empty mark; left unset it defaults to
 `recovery-misc.img`, which sends the first boot into recovery with
 `--wipe_all`.

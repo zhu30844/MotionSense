@@ -15,6 +15,9 @@ the same text.
   devcontainer and adb.
 - Two programs: the C daemon in `src/` and the Go agent in `agent/`, with the
   front end in `agent/web`. The [README](README.md) says how they fit.
+- What is installed on the board as it is, scripts and their configuration,
+  is in `onboard/`. What runs on the computer is in `scripts/`, except `ms`,
+  the day-to-day commands, which stays at the top.
 - [`docs/README.md`](docs/README.md) says which folder holds what. Read
   [`docs/devnotes/`](docs/devnotes/README.md) before debugging something
   strange, and [`docs/manual/`](docs/manual/README.md) before building,
