@@ -307,11 +307,8 @@ From `sysdrv/source/kernel/arch/arm/boot/dts/rv1106g-motionsense-pro-max.dts`:
 
 The second half goes with the first. `cpu0_opp_table` in
 [`sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi)
-asks for 0.85 V up to 1200 MHz and more above that. Read from the code:
-`_opp_supported_by_regulators` in
-[`sysdrv/source/kernel/drivers/opp/core.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/opp/core.c)
-turns off a rate whose voltage the regulator cannot give, and a 0.9 V
-regulator gives 0.9 V. Only the two halves together were tried.
+gives each rate a voltage and a range it may be in: 0.85 V up to 1200 MHz
+and more above that, with 0.85 to 1.0 V allowed for every one.
 
 Two entries of the stock table, on either side of the step:
 
@@ -330,7 +327,38 @@ opp-1296000000 {
 };
 ```
 
-The function, and the place in the same file that acts on its answer:
+What the first half does alone was tried here, with the table's half taken
+out of the board's file. All nine rates are then listed, and three of them
+cannot be reached:
+
+| Rate | With the regulator's half alone |
+|---|---|
+| 408 to 1200 MHz | Listed, and a change to it is accepted |
+| 1296 MHz | Listed and accepted: `armclk` read 1296 MHz. Its speed was not timed |
+| 1416 MHz | Listed and refused: the clock stays where it was |
+| 1512 MHz | Listed; not asked for |
+| 1608 MHz | Listed, and refused every time `ondemand` asked for it |
+
+A refused change leaves two lines in the log:
+
+```
+cpu cpu0: _set_opp_voltage: failed to set voltage (925000 925000 1000000 mV): -22
+cpufreq: __target_index: Failed to change cpu frequency: -22
+```
+
+`ondemand` asks for the highest rate when the CPU is busy. With 1608 MHz at
+the top of the list, a busy loop left the CPU at 816 MHz, the rate it was at
+when the loop began, and the log took 90 such lines in twelve seconds. That
+is what the table's half is for: it takes away the rates the kernel lists
+and never reaches. The voltages it writes for the five rates that stay made
+no difference to whether those were accepted.
+
+The rates are listed because the check is on the range and not on the
+target. `_opp_supported_by_regulators` in
+[`sysdrv/source/kernel/drivers/opp/core.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/opp/core.c)
+turns a rate off when the regulator can give no voltage in its range, and
+0.9 V is in 0.85 to 1.0 V. The function, and the place in the same file
+that acts on its answer:
 
 From `sysdrv/source/kernel/drivers/opp/core.c`:
 
@@ -354,6 +382,56 @@ From `sysdrv/source/kernel/drivers/opp/core.c`:
 			 __func__, new_opp->rate);
 	}
 ```
+
+They are refused later because by then the range is narrower. What the
+kernel held for each rate, read on the board from the files under
+`/sys/kernel/debug/opp/cpu0/`:
+
+| Rate | Target | Allowed |
+|---|---|---|
+| 408 to 1200 MHz | 0.85 V | 0.85 to 1.0 V |
+| 1296 MHz | 0.875 V | 0.875 to 1.0 V |
+| 1416 MHz | 0.925 V | 0.925 to 1.0 V |
+| 1512 MHz | 0.975 V | 0.975 to 1.0 V |
+| 1608 MHz | 1.0 V | 1.0 to 1.0 V |
+
+Read from the code: Rockchip's system monitor sets each entry's minimum to
+its target, in `rockchip_adjust_low_temp_opp_volt`, after the check above
+has run. A regulator that cannot change then takes a request only when its
+voltage is inside the range, and 0.9 V is below every range from 1416 MHz
+up. The error is the -22 of the log.
+
+From `sysdrv/source/kernel/drivers/soc/rockchip/rockchip_system_monitor.c`:
+
+```c
+		} else {
+			opp->supplies[0].u_volt_min = info->opp_table[i].volt;
+			opp->supplies[0].u_volt = opp->supplies[0].u_volt_min;
+```
+
+From `sysdrv/source/kernel/drivers/regulator/core.c`:
+
+```c
+	if (!regulator_ops_is_valid(rdev, REGULATOR_CHANGE_VOLTAGE)) {
+		current_uV = regulator_get_voltage_rdev(rdev);
+		if (min_uV <= current_uV && current_uV <= max_uV) {
+			voltage->min_uV = min_uV;
+			voltage->max_uV = max_uV;
+			goto out;
+		}
+	}
+	...
+	if (!rdev->desc->ops->set_voltage &&
+	    !rdev->desc->ops->set_voltage_sel) {
+		ret = -EINVAL;
+		goto out;
+	}
+```
+
+For the test the board's file was given one more word in its `bootargs`,
+`cpufreq.default_governor=userspace`, so that nothing would ask for the top
+rate at boot; the rates were then asked for one at a time through
+`scaling_setspeed`. Only `boot.img` was flashed, as in the next section.
 
 ## Trying it without a whole reflash
 
@@ -687,7 +765,11 @@ At the full frame rate the two governors wrote the same number of frames in
   1200 MHz changes nothing. A table with one of them would do the same; that
   was not tried.
 - **Going faster is not a software change.** Putting the deleted rates back
-  would add names, not speed. The speed is set by the two resistors.
+  adds names, not speed: one more that is accepted and three that are
+  refused, as under "The fix". The speed is set by the two resistors.
+- **The regulator's half alone is not a fix.** The driver starts and lists
+  rates it cannot reach, and `ondemand`, asking for the top one, stays at
+  the rate it is at when the CPU gets busy.
 - **The load average is not the CPU's load here.** It read about 10 with the
   CPU two thirds idle: ten threads of the vendor's media stack sleep
   uninterruptibly while they wait for work, and each counts as 1.0. Use `top`
@@ -706,8 +788,8 @@ At the full frame rate the two governors wrote the same number of frames in
 
 All of these were done here. Not done: a run longer than a few minutes; a
 CPU-bound load other than the loop; power drawn, as opposed to temperature;
-the four other boards with the same node; the regulator's half of the fix
-without the table's. Also not looked into: why the oscillator's counter moved
+the four other boards with the same node; the speed at 1296 MHz with the
+regulator's half alone, and a change to 1512 MHz. Also not looked into: why the oscillator's counter moved
 between 1281 and 1300, and the calibration in
 `rockchip_rv1106_pvtpll_calibrate`, which looks for a clock named
 `cpu_pvtpll` whose node in `rv1106.dtsi` is disabled.
@@ -748,7 +830,8 @@ yours to change.
 | The check that refuses a fixed supply with a range | `of_get_fixed_voltage_config` in `sysdrv/source/kernel/drivers/regulator/fixed.c` | Nothing |
 | The list of drivers that wait | `deferred_devs_show` in `sysdrv/source/kernel/drivers/base/dd.c` | Nothing |
 | The driver that waits for the supply | `dt_cpufreq_early_init` in `sysdrv/source/kernel/drivers/cpufreq/cpufreq-dt.c` | Nothing |
-| Getting the supply, and turning off rates it cannot give | `dev_pm_opp_set_regulators` and `_opp_supported_by_regulators` in `sysdrv/source/kernel/drivers/opp/core.c` | Nothing |
+| Getting the supply, and turning off a rate whose range it cannot meet | `dev_pm_opp_set_regulators` and `_opp_supported_by_regulators` in `sysdrv/source/kernel/drivers/opp/core.c` | Nothing |
+| Narrowing each rate's range to its target, and refusing a change the supply cannot follow | `rockchip_adjust_low_temp_opp_volt` in `sysdrv/source/kernel/drivers/soc/rockchip/rockchip_system_monitor.c`, and `regulator_set_voltage_unlocked` in `sysdrv/source/kernel/drivers/regulator/core.c` | Nothing |
 | Where each rate's clock comes from, and the oscillator's counter | `rv1106_cpuclk_rates`, `RV1106_CLKSEL2` and `rockchip_rv1106_pvtpll_calibrate` in `sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c`; the register in `clk.h` beside it | Nothing |
 | Building `boot.img` alone | `build_kernel` in `project/build.sh`, the `kernel` target of `sysdrv/Makefile`, and `sysdrv/source/kernel/boot.its` | Nothing |
 | A package that carries `boot` alone | [`scripts/mk-update.sh`](../../scripts/mk-update.sh), with `--only` | Where the board's name is read from, and the package's file name |

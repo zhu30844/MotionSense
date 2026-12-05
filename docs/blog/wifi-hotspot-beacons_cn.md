@@ -54,9 +54,9 @@ export RK_ENABLE_WIFI=n
 
 要往镜像里加三样东西，都在 buildroot 的配置里：
 
-- **固件。** 驱动要的是 `rtlwifi/rtl8723bs_nic.bin`。在固件集合里，这个名字是指向 `rtl8723bu_nic.bin` 的链接，后者是同一颗芯片的 USB 版。`BR2_PACKAGE_LINUX_FIRMWARE_RTL_87XX` 会装上这个文件；链接要你自己加。
+- **固件。** 驱动要的是 `rtlwifi/rtl8723bs_nic.bin`。在固件集合里，这个名字是指向 `rtl8723bu_nic.bin` 的链接，后者是同一颗芯片的 USB 版。`BR2_PACKAGE_LINUX_FIRMWARE` 下面的 `BR2_PACKAGE_LINUX_FIRMWARE_RTL_87XX` 会装上这个文件，链接也一起装上：buildroot 的 `linux-firmware` 包里的 `LINUX_FIRMWARE_INSTALL_FW`，会把固件集合的 `WHENCE` 文件列出的链接里、目标已经装上的那些都建出来。
 - **带热点模式的 wpa_supplicant：** `BR2_PACKAGE_WPA_SUPPLICANT`、`BR2_PACKAGE_WPA_SUPPLICANT_NL80211` 和 `BR2_PACKAGE_WPA_SUPPLICANT_AP_SUPPORT`。
-- **用来看和用来测的工具：** `BR2_PACKAGE_IW` 和 `BR2_PACKAGE_IPERF3`。
+- **用来看和用来测的工具：** `BR2_PACKAGE_IW` 和 `BR2_PACKAGE_IPERF3`。分支上还要了 `wpa_cli` 和 `wpa_passphrase`，对应 `BR2_PACKAGE_WPA_SUPPLICANT_CLI` 和 `BR2_PACKAGE_WPA_SUPPLICANT_PASSPHRASE`。
 
 在分支上，这些选项加在板子的 buildroot 配置末尾。这个文件是由 [`scripts/gen-buildroot-defconfig.sh`](../../scripts/gen-buildroot-defconfig.sh) 根据 [`buildroot/buildroot-packages.fragment`](../../buildroot/buildroot-packages.fragment) 生成的；这几行是手动加到生成结果里的，不在那个片段里。
 
@@ -86,7 +86,7 @@ BR2_PACKAGE_IPERF3=y
 	rtStatus = request_firmware(&fw, fwfilepath, device);
 ```
 
-在分支上，链接是板子 overlay 目录里的一个文件。git 把符号链接存成它指向的名字，所以它的全部内容就是那个名字。
+分支上在板子的 overlay 目录里也放了这个链接，那一个是多余的。一个带 buildroot 的固件、不带这个 overlay 的镜像里，链接照样在：驱动打出了上面那一行，卡起来了，扫描也听到了周围的网络。git 把符号链接存成它指向的名字，所以这个文件的全部内容就是那个名字。
 
 在 SDK fork 的 `hardware-test` 分支上，`project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/lib/firmware/rtlwifi/rtl8723bs_nic.bin`：
 
@@ -399,7 +399,7 @@ unsigned int send_beacon(struct adapter *padapter)
 
 先是什么都没做，然后做了个彻底的。从 v5.10 到 v7.3，主线内核里这个判断没有变过。2026-10-08，主线把 staging 里的这个驱动整个删掉了（提交 c520f3af7df4，"staging: rtl8723bs: remove the obsolete driver"），因为有人维护的 Realtek 驱动 rtw88 现在能支持这颗芯片了。那个驱动面向的内核比 SDK 的新得多，所以没有补丁可以拿。
 
-SDK 的内核里还有这颗芯片的第二个驱动，是 Realtek 自己 2018 年的版本，在 [`sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs`](https://github.com/LuckfoxTECH/luckfox-pico/tree/main/sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs) 下面。它不是出路。上一级的 `Makefile` 不会编它，手动拿它对着这个内核编，会停在大约 20 类错误上：定时器、读文件、cfg80211 的几个回调、proc 接口。它还调用了瑞芯微的 WiFi 电源函数，而这个内核里没有。
+SDK 的内核里还有这颗芯片的第二个驱动，是 Realtek 自己 2018 年的版本，在 [`sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs`](https://github.com/LuckfoxTECH/luckfox-pico/tree/main/sysdrv/source/kernel/drivers/net/wireless/rockchip_wlan/rtl8723bs) 下面。它不是出路。上一级的 `Makefile` 不会编它，手动拿它对着这个内核编，会停在大约 20 类错误上：定时器、读文件、cfg80211 的几个回调、proc 接口。它还调用了瑞芯微的 WiFi 电源函数，而这个内核编出来不带它们：它们在 `sysdrv/source/kernel/net/rfkill/rfkill-wlan.c` 里，只有打开 `CONFIG_RFKILL_RK` 才会编，板子的内核配置没有打开它。
 
 那个 `Makefile` 的全部内容，以及那些调用，它们在这个驱动的 `sdio_intf.c` 里：
 
@@ -474,7 +474,7 @@ nmcli radio wifi off
 - **手机一直连着，说明不了信标的任何问题。** 我们的手机靠主动去问，撑了好几分钟。
 - **不是原因，每一样都试过、没有效果：** 换信道；驱动的 `rtw_btcoex_enable=0`；`rtw_power_mgnt=0 rtw_ips_mode=0`；`rtw_ant_num`；CPU 的调速器；因为卡上有个零件摸着很烫而对着板子吹的风扇；2 到 3 m 外 1 信道上一台 -26 dBm 的路由器。
 - **选项变了，buildroot 不会重编 wpa_supplicant。** 旧的程序会说 `AP mode support not included in the build`。在 buildroot 目录里执行 `make wpa_supplicant-dirclean`，再编。
-- **固件的名字。** 没有那个链接，驱动找不到固件。
+- **固件的名字。** 文件叫 `rtl8723bu_nic.bin`，驱动要的是 `rtl8723bs_nic.bin`。两者之间的链接由 buildroot 装上；用别的办法拼出来的根文件系统，要自己加。
 - **`wlan0` 上有两个 DHCP 客户端。** 如果镜像里跑着 dhcpcd，它也会来管这个接口。在 `dhcpcd.conf` 里加 `denyinterfaces wlan0`。
 - **驱动报出来的信息很少。** 板子上的 `iw dev wlan0 info` 不显示信道，`station dump` 只有信号强度。要从客户端那边量。
 
@@ -508,7 +508,7 @@ grep -qx 'denyinterfaces wlan0' "$R/etc/dhcpcd.conf" || echo 'denyinterfaces wla
 | 编成模块的驱动，连同 `cfg80211` 和 `mac80211` | SDK，[`sysdrv/source/kernel/arch/arm/configs/luckfox_rv1106_linux_defconfig`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/configs/luckfox_rv1106_linux_defconfig) | 没有：厂商的配置里本来就有 |
 | SDK 自己的 WiFi 开关，保持关闭 | `hardware-test` 分支，[板级配置](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk) | 只有那段注释 |
 | 固件、带热点模式的 wpa_supplicant、`iw` 和 `iperf3` | `hardware-test` 分支，[`sysdrv/tools/board/buildroot/motionsense_defconfig`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/sysdrv/tools/board/buildroot/motionsense_defconfig)；在 `main` 上这个文件由 [`buildroot/buildroot-packages.fragment`](../../buildroot/buildroot-packages.fragment) 生成 | 留哪些工具：热点运行并不需要 `iw`、`iperf3`、`wpa_cli` 和 `wpa_passphrase` |
-| 让固件有驱动要的那个名字 | `hardware-test` 分支，overlay 里的链接 [`lib/firmware/rtlwifi/rtl8723bs_nic.bin`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/lib/firmware/rtlwifi/rtl8723bs_nic.bin) | 没有 |
+| 让固件有驱动要的那个名字 | buildroot 的 `linux-firmware` 包，链接是它建的。`hardware-test` 分支在 overlay 里又放了一份，[`lib/firmware/rtlwifi/rtl8723bs_nic.bin`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/lib/firmware/rtlwifi/rtl8723bs_nic.bin)，那一份是多余的 | 没有 |
 | 加载模块、开热点或作客户端，以及 DHCP 服务 | `hardware-test` 分支，overlay 里的 [`etc/init.d/S41wifi`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/etc/init.d/S41wifi) | 热点的地址和分配的地址范围、放那两个文件的目录，以及模块所在的位置 |
 | 不让 dhcpcd 管 `wlan0` | `hardware-test` 分支，[`project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh) | 接口的名字 |
 | 热点的配置，带 `wps_disabled=1` | 板子上的一个文件 `/userdata/wifi/ap.conf`；不在任何仓库里 | 名字、密码和信道 |

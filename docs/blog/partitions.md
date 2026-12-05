@@ -38,10 +38,12 @@ export RK_PARTITION_CMD_IN_ENV="256K(env),256K@256K(idblock),512K(uboot),512K(mi
 ```
 
 `size(name)`, or `size@offset(name)`; without an offset a partition starts
-where the one before it ends. `parse_partition_env` in
-[`project/build.sh`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/project/build.sh)
-turns it into an `mtdparts=` string in U-Boot's environment, which is the
-`env` partition, and U-Boot passes it to the kernel. There is no partition
+where the one before it ends. `parse_partition_file` in
+[`project/build.sh`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/project/build.sh),
+after `parse_partition_env` has taken the line apart, puts `mtdparts=` and
+the name of the flash in front of it and writes that to U-Boot's
+environment, which is the `env` partition, and U-Boot passes it to the
+kernel. There is no partition
 table on the flash other than that string. After a build, read what was
 made:
 
@@ -95,10 +97,21 @@ kept in the wrong one.
 | User data | Settings, password | The user; a factory reset empties it |
 | Removable storage | Recordings | The user, who may swap it |
 
-**2. Decide what an update may write, and what it must never write.** Our
-update writes `recovery`, `boot`, `rootfs` and `oem`. It never writes `env`,
-`idblock`, `uboot`, `misc`, `vnvm` or `userdata`, and the code that takes a
-package refuses one that names them.
+The fourth row is ahead of this product. Its settings are today a file on
+the card, `/mnt/sdcard/MotionSense/config.json`, as
+[the layout of a device](../design/device-layout.md) lists; it has no
+password and no factory reset yet, and moving the settings onto the board is
+in [the plan](../roadmap/milestones.md). What `userdata` holds today is the
+update package while it waits, the update's result, and a count of boots.
+
+**2. Decide what an update may write, and what it must never write.** An
+update package of ours carries images for `recovery`, `boot`, `rootfs` and
+`oem`. It never carries one for `env`, `idblock`, `uboot`, `misc`, `vnvm` or
+`userdata`, and the code that takes a package refuses one that names them.
+The update does touch two of those on its way: it sets and clears the
+message in `misc`, and it keeps the package in `userdata` until the images
+are written. The table under
+[What each operation touches](#what-each-operation-touches) has both.
 
 The refusal is in
 [`onboard/update/ms-update`](../../onboard/update/ms-update), the script on
@@ -206,7 +219,8 @@ It is not at the start of the partition. `BCB_MESSAGE_BLK_OFFSET` in the same
 header is `16 * 1024 >> 9`: sector 32, **16 KB in**. `rockchip_get_boot_mode`
 in
 [`sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c)
-reads it and compares `command` with `"boot-recovery"`. A match boots the
+has `misc_require_recovery`, above it in the file, read it and compare
+`command` with `"boot-recovery"`. A match boots the
 `recovery` partition; an erased `misc` boots normally.
 
 So entering recovery from a running system is: erase `misc`, then write 16 KB

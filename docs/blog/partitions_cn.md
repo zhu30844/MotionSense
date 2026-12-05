@@ -22,7 +22,7 @@
 export RK_PARTITION_CMD_IN_ENV="256K(env),256K@256K(idblock),512K(uboot),512K(misc),8M(recovery),6M(boot),48M(rootfs),65024K(oem),512K(vnvm),130560K(userdata)"
 ```
 
-格式是 `大小(名字)`，或者 `大小@偏移(名字)`；不写偏移时，分区从前一个结束的地方开始。[`project/build.sh`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/project/build.sh) 里的 `parse_partition_env` 把它变成 U-Boot 环境变量里的一个 `mtdparts=` 字符串，也就是 `env` 分区的内容，U-Boot 再把它传给内核。除了这个字符串，flash 上没有别的分区表。构建之后，看看生成了什么：
+格式是 `大小(名字)`，或者 `大小@偏移(名字)`；不写偏移时，分区从前一个结束的地方开始。[`project/build.sh`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/project/build.sh) 里的 `parse_partition_file`，在 `parse_partition_env` 把这一行拆开之后，在它前面加上 `mtdparts=` 和 flash 的名字，写进 U-Boot 的环境变量，也就是 `env` 分区的内容，U-Boot 再把它传给内核。除了这个字符串，flash 上没有别的分区表。构建之后，看看生成了什么：
 
 ```sh
 cat output/image/.env.txt      # 在电脑上
@@ -64,7 +64,9 @@ export RK_PARTITION_FS_TYPE_CFG=rootfs@IGNORE@ubifs,oem@/oem@ubifs,userdata@/use
 | 用户数据 | 设置、密码 | 用户；恢复出厂会清空它 |
 | 可移动存储 | 录像 | 用户，卡可能被换掉 |
 
-**2. 定下升级可以写哪些分区，以及绝不能写哪些。** 我们的升级写 `recovery`、`boot`、`rootfs` 和 `oem`。它从不写 `env`、`idblock`、`uboot`、`misc`、`vnvm` 和 `userdata`，接收升级包的代码会拒绝点到这些名字的包。
+第四行说的比这个产品现在走得远。它的设置现在是卡上的一个文件 `/mnt/sdcard/MotionSense/config.json`，见[设备上的布局](../design/device-layout_cn.md)；密码和恢复出厂都还没有，把设置挪到板子上在[计划](../roadmap/milestones_cn.md)里。`userdata` 现在放的是等待刷写的升级包、升级的结果，以及一个启动计数。
+
+**2. 定下升级可以写哪些分区，以及绝不能写哪些。** 我们的升级包带的是 `recovery`、`boot`、`rootfs` 和 `oem` 的镜像。它从不带 `env`、`idblock`、`uboot`、`misc`、`vnvm` 和 `userdata` 的镜像，接收升级包的代码会拒绝点到这些名字的包。升级过程本身会顺路碰到其中两个：在 `misc` 里设置再清除那条消息，在镜像写完之前把升级包放在 `userdata` 里。[每种操作会碰什么](#每种操作会碰什么)那张表里两样都有。
 
 拒绝发生在 [`onboard/update/ms-update`](../../onboard/update/ms-update) 里，也就是板子上接收升级包的那个脚本。它列出自己接受的四个名字，别的名字都会落到 `case` 的最后一行。
 
@@ -139,7 +141,7 @@ struct bootloader_message {
 };
 ```
 
-它不在分区的开头。同一个头文件里的 `BCB_MESSAGE_BLK_OFFSET` 是 `16 * 1024 >> 9`：第 32 个扇区，**偏移 16 KB**。[`sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c) 里的 `rockchip_get_boot_mode` 读出它，拿 `command` 和 `"boot-recovery"` 比较。相等就启动 `recovery` 分区；`misc` 是擦除状态则正常启动。
+它不在分区的开头。同一个头文件里的 `BCB_MESSAGE_BLK_OFFSET` 是 `16 * 1024 >> 9`：第 32 个扇区，**偏移 16 KB**。[`sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/uboot/u-boot/arch/arm/mach-rockchip/boot_mode.c) 里的 `rockchip_get_boot_mode` 让同一个文件里在它上面的 `misc_require_recovery` 读出它，拿 `command` 和 `"boot-recovery"` 比较。相等就启动 `recovery` 分区；`misc` 是擦除状态则正常启动。
 
 所以从运行中的系统进入 recovery 的做法是：擦除 `misc`，然后写入 16 KB 的零，后面跟上 `boot-recovery`。在 NAND 上要用 `flash_eraseall` 和 `nandwrite -p`，绝不能用 `dd`。
 

@@ -249,7 +249,7 @@ vdd_arm: vdd-arm {
 #include "rv1106-luckfox-pico-pro-max-ipc.dtsi"
 ```
 
-后一半和前一半是配套的。[`sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi) 里的 `cpu0_opp_table` 在 1200 MHz 及以下要求 0.85 V，再往上要求更高。从代码读出：[`sysdrv/source/kernel/drivers/opp/core.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/opp/core.c) 里的 `_opp_supported_by_regulators` 会关掉稳压器给不出对应电压的档位，而一个 0.9 V 的稳压器只给得出 0.9 V。我们只试过两半一起用。
+后一半和前一半是配套的。[`sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/arch/arm/boot/dts/rv1106.dtsi) 里的 `cpu0_opp_table` 给每个档位一个电压和一个允许的范围：1200 MHz 及以下是 0.85 V，再往上更高，而每一项允许的范围都是 0.85 到 1.0 V。
 
 原厂频率表里的两项，分别在这道坎的两边：
 
@@ -268,7 +268,26 @@ opp-1296000000 {
 };
 ```
 
-这个函数，以及同一个文件里按它的结果行事的地方：
+只用前一半会怎样，这里试过：把板级文件里频率表那一半拿掉。这时九个档位全都列了出来，其中三个到不了：
+
+| 档位 | 只用稳压器那一半时 |
+|---|---|
+| 408 到 1200 MHz | 列出，切过去被接受 |
+| 1296 MHz | 列出并被接受：`armclk` 读到 1296 MHz。它的实际速度没有计时 |
+| 1416 MHz | 列出但被拒绝：时钟留在原来的档位 |
+| 1512 MHz | 列出；没有去切 |
+| 1608 MHz | 列出，`ondemand` 每次要它都被拒绝 |
+
+一次被拒绝的切换在日志里留下两行：
+
+```
+cpu cpu0: _set_opp_voltage: failed to set voltage (925000 925000 1000000 mV): -22
+cpufreq: __target_index: Failed to change cpu frequency: -22
+```
+
+CPU 一忙，`ondemand` 要的就是最高的档位。列表顶上是 1608 MHz 时，一个死循环让 CPU 停在 816 MHz，也就是循环开始时它所在的档位，日志在十二秒里多了 90 行这样的记录。频率表那一半的用处就在这里：把内核列得出却到不了的档位拿掉。它给留下的五个档位写的电压，对这五个档位能不能被接受没有影响。
+
+这些档位之所以被列出来，是因为检查看的是范围，不是目标电压。[`sysdrv/source/kernel/drivers/opp/core.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/opp/core.c) 里的 `_opp_supported_by_regulators` 只在稳压器给不出范围内任何电压时才关掉一个档位，而 0.9 V 在 0.85 到 1.0 V 之内。这个函数，以及同一个文件里按它的结果行事的地方：
 
 摘自 `sysdrv/source/kernel/drivers/opp/core.c`：
 
@@ -292,6 +311,47 @@ opp-1296000000 {
 			 __func__, new_opp->rate);
 	}
 ```
+
+后来被拒绝，是因为到那时范围已经变窄了。内核给每个档位记的数，在板子上从 `/sys/kernel/debug/opp/cpu0/` 下面的文件读出：
+
+| 档位 | 目标电压 | 允许范围 |
+|---|---|---|
+| 408 到 1200 MHz | 0.85 V | 0.85 到 1.0 V |
+| 1296 MHz | 0.875 V | 0.875 到 1.0 V |
+| 1416 MHz | 0.925 V | 0.925 到 1.0 V |
+| 1512 MHz | 0.975 V | 0.975 到 1.0 V |
+| 1608 MHz | 1.0 V | 1.0 到 1.0 V |
+
+从代码读出：Rockchip 的系统监控在 `rockchip_adjust_low_temp_opp_volt` 里把每一项的最低电压改成它的目标电压，这发生在上面那个检查之后。一个不能调压的稳压器，此后只在自己的电压落在范围之内时才接受请求，而 0.9 V 低于 1416 MHz 及以上每一项的范围。返回的错误就是日志里的 -22。
+
+摘自 `sysdrv/source/kernel/drivers/soc/rockchip/rockchip_system_monitor.c`：
+
+```c
+		} else {
+			opp->supplies[0].u_volt_min = info->opp_table[i].volt;
+			opp->supplies[0].u_volt = opp->supplies[0].u_volt_min;
+```
+
+摘自 `sysdrv/source/kernel/drivers/regulator/core.c`：
+
+```c
+	if (!regulator_ops_is_valid(rdev, REGULATOR_CHANGE_VOLTAGE)) {
+		current_uV = regulator_get_voltage_rdev(rdev);
+		if (min_uV <= current_uV && current_uV <= max_uV) {
+			voltage->min_uV = min_uV;
+			voltage->max_uV = max_uV;
+			goto out;
+		}
+	}
+	...
+	if (!rdev->desc->ops->set_voltage &&
+	    !rdev->desc->ops->set_voltage_sel) {
+		ret = -EINVAL;
+		goto out;
+	}
+```
+
+做这个测试时，板级文件的 `bootargs` 里多加了一个词 `cpufreq.default_governor=userspace`，这样启动时就没有谁去要最高的档位；然后通过 `scaling_setspeed` 一个档位一个档位地要。刷的只有 `boot.img`，做法见下一节。
 
 ## 不刷整个镜像就试一次
 
@@ -570,7 +630,8 @@ cru: clock-controller@ff3a0000 {
 - **日志里写的是节点名，不是标签。** 是 `vdd-arm`，不是 `vdd_arm`。
 - **`armclk`、`scaling_cur_freq` 和 `cpuinfo_cur_freq` 报的都是表里的数字。** 没有一个是振荡器的速度。
 - **三个档位，一个速度。** 调速器在 816、1104 和 1200 MHz 之间切换，什么也不会变。表里只留其中一档效果应当一样；这一点没有试过。
-- **想更快不是改软件能做到的。** 把删掉的档位加回来，多出来的是名字，不是速度。速度是那两个电阻定的。
+- **想更快不是改软件能做到的。** 把删掉的档位加回来，多出来的是名字，不是速度：一个能被接受，三个被拒绝，见“修复”一节。速度是那两个电阻定的。
+- **只用稳压器那一半不算修好。** 驱动起来了，列出它到不了的档位；`ondemand` 去要最高的那个，CPU 一忙就停在当时所在的档位上。
 - **在这里，负载均值不是 CPU 的负载。** CPU 有三分之二空闲时它读数约为 10：厂商媒体库有十个线程在等活干时处于不可中断的睡眠，每个都算作 1.0。用 `top` 或 `/proc/stat`。
 
 ## 检查
@@ -582,7 +643,7 @@ cru: clock-controller@ff3a0000 {
 - 计时循环在低处给出两个速度，在高处给出一个。
 - 你的应用最不能丢的东西，这里是帧，在两种调速器下各数一遍。
 
-以上这里都做过。没做的：超过几分钟的长时间运行；循环以外的满载任务；测功耗而不只是温度；带有同样节点的另外四块板子；只用修复里稳压器那一半、不用频率表那一半。也没有查的：振荡器的计数器为什么在 1281 到 1300 之间变动，以及 `rockchip_rv1106_pvtpll_calibrate` 里的校准，它要找一个名叫 `cpu_pvtpll` 的时钟，而这个时钟在 `rv1106.dtsi` 里的节点是关闭的。
+以上这里都做过。没做的：超过几分钟的长时间运行；循环以外的满载任务；测功耗而不只是温度；带有同样节点的另外四块板子；只用稳压器那一半时 1296 MHz 的实际速度，以及切到 1512 MHz。也没有查的：振荡器的计数器为什么在 1281 到 1300 之间变动，以及 `rockchip_rv1106_pvtpll_calibrate` 里的校准，它要找一个名叫 `cpu_pvtpll` 的时钟，而这个时钟在 `rv1106.dtsi` 里的节点是关闭的。
 
 查找这个时钟的代码，就在"这些档位到底是什么"一节引用的时钟驱动那几行里。那个节点：
 
@@ -614,7 +675,8 @@ cpu_pvtpll: cpu-pvtpll {
 | 拒绝带范围的固定供电的那个检查 | `sysdrv/source/kernel/drivers/regulator/fixed.c` 里的 `of_get_fixed_voltage_config` | 没有 |
 | 还在等的驱动的名单 | `sysdrv/source/kernel/drivers/base/dd.c` 里的 `deferred_devs_show` | 没有 |
 | 等着供电的那个驱动 | `sysdrv/source/kernel/drivers/cpufreq/cpufreq-dt.c` 里的 `dt_cpufreq_early_init` | 没有 |
-| 取得供电，以及关掉它给不出电压的档位 | `sysdrv/source/kernel/drivers/opp/core.c` 里的 `dev_pm_opp_set_regulators` 和 `_opp_supported_by_regulators` | 没有 |
+| 取得供电，以及关掉它满足不了范围的档位 | `sysdrv/source/kernel/drivers/opp/core.c` 里的 `dev_pm_opp_set_regulators` 和 `_opp_supported_by_regulators` | 没有 |
+| 把每个档位的范围收窄到目标电压，以及拒绝供电跟不上的切换 | `sysdrv/source/kernel/drivers/soc/rockchip/rockchip_system_monitor.c` 里的 `rockchip_adjust_low_temp_opp_volt`，和 `sysdrv/source/kernel/drivers/regulator/core.c` 里的 `regulator_set_voltage_unlocked` | 没有 |
 | 每一档的时钟从哪来，以及振荡器的计数器 | `sysdrv/source/kernel/drivers/clk/rockchip/clk-rv1106.c` 里的 `rv1106_cpuclk_rates`、`RV1106_CLKSEL2` 和 `rockchip_rv1106_pvtpll_calibrate`；寄存器在它旁边的 `clk.h` 里 | 没有 |
 | 只构建 `boot.img` | `project/build.sh` 里的 `build_kernel`，`sysdrv/Makefile` 的 `kernel` 目标，以及 `sysdrv/source/kernel/boot.its` | 没有 |
 | 只带 `boot` 的升级包 | [`scripts/mk-update.sh`](../../scripts/mk-update.sh)，用 `--only` | 板子名字从哪里读，以及升级包的文件名 |
