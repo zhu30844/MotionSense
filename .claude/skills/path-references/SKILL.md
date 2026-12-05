@@ -7,7 +7,7 @@ description: Use when creating, renaming, moving or deleting a file or directory
 
 Paths are cited from more places than `#include`: comments such as
 `See docs/design/adaptive-timelapse-pts.md` in `src/media.c`, doc links, and anchors
-like `docs/BUILD.md#the-build-chain`. The compiler checks includes; nothing
+like `docs/build/dependencies.md#rockchip-libraries`. The compiler checks includes; nothing
 checked the rest. `media.c` and `storage.c` cited the time-lapse design note
 for months before it existed.
 
@@ -24,7 +24,7 @@ python3 .claude/skills/path-references/scripts/check.py            # all checks
 python3 .claude/skills/path-references/scripts/check.py --refs     # paths and links
 python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
 python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
-python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in DEVNOTES
+python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
 ```
 
 Run it from anywhere inside the MotionSense checkout. It exits 1 when it
@@ -64,11 +64,11 @@ What each check reports:
   Release notes under `docs/releases/` are published as they stand, so
   they have no title, date or link line: they need the pair, the same
   headings and the same fences, nothing more.
-- **`--tables`**: prose in `docs/DEVNOTES.md` or its Chinese copy. Below
-  the first section heading the notes are headings and table rows only:
-  one row for each thing that cost time to find. How it was found, when
-  that is worth telling, is a post in `docs/blog/`, and the row links to
-  it.
+- **`--tables`**: prose in a file under `docs/devnotes/`, the folder's
+  README apart. Under its title and date a file there is headings and
+  table rows only: one row for each thing that cost time to find. How it
+  was found, when that is worth telling, is a post in `docs/blog/`, and
+  the row links to it.
 
 Not checked: `3rdparty/`, `vendor/`, the vendored Video.js tree, minified
 files, and this skill's own files.

@@ -1,0 +1,19 @@
+# 无法迁出的上游改动
+
+[English](upstream-deltas.md) | 简体中文
+
+最后编辑：2026-12-05
+
+产品改动位于 [board-configuration_cn.md](board-configuration_cn.md) 列出的目录中。有九个 vendor 文件带有无法迁到那里的修改，因为它们是读取构建开关的地方，而不是声明开关的地方。与上游同步时需要手动合并：
+
+| 文件 | 原因 |
+|---|---|
+| `media/luckfox/Makefile` | 读取 `RK_ENABLE_LUCKFOX_TEST` |
+| `media/sysutils/Makefile` | 读取 `RK_ENABLE_SYSUTILS_TESTS` |
+| `media/ive/ive/CMakeLists.txt`、`media/rga/Makefile`、`media/rockit/rockit/mpi/CMakeLists.txt` | 读取 `RK_ENABLE_SAMPLE` 等 |
+| `media/cfg/cfg.mk` | `CONFIG_RK_ISP_BUILD_DEMO=n`，是一个值而不是开关 |
+| `sysdrv/Makefile` | 传入 `BR2_CCACHE_DIR`；复制 `*_defconfig`，使开发板可以携带自己的 defconfig |
+| `sysdrv/tools/board/buildroot/luckfox_pico_defconfig` | `BR2_DL_DIR` |
+| `project/build.sh` | 读取 `LF_JOBS`，以及让板子指定自己 recovery 脚本的 `RK_RECOVERY_LUNCH_SCRIPT` |
+
+**关闭**一个 package 不只是把它列出来。追加在基础 defconfig 之后的 `# BR2_X is not set` 行会被当作注释，不起任何作用，因此 `gen-buildroot-defconfig.sh` 改为从基础文件中删除启用该 package 的那一行。

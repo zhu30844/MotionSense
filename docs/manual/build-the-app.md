@@ -30,7 +30,7 @@ The toolchain is resolved in this order: an explicit `-DCMAKE_C_COMPILER`
 SDK. It is no longer vendored here.
 
 A standalone build also needs Rockchip's libraries under `vendor/`, which are not in the repository — see
-*Rockchip libraries* in [BUILD.md](../BUILD.md#rockchip-libraries). Populate it once with:
+*Rockchip libraries* in [build/dependencies.md](../build/dependencies.md#rockchip-libraries). Populate it once with:
 
 ```bash
 ./scripts/sync-vendor.sh            # or: ./scripts/sync-vendor.sh <sdk-path>

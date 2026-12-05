@@ -11,7 +11,7 @@ MotionSense checkout:
     python3 .claude/skills/path-references/scripts/check.py --refs     # paths and links
     python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
     python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
-    python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in DEVNOTES
+    python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
 
 Exits 1 when it reports anything.
 """
@@ -53,11 +53,12 @@ IGNORED_SOURCES = [
 ]
 
 # Tokens that look like paths but name things that are never committed:
-# build output, and the SDK's generated trees.
+# build output, and the SDK's generated trees. A document is never build
+# output: docs/build/x.md is checked like any other.
 IGNORED_TARGETS = [
     re.compile(p)
     for p in (
-        r"(^|/)(output|out|build)(/|$)",
+        r"(^|/)(output|out|build)(/|$)(?!.*\.md$)",
         r"^https?:",
         # Product names: Video.js, Node.js, ...
         r"^[A-Z][A-Za-z]*\.js$",
@@ -83,7 +84,7 @@ HASH_COMMENT = re.compile(r"(\.(sh|py|ya?ml|cmake|mk)$|(^|/)(CMakeLists\.txt|Mak
 TEXT_EXT = re.compile(r"\.md$")
 
 # ASCII on purpose: in Python, \w matches CJK, and a path written straight
-# after Chinese text ("见BUILD.md") must still be found.
+# after Chinese text ("见README.md") must still be found.
 FILE_TOKEN = re.compile(
     r"(?<![\w@/.~$*<>{}-])"
     r"((?:\.{1,2}/)*(?:[\w@.-]+/)*[\w-][\w.-]*"
@@ -434,25 +435,24 @@ def check_pairs():
     return problems
 
 
-TABLES_ONLY = ("docs/DEVNOTES.md", "docs/DEVNOTES_cn.md")
+TABLES_ONLY = "docs/devnotes/"
 
 
 def check_tables():
-    """The development notes hold rows, not prose: between their first section
-    heading and the closing rule, a line is a heading, a table row or blank.
-    How a thing was found is a post in docs/blog/."""
+    """The development notes hold rows, not prose: under the title, the date
+    and the language link, a line is a heading, a table row or blank. The
+    folder's README is the one file with a paragraph. How a thing was found
+    is a post in docs/blog/."""
     problems = []
     for f, lines in sources():
-        if f not in TABLES_ONLY:
+        if not f.startswith(TABLES_ONLY) or posixpath.basename(f).startswith("README"):
             continue
-        inside = False
         for i, line in enumerate(lines):
-            if line.startswith("## "):
-                inside = True
-            elif line.strip() == "---":
-                inside = False
-            elif inside and line.strip() and not line.startswith(("#", "|")):
-                problems.append(f"{f}:{i + 1}  prose in a tables-only document: {line.strip()[:40]}")
+            if not line.strip() or line.startswith(("#", "|")):
+                continue
+            if EN_DATE.match(line) or CN_DATE.match(line) or line.startswith("[English]("):
+                continue
+            problems.append(f"{f}:{i + 1}  prose in a tables-only document: {line.strip()[:40]}")
     return problems
 
 

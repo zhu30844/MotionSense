@@ -1,0 +1,11 @@
+# Third-party material in MotionSense
+
+Last edited: 2026-12-05
+
+What is in the tree that the project's own licence does not cover: whose it
+is and on what terms. A release bundle carries the list of components as
+`THIRD-PARTY.md`, beside `LICENSE`.
+
+## Index
+
+TODO

@@ -3,8 +3,8 @@
 Last edited: 2026-12-05
 
 Which packages the image has is declared in a fragment, and a script turns
-that into buildroot's configuration; how, and why, is under *Where
-dependencies come from* in [BUILD.md](../BUILD.md#where-dependencies-come-from).
+that into buildroot's configuration; how, and why, is in
+[build/dependencies.md](../build/dependencies.md).
 On a tree that has been built before, two more things are needed by hand.
 
 Buildroot never removes what a deselected package already installed.

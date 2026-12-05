@@ -4,7 +4,7 @@
 
 最后编辑：2026-12-05
 
-镜像里有哪些 package 是在一个 fragment 里声明的，由一个脚本把它变成 buildroot 的配置；怎么做、为什么这样做，见 [BUILD_cn.md](../BUILD_cn.md#依赖来源) 的*依赖来源*一节。在已经构建过的目录树上，还有两件事要手动做。
+镜像里有哪些 package 是在一个 fragment 里声明的，由一个脚本把它变成 buildroot 的配置；怎么做、为什么这样做，见 [build/dependencies_cn.md](../build/dependencies_cn.md)。在已经构建过的目录树上，还有两件事要手动做。
 
 Buildroot 从不移除已取消选择的 package 之前安装的内容。`output/target/` 是增量构建的，因此这些文件会保留下来并被打包进 `rootfs.tar`，尽管该 package 已不再构建——取消选择 ntp 后，镜像中仍留有 `/usr/sbin/ntpd` 和 `/etc/init.d/S49ntp`。在已有目录树上，强制重建 target：
 

@@ -115,7 +115,7 @@ for f in "$IMG_DIR"/*; do
     cp "$f" "$TOP/images/"
 done
 cp "$APP_DIR/LICENSE"                 "$TOP/LICENSE"
-cp "$APP_DIR/docs/THIRD-PARTY.md"     "$TOP/THIRD-PARTY.md"
+cp "$APP_DIR/docs/third-party/components.md" "$TOP/THIRD-PARTY.md"
 cp "$APP_DIR/licences/Apache-2.0.txt" "$TOP/licences/Apache-2.0.txt"
 cp "$APP_DIR/3rdparty/osd/LICENSE"    "$TOP/licences/Rockchip-OSD-BSD-3-Clause.txt"
 
