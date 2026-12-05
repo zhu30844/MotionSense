@@ -1,5 +1,7 @@
 # The board file
 
+English | [简体中文](board-file_cn.md)
+
 [docs](../README.md) / [design](README.md)
 
 Last edited: 2026-12-05

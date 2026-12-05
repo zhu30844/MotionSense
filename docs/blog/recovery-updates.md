@@ -1,5 +1,7 @@
 # Updating a NAND board through the SDK's recovery
 
+English | [简体中文](recovery-updates_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-11-26

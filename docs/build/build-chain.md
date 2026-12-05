@@ -1,5 +1,7 @@
 # The build chain
 
+English | [简体中文](build-chain_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05

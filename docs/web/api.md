@@ -1,5 +1,7 @@
 # The agent's URLs
 
+English | [简体中文](api_cn.md)
+
 [docs](../README.md) / [web](README.md)
 
 Last edited: 2026-12-05

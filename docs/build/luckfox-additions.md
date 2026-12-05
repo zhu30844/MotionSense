@@ -1,5 +1,7 @@
 # What Luckfox added on top of the Rockchip SDK
 
+English | [简体中文](luckfox-additions_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05

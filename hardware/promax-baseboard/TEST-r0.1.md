@@ -1,5 +1,7 @@
 # Baseboard r0.1: bench test results
 
+English | [简体中文](TEST-r0.1_cn.md)
+
 Last edited: 2026-12-05
 
 The first SMT-assembled baseboard, tested remotely on 2026-12-04 over USB from a PC next to it. Testing this way was awkward, so the board will be tested again later. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.

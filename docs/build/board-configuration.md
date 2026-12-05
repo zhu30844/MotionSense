@@ -1,5 +1,7 @@
 # Board configuration
 
+English | [简体中文](board-configuration_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05

@@ -1,5 +1,7 @@
 # The USB network's addresses
 
+English | [简体中文](usb-network_cn.md)
+
 [docs](../README.md) / [design](README.md)
 
 Last edited: 2026-12-05

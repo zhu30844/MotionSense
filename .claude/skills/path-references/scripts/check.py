@@ -422,8 +422,9 @@ def check_pairs():
         back = f"[English]({posixpath.basename(f)}) | 简体中文"
         if not published and not any(line.strip() == back for line in cn_lines[:6]):
             problems.append(f"{cn}:1  missing '{back}' under the title")
-        if posixpath.basename(f) == "README.md" and "[简体中文](README_cn.md)" not in "\n".join(en_lines[:6]):
-            problems.append(f"{f}:1  missing the [简体中文](README_cn.md) link")
+        forth = f"English | [简体中文]({posixpath.basename(cn)})"
+        if not published and not any(line.strip() == forth for line in en_lines[:6]):
+            problems.append(f"{f}:1  missing '{forth}' under the title")
 
         en_h = [lvl for _, lvl, _ in headings(en_lines)]
         cn_h = [lvl for _, lvl, _ in headings(cn_lines)]
@@ -474,7 +475,9 @@ def check_tables():
         for i, line in enumerate(lines):
             if not line.strip() or line.startswith(("#", "|")):
                 continue
-            if EN_DATE.match(line) or CN_DATE.match(line) or line.startswith("[English]("):
+            if EN_DATE.match(line) or CN_DATE.match(line):
+                continue
+            if line.startswith(("[English](", "English | [简体中文](")):
                 continue
             if line.strip() == way_back(f):
                 continue

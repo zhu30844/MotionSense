@@ -1,5 +1,7 @@
 # Unexplained
 
+English | [简体中文](unexplained_cn.md)
+
 [docs](../README.md) / [devnotes](README.md)
 
 Last edited: 2026-12-05

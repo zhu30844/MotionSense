@@ -1,5 +1,7 @@
 # Bugs worth remembering
 
+English | [简体中文](bugs_cn.md)
+
 [docs](../README.md) / [devnotes](README.md)
 
 Last edited: 2026-12-05

@@ -1,5 +1,7 @@
 # The Go agent
 
+English | [简体中文](go-agent_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05

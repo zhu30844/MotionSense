@@ -1,5 +1,7 @@
 # Putting your own app in the Rockchip SDK's build
 
+English | [简体中文](sdk-app-build_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-11-26

@@ -1,5 +1,7 @@
 # Decisions
 
+English | [简体中文](decisions_cn.md)
+
 [docs](../README.md) / [roadmap](README.md)
 
 Last edited: 2026-12-05

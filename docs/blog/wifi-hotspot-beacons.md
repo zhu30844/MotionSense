@@ -1,5 +1,7 @@
 # A wifi hotspot that sends no beacons
 
+English | [简体中文](wifi-hotspot-beacons_cn.md)
+
 [docs](../README.md) / [blog](README.md)
 
 Last edited: 2026-12-04

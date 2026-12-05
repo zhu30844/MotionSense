@@ -1,5 +1,7 @@
 # Build parallelism
 
+English | [简体中文](parallelism_cn.md)
+
 [docs](../README.md) / [build](README.md)
 
 Last edited: 2026-12-05
