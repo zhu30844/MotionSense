@@ -98,3 +98,21 @@ board's address on the USB network, is not private.
   second was built on, then `git merge -s ours origin/main`.
 - After a merge here, the SDK's pointer to this repository is moved by a
   pull request there.
+
+## Issues
+
+- An issue is for something still to be done or settled. What is already
+  known goes into the documents, and the issue links to it.
+- Issues are filed in this repository, also for the SDK fork, which has none.
+- The title is `[area] component: subject`.
+  - The area is `hardware`, `software` or `docs`.
+  - The component is the part concerned, in the repository's own words:
+    `baseboard`, `enclosure`, `bringup`; `daemon`, `agent`, `web`, `update`,
+    `image`, `build`.
+  - The subject says what is wrong or missing, not what to do about it.
+  - For example: `[hardware] baseboard: VIN reads 0.3 to 0.4 V above the
+    expected value`.
+- The body says what was seen, with its numbers; what is known, with a link
+  to where it is written; and what would settle it.
+- One subject to an issue, in English. What is left out of a public
+  repository is left out here too.
