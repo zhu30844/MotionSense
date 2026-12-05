@@ -2,15 +2,12 @@
 
 Last edited: 2026-12-05
 
-Written by Claude, an AI model made by Anthropic, from the design sessions it
-had with the project's owner on 2026-11-26 and 27. Not reviewed by a person.
-
-What was decided for the first baseboard and its enclosure, and why; what was
-checked against a datasheet and what was only assumed; the traps met on the
-way to an order; and what is still open. The circuit, the placement and the
-tracks themselves are in the scripts beside this file, which say what they
-do. What the assembled board did on the bench is in
-[TEST-r0.1.md](TEST-r0.1.md).
+What was decided for the first baseboard and its enclosure in the design
+sessions of 2026-11-26 and 27, and why; what was checked against a datasheet
+and what was only assumed; the traps met on the way to an order; and what is
+still open. The circuit, the placement and the tracks themselves are in the
+scripts beside this file, which say what they do. What the assembled board
+did on the bench is in [TEST-r0.1.md](TEST-r0.1.md).
 
 ## What it is
 

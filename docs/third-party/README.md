@@ -1,5 +1,7 @@
 # Third-party material in MotionSense
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 What is in the tree that the project's own licence does not cover: whose it

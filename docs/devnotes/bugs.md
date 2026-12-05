@@ -1,5 +1,7 @@
 # Bugs worth remembering
 
+[docs](../README.md) / [devnotes](README.md)
+
 Last edited: 2026-12-05
 
 | Symptom | Cause | Fix |

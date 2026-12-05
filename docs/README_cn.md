@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+[MotionSense](../README_cn.md)
+
 最后编辑：2026-12-05
 
 关于 MotionSense 写下来的东西都在这里，一类一个文件夹。关于底板的文档和底板放在一起，在 [`hardware/promax-baseboard/`](../hardware/promax-baseboard/) 里。

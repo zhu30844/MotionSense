@@ -1,5 +1,7 @@
 # Third-party components
 
+[docs](../README.md) / [third-party](README.md)
+
 Last edited: 2026-12-05
 
 `LICENSE` (MIT), at the repository root, covers the code written for this
@@ -72,8 +74,3 @@ SDK clone is enough and no SDK build is required.
 ## Disclaimer
 
 This inventory records what the files themselves state. It is not legal advice.
-
----
-
-Written by Claude (Opus 5) from the SDK sources and from testing on a Luckfox
-Pico Pro Max. Reviewed by ZIXUAN ZHU.

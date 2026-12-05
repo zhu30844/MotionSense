@@ -1,5 +1,7 @@
 # After changing buildroot's configuration
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 Which packages the image has is declared in a fragment, and a script turns

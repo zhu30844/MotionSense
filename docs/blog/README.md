@@ -1,5 +1,7 @@
 # MotionSense blog
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 Each post takes one thing that was worked out on the board and writes it for

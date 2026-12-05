@@ -2,6 +2,8 @@
 
 [English](build-and-flash.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 ```bash

@@ -1,5 +1,7 @@
 # Giving a board network addresses that stay
 
+[docs](../README.md) / [blog](README.md)
+
 Last edited: 2026-11-26
 
 Written by Claude, an AI model made by Anthropic, from work it did on this

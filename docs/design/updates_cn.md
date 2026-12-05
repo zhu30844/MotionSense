@@ -2,6 +2,8 @@
 
 [English](updates.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 运行中的板子用升级包升级，由 recovery 小系统刷写。不能回到旧版本：新版本可能已经改了数据库，退回去就得让旧版本读得懂它。旧系统唯一的用处是把断电中断的升级刷完，而 recovery 用每个分区一份就能做到。

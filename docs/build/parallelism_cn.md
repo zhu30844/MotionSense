@@ -2,6 +2,8 @@
 
 [English](parallelism.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 Buildroot 会把自己串行化。除非每个 package 都有独立的 target 和 host 目录，否则其 Makefile 会声明 `.NOTPARALLEL`，于是无论主机有多少核，package 都严格逐个构建；板级配置开启了这种隔离：

@@ -1,5 +1,7 @@
 # How MotionSense is built
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 MotionSense targets the Luckfox Pico Pro Max (Rockchip RV1106, SPI NAND).
@@ -30,8 +32,3 @@ updates, is under [`design/`](../design/README.md).
 | [Where dependencies come from](dependencies.md) | Rockchip's libraries, media-server, and the packages asked of buildroot |
 | [Board configuration](board-configuration.md) | The product's own directory in the SDK fork, and its device tree |
 | [Upstream deltas that cannot be moved](upstream-deltas.md) | The vendor files edited in place, to be merged by hand when syncing with upstream |
-
----
-
-Written by Claude (Opus 5) from the SDK sources and from testing on a Luckfox
-Pico Pro Max. Reviewed by ZIXUAN ZHU.

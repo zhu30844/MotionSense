@@ -2,6 +2,8 @@
 
 [English](components.md) | 简体中文
 
+[docs](../README_cn.md) / [third-party](README_cn.md)
+
 最后编辑：2026-12-05
 
 仓库根目录的 `LICENSE`（MIT）适用于为本项目编写的代码。本文列出源码树中的其他所有内容及其所附带的条款。路径相对于仓库根目录，而不是本目录。
@@ -57,7 +59,3 @@ OSD 字体为 DejaVu Sans Mono，替换了 SDK 自带的字体。OSD 只绘制 A
 ## 免责声明
 
 本清单记录的是文件本身所声明的内容。它不构成法律意见。
-
----
-
-由 Claude（Opus 5）根据 SDK 源码及在 Luckfox Pico Pro Max 上的测试撰写。由 ZIXUAN ZHU 审阅。

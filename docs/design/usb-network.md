@@ -1,5 +1,7 @@
 # The USB network's addresses
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 The USB network has two: the board's end, `usb0`, and the one the board tells

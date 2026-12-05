@@ -2,6 +2,8 @@
 
 [English](upstream-deltas.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 产品改动位于 [board-configuration_cn.md](board-configuration_cn.md) 列出的目录中。有九个 vendor 文件带有无法迁到那里的修改，因为它们是读取构建开关的地方，而不是声明开关的地方。与上游同步时需要手动合并：

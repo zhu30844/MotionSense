@@ -2,6 +2,8 @@
 
 [English](luckfox-additions.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 hook 与 overlay 机制来自 Rockchip；填充这些机制的脚本来自 Luckfox，全部位于 `project/cfg/BoardConfig_IPC/`。

@@ -1,5 +1,7 @@
 # Updates
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 A running board is updated with a package, flashed by the recovery system.

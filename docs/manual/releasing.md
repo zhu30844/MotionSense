@@ -1,5 +1,7 @@
 # Releasing
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 `scripts/mk-release.sh` assembles a finished SDK build into the release bundle, laid out as v1.0.0 was: every image under `images/`, `LICENSE`, `THIRD-PARTY.md`, `licences/`, a `SOURCES.md` with both repositories' exact revisions filled in, a `README.md`, and a `SHA256SUMS` over all of it. It does not build; run `./build.sh` first.

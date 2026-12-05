@@ -2,9 +2,9 @@
 
 [English](decisions.md) | 简体中文
 
-最后编辑：2026-12-05
+[docs](../README_cn.md) / [roadmap](README_cn.md)
 
-作者是 Claude，Anthropic 开发的 AI 模型，内容来自项目所有者在各个日期对应的那几次工作里做出的决定。未经人工审阅。
+最后编辑：2026-12-05
 
 关于产品定了什么、什么时候定的、为什么；哪些看过之后保持原样；哪些还在等。每一行写到足够让这个问题在没有新理由时不必再提。按顺序排的计划在 [milestones_cn.md](milestones_cn.md) 里。关于底板的决定和板子放在一起，在 [DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md) 里。
 

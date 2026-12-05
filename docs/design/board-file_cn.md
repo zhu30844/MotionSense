@@ -2,6 +2,8 @@
 
 [English](board-file.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 `/etc/motionsense/board.json` 声明这块板子有什么。两个程序都读它；`MS_BOARD_FILE` 可以指定另一个文件，`scripts/pcsim.sh` 就是这样在 PC 上运行它们的。

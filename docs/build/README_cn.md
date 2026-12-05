@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+[docs](../README_cn.md)
+
 最后编辑：2026-12-05
 
 MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND）。它作为 Luckfox SDK 内的一个应用进行构建，位于该 SDK 一个 fork 中的 `project/app/motionsense`：
@@ -24,7 +26,3 @@ MotionSense 的目标硬件是 Luckfox Pico Pro Max（Rockchip RV1106，SPI NAND
 | [依赖来源](dependencies_cn.md) | Rockchip 的库、media-server，以及向 buildroot 要的 package |
 | [板级配置](board-configuration_cn.md) | 产品在 SDK fork 里自己的那个目录，以及它的设备树 |
 | [无法迁出的上游改动](upstream-deltas_cn.md) | 原地修改的那些厂商文件，和上游同步时要手工合并 |
-
----
-
-由 Claude（Opus 5）根据 SDK 源码及在 Luckfox Pico Pro Max 上的测试编写。由 ZIXUAN ZHU 审阅。

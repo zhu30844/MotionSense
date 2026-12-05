@@ -2,6 +2,8 @@
 
 [English](configuration.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 存储上 `MotionSense/` 目录里的 `config.json` 存放用户可以改的内容。文件不存在时守护进程按默认值写出一份，启动时读取一次。缺失的键取默认值。类型不对的值会被忽略，并在日志里留一条警告；文件不是合法 JSON 时保持原样不动，使用默认值。

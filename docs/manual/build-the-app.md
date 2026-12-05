@@ -1,5 +1,7 @@
 # Building only the app
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 ```bash

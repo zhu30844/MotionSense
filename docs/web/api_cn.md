@@ -2,6 +2,8 @@
 
 [English](api.md) | 简体中文
 
+[docs](../README_cn.md) / [web](README_cn.md)
+
 最后编辑：2026-12-05
 
 agent 提供哪些路径，以及新增路径或字段时遵循的规则。路径注册在 `agent/internal/server/server.go` 里。

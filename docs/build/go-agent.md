@@ -1,5 +1,7 @@
 # The Go agent
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 ```

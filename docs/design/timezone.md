@@ -1,5 +1,7 @@
 # Timezone
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 The image carries no zoneinfo database, so a named zone does not resolve.

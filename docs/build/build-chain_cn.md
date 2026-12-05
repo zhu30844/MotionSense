@@ -2,6 +2,8 @@
 
 [English](build-chain.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 这里讲的是 MotionSense 怎么构建。怎么把自己的应用放进 SDK 的构建，对任何板子都适用的做法，见[讲应用构建的那篇](../blog/sdk-app-build_cn.md)。

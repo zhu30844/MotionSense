@@ -2,6 +2,8 @@
 
 [English](cpu-frequency.md) | 简体中文
 
+[docs](../README_cn.md) / [blog](README_cn.md)
+
 最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。

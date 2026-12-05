@@ -1,5 +1,7 @@
 # The SD card
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 **The filesystem must not use `orphan_file`.** e2fsprogs 1.47 and later enable

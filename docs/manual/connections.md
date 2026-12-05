@@ -1,5 +1,7 @@
 # Connections
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 Use all three at once. They fail independently, which is what makes them worth

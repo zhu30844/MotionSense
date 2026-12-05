@@ -1,5 +1,7 @@
 # The Ethernet address
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 It is kept in `vnvm`, as item 3: twelve bytes, which is two addresses. The

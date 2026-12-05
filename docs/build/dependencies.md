@@ -1,5 +1,7 @@
 # Where dependencies come from
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 | Dependency | Source | Ships in |

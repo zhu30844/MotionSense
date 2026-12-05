@@ -1,5 +1,7 @@
 # Updating a running board
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 A board that is running is updated with one file, an update package: make

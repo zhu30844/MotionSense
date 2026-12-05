@@ -2,6 +2,8 @@
 
 [English](releasing.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 `scripts/mk-release.sh` 把一次已完成的 SDK 构建装配成发布包，布局与 v1.0.0 相同：`images/` 下的全部镜像、`LICENSE`、`THIRD-PARTY.md`、`licences/`、填好两个仓库精确 revision 的 `SOURCES.md`、一份 `README.md`，以及覆盖所有文件的 `SHA256SUMS`。它不做构建；先跑 `./build.sh`。

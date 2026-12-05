@@ -1,5 +1,7 @@
 # Build parallelism
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 Buildroot serialises itself. Its Makefile declares `.NOTPARALLEL` unless every

@@ -1,5 +1,7 @@
 # MotionSense roadmap
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 Where MotionSense is going: what the next version must have and what comes

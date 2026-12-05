@@ -2,6 +2,8 @@
 
 [English](timezone.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 镜像中没有 zoneinfo 数据库，因此命名时区无法解析。`overlay-motionsense/etc/TZ` 存放一个 POSIX 时区字符串，uclibc 会直接读取：

@@ -1,5 +1,7 @@
 # Pushing to a running board over adb
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 `ms`, at the top of this repository, holds the day-to-day commands. Run it

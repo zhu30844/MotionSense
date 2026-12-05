@@ -1,5 +1,7 @@
 # Containers as a toolbox
 
+[docs](../README.md) / [manual](README.md)
+
 Last edited: 2026-12-05
 
 The devcontainer, or a throwaway image, gets you tools without installing them
