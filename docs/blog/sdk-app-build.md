@@ -196,8 +196,9 @@ nothing. There is no list of valid names; each `Makefile` holds its own.
 What follows from that:
 
 - **It is a list.** `filter` matches words, so two names build two apps.
-- **Empty builds no app at all.** `build_app` in `build.sh` begins with
-  `check_config RK_APP_TYPE || return 0`. Unset, it returns before `make`,
+- **Empty builds no app at all.** `build_app` in `build.sh` has
+  `check_config RK_APP_TYPE || return 0` ahead of its `make`. Unset, it
+  returns there,
   and your own app is not built either.
 - **A wrong name is not an error.** Nothing checks it. A typo builds nothing
   and the build reports success.
@@ -310,7 +311,7 @@ into what you need and what you do not:
 | It does | Needed without rkipc |
 |---|---|
 | Calls `insmod_ko.sh` to load the camera's kernel modules | Yes |
-| Saves and restores the Ethernet address in `/userdata/ethaddr.txt` | No: see [the network post](network-identity.md) |
+| Saves and restores the Ethernet address in `/data/ethaddr.txt`, which is on the `userdata` partition | No: see [the network post](network-identity.md) |
 | Starts a DHCP client on the wired port | No: `dhcpcd` already runs |
 | Makes links for rkipc's web pages | No |
 | Picks an rkipc configuration by sensor | No |
@@ -416,6 +417,10 @@ was not built. The files are from an earlier build.
 |---|---|---|
 | `project/app/out` | Where apps install | `./build.sh clean app` |
 | `output/out/oem` | Where the `oem` partition is put together | Nothing: delete it by hand |
+
+Between the two is a third, `output/out/app_out`: `project/app/Makefile`
+copies the first into it, and the packing reads from it. `./build.sh clean
+app` removes it with the first, so it is not one of the two.
 
 `__PACKAGE_OEM` only ever copies into the second. `build_clean` has cases for
 `uboot`, `kernel`, `rootfs`, `driver`, `sysdrv`, `media`, `app`, `recovery`
@@ -564,16 +569,74 @@ From `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot
 # pick it through the last menu entry, "custom".
 ```
 
-Where there is no way in, go around. The script that sets up the USB gadget
-has no hook, so an init script numbered just after it redoes the one part
-that matters.
+Where there is no way in, take the file's place. The script that sets up the
+USB gadget, the vendor's `sysdrv/tools/board/android-tools/S50usbdevice`,
+has no hook. What an app installs under `root/` is copied over the root file
+system after the vendor's files, by `__PACKAGE_ROOTFS`, so a file of the
+same name replaces the vendor's. Ours is
+[`onboard/S50usbdevice`](../../onboard/S50usbdevice), and
+[the network post](network-identity.md) says what it does.
+
+From `Makefile`:
+
+```make
+	# Takes the place of the vendor's script of this name.
+	$(call MAROC_COPY_PKG_TO_APP_OUTPUT, $(RK_APP_OUTPUT)/root/etc/init.d, $(MS_ONBOARD_DIR)/S50usbdevice)
+```
+
+From `project/build.sh`:
+
+```sh
+		__COPY_FILES $RK_PROJECT_PATH_APP/root $RK_PROJECT_PACKAGE_ROOTFS_DIR
+```
 
 ## Where we did edit vendor files
 
-For honesty about the method. In `build.sh`, one hook so that recovery can
-run a script named by the board configuration. In `sysdrv/Makefile` and one
-buildroot configuration, under twenty lines. Everything else in the fork is
-added files.
+For honesty about the method. Fourteen of the vendor's files differ in the
+fork from what upstream has, and everything else in the fork is added files.
+[The list](../build/upstream-deltas.md) is kept with the build documents.
+
+| Files | What was changed |
+|---|---|
+| `project/build.sh` | A hook so that recovery can run a script named by the board configuration, and the number of jobs, which can be set from outside |
+| `sysdrv/Makefile` and one buildroot configuration | Under twenty lines: a board's own buildroot configuration, and where buildroot keeps its downloads and its compiler cache |
+| Six files under `media/` | The vendor's tests and samples are built only when a switch says so, and the board configuration says no |
+| `sysdrv/tools/pc/mtd-utils/mkfs_ubi.sh` | Three lines: images are packed with the `mkfs.ubifs` buildroot built |
+| Two of the vendor's board configurations for the Pro Max | One line each, which named another board's file |
+| The Pro Max's device tree, and U-Boot's `sysdrv/source/uboot/u-boot/disk/part_env.c` | Not ours: upstream pull requests 305 and 384, taken unchanged. The first is the subject of [the post on CPU frequency](cpu-frequency.md) |
+
+The switches of the third row are declared like any other.
+
+From `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`:
+
+```sh
+export RK_ENABLE_SAMPLE=n
+...
+export RK_ENABLE_LUCKFOX_TEST=n
+...
+export RK_ENABLE_SYSUTILS_TESTS=n
+```
+
+From `media/luckfox/Makefile`:
+
+```make
+ifneq ($(RK_ENABLE_LUCKFOX_TEST),n)
+```
+
+From `sysdrv/tools/pc/mtd-utils/mkfs_ubi.sh`:
+
+```sh
+BR_MKUBIFS=$(ls $SDK_ROOT_DIR/sysdrv/source/buildroot/*/output/host/sbin/mkfs.ubifs 2>/dev/null | head -n 1)
+[ -x "$BR_MKUBIFS" ] && MKUBIFS_TOOL=$BR_MKUBIFS
+```
+
+The number of jobs is the other edit to `build.sh`.
+
+From `project/build.sh`:
+
+```sh
+export RK_JOBS=${LF_JOBS:-$(($(getconf _NPROCESSORS_ONLN) * 3 / 4))}
+```
 
 The hook is in `build_recovery`, from
 [commit 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)
@@ -667,4 +730,5 @@ yours to change.
 | What is deleted from `oem` and from the root file system | SDK fork, `motionsense-oem-pre.sh` and `motionsense-rootfs-post.sh` beside the board configuration; the second is [commit 8daccfec1](https://github.com/zhu30844/luckfox-pico-sdk/commit/8daccfec1) | The lists |
 | Files laid over the root file system | SDK fork, `overlay/overlay-motionsense` beside the board configuration | All of them |
 | Kernel and U-Boot options, and the device tree | SDK fork: `rv1106-vendor-storage.config` and `rk-vendor-storage.config`, [commit 391143824](https://github.com/zhu30844/luckfox-pico-sdk/commit/391143824); `rv1106g-motionsense-pro-max.dts` | What the fragments switch on, and the board's hardware |
-| The edits to vendor files | SDK fork: `build_recovery` in `project/build.sh`, [commit 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141); `sysdrv/Makefile`, [commit 3022bfd3f](https://github.com/zhu30844/luckfox-pico-sdk/commit/3022bfd3f); `sysdrv/tools/board/buildroot/luckfox_pico_defconfig` | Nothing in the first two: any board can use them. The paths and the job count in the third |
+| The edits to vendor files | SDK fork: `build_recovery` in `project/build.sh`, [commit 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141); `sysdrv/Makefile`, [commit 3022bfd3f](https://github.com/zhu30844/luckfox-pico-sdk/commit/3022bfd3f); `sysdrv/tools/board/buildroot/luckfox_pico_defconfig`; the others are listed in [`docs/build/upstream-deltas.md`](../build/upstream-deltas.md) | Nothing in the first two: any board can use them. The paths and the job count in the third |
+| A vendor script with no hook, replaced by one of the same name | [`onboard/S50usbdevice`](../../onboard/S50usbdevice), installed under `root/` by the [`Makefile`](../../Makefile) | The script; see [the network post](network-identity.md) |

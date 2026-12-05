@@ -158,7 +158,7 @@ all: $(PKG_TARGET)
 由此得出：
 
 - **它是一个列表。** `filter` 按词匹配，所以两个名字就构建两个应用。
-- **留空则一个应用都不构建。** `build.sh` 里的 `build_app` 开头是 `check_config RK_APP_TYPE || return 0`。没有设置时，它在调用 `make` 之前就返回了，你自己的应用也不会被构建。
+- **留空则一个应用都不构建。** `build.sh` 里的 `build_app` 在调用 `make` 之前有一行 `check_config RK_APP_TYPE || return 0`。没有设置时，它就在那里返回了，你自己的应用也不会被构建。
 - **名字写错不算错误。** 没有任何东西检查它。拼错了就什么都不构建，而构建报告成功。
 - **要把厂商的应用排除在外，就用一个它们都不认识的名字**，并且让你自己的 `Makefile` 也只为这个名字构建，就像它们那样。
 
@@ -248,7 +248,7 @@ sh /oem/usr/bin/RkLunch.sh
 | 它做什么 | 没有 rkipc 时还需要吗 |
 |---|---|
 | 调用 `insmod_ko.sh` 加载摄像头的内核模块 | 需要 |
-| 在 `/userdata/ethaddr.txt` 里保存并恢复以太网地址 | 不需要：见[网络那一篇](network-identity_cn.md) |
+| 在 `/data/ethaddr.txt` 里保存并恢复以太网地址，这个文件在 `userdata` 分区上 | 不需要：见[网络那一篇](network-identity_cn.md) |
 | 在有线网口上启动一个 DHCP 客户端 | 不需要：`dhcpcd` 已经在运行 |
 | 为 rkipc 的网页建立链接 | 不需要 |
 | 按传感器挑选 rkipc 的配置文件 | 不需要 |
@@ -332,6 +332,8 @@ fastboot_client  ipcweb  rk_smart_door  rkipc  uvc_app_tiny  wifi_app
 |---|---|---|
 | `project/app/out` | 应用安装的地方 | `./build.sh clean app` |
 | `output/out/oem` | 拼装 `oem` 分区的地方 | 没有：手动删除 |
+
+两者之间还有第三个目录 `output/out/app_out`：`project/app/Makefile` 把第一个复制进去，打包时从它读。`./build.sh clean app` 会把它和第一个一起删掉，所以它不在这两个之列。
 
 `__PACKAGE_OEM` 对第二个目录只做复制。`build_clean` 有 `uboot`、`kernel`、`rootfs`、`driver`、`sysdrv`、`media`、`app`、`recovery` 和 `all` 这些分支，除了 `all` 之外没有一个管它。
 
@@ -450,11 +452,66 @@ overlay 是板级配置旁边的 `overlay/overlay-motionsense`：主机名、hos
 # pick it through the last menu entry, "custom".
 ```
 
-没有入口的地方，就绕过去。建立 USB gadget 的脚本没有钩子，所以用一个编号紧随其后的启动脚本，把要紧的那一部分重做一遍。
+没有入口的地方，就顶替那个文件。建立 USB gadget 的脚本，也就是厂商的 `sysdrv/tools/board/android-tools/S50usbdevice`，没有钩子。应用装在 `root/` 下面的东西，由 `__PACKAGE_ROOTFS` 在厂商的文件之后复制到根文件系统上，所以同名的文件会把厂商的那个换掉。我们的是 [`onboard/S50usbdevice`](../../onboard/S50usbdevice)，它做什么见[网络那一篇](network-identity_cn.md)。
+
+摘自 `Makefile`：
+
+```make
+	# Takes the place of the vendor's script of this name.
+	$(call MAROC_COPY_PKG_TO_APP_OUTPUT, $(RK_APP_OUTPUT)/root/etc/init.d, $(MS_ONBOARD_DIR)/S50usbdevice)
+```
+
+摘自 `project/build.sh`：
+
+```sh
+		__COPY_FILES $RK_PROJECT_PATH_APP/root $RK_PROJECT_PACKAGE_ROOTFS_DIR
+```
 
 ## 我们确实改了厂商文件的地方
 
-为了对这套方法如实交代。在 `build.sh` 里加了一个钩子，让 recovery 可以运行由板级配置指定的脚本。在 `sysdrv/Makefile` 和一个 buildroot 配置里，改动不到二十行。fork 里其余的都是添加的文件。
+为了对这套方法如实交代。fork 里有十四个厂商文件和上游的不一样，其余的都是添加的文件。[这份清单](../build/upstream-deltas_cn.md)放在构建文档里。
+
+| 文件 | 改了什么 |
+|---|---|
+| `project/build.sh` | 一个钩子，让 recovery 可以运行由板级配置指定的脚本；以及并行任务数，可以从外面设置 |
+| `sysdrv/Makefile` 和一个 buildroot 配置 | 不到二十行：让板子可以带自己的 buildroot 配置，以及 buildroot 把下载的东西和编译缓存放在哪里 |
+| `media/` 下面的六个文件 | 厂商的测试和示例只在开关打开时才构建，而板级配置把它们关了 |
+| `sysdrv/tools/pc/mtd-utils/mkfs_ubi.sh` | 三行：用 buildroot 编出来的 `mkfs.ubifs` 打包镜像 |
+| 厂商给 Pro Max 的两份板级配置 | 各一行，原来写的是另一块板子的文件名 |
+| Pro Max 的设备树，以及 U-Boot 的 `sysdrv/source/uboot/u-boot/disk/part_env.c` | 不是我们的：上游的 pull request 305 和 384，原样拿来。前一个是[讲 CPU 频率的那一篇](cpu-frequency_cn.md)的主题 |
+
+第三行的开关，声明的方式和别的开关一样。
+
+摘自 `project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk`：
+
+```sh
+export RK_ENABLE_SAMPLE=n
+...
+export RK_ENABLE_LUCKFOX_TEST=n
+...
+export RK_ENABLE_SYSUTILS_TESTS=n
+```
+
+摘自 `media/luckfox/Makefile`：
+
+```make
+ifneq ($(RK_ENABLE_LUCKFOX_TEST),n)
+```
+
+摘自 `sysdrv/tools/pc/mtd-utils/mkfs_ubi.sh`：
+
+```sh
+BR_MKUBIFS=$(ls $SDK_ROOT_DIR/sysdrv/source/buildroot/*/output/host/sbin/mkfs.ubifs 2>/dev/null | head -n 1)
+[ -x "$BR_MKUBIFS" ] && MKUBIFS_TOOL=$BR_MKUBIFS
+```
+
+并行任务数是对 `build.sh` 的另一处改动。
+
+摘自 `project/build.sh`：
+
+```sh
+export RK_JOBS=${LF_JOBS:-$(($(getconf _NPROCESSORS_ONLN) * 3 / 4))}
+```
 
 那个钩子在 `build_recovery` 里，来自 SDK fork 的[提交 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)。它是做什么用的，见[讲升级的那一篇](recovery-updates_cn.md)。
 
@@ -532,4 +589,5 @@ export RK_APP_TYPE=MOTIONSENSE
 | 从 `oem` 和根文件系统里删掉什么 | SDK fork，板级配置旁边的 `motionsense-oem-pre.sh` 和 `motionsense-rootfs-post.sh`；后者是[提交 8daccfec1](https://github.com/zhu30844/luckfox-pico-sdk/commit/8daccfec1) | 两份清单 |
 | 盖到根文件系统上的文件 | SDK fork，板级配置旁边的 `overlay/overlay-motionsense` | 全部 |
 | 内核和 U-Boot 选项，以及设备树 | SDK fork：`rv1106-vendor-storage.config` 和 `rk-vendor-storage.config`，[提交 391143824](https://github.com/zhu30844/luckfox-pico-sdk/commit/391143824)；`rv1106g-motionsense-pro-max.dts` | 片段打开了什么，以及板子的硬件 |
-| 对厂商文件的改动 | SDK fork：`project/build.sh` 里的 `build_recovery`，[提交 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)；`sysdrv/Makefile`，[提交 3022bfd3f](https://github.com/zhu30844/luckfox-pico-sdk/commit/3022bfd3f)；`sysdrv/tools/board/buildroot/luckfox_pico_defconfig` | 前两处没有：任何板子都能用。第三处是路径和并行任务数 |
+| 对厂商文件的改动 | SDK fork：`project/build.sh` 里的 `build_recovery`，[提交 7b4590141](https://github.com/zhu30844/luckfox-pico-sdk/commit/7b4590141)；`sysdrv/Makefile`，[提交 3022bfd3f](https://github.com/zhu30844/luckfox-pico-sdk/commit/3022bfd3f)；`sysdrv/tools/board/buildroot/luckfox_pico_defconfig`；其余的列在 [`docs/build/upstream-deltas_cn.md`](../build/upstream-deltas_cn.md) 里 | 前两处没有：任何板子都能用。第三处是路径和并行任务数 |
+| 一个没有钩子的厂商脚本，用同名的脚本顶替 | [`onboard/S50usbdevice`](../../onboard/S50usbdevice)，由 [`Makefile`](../../Makefile) 装在 `root/` 下面 | 这个脚本；见[网络那一篇](network-identity_cn.md) |
