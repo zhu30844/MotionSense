@@ -81,8 +81,7 @@ board's address on the USB network, is not private.
   the SDK's version, and what it was not tried on.
 - Point at upstream source by path and by the name of the function or macro,
   not by line number. Check that each link opens.
-- Do not name other projects, and do not present this project's own tools:
-  show the interface, or the few lines of shell a reader can use.
+- Do not name other projects.
 - Under the date, say that an AI model wrote the post and whether a person
   has reviewed it, without the model's version. The posts already there show
   the form. This is the one byline there is.
