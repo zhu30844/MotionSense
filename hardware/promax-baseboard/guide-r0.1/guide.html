@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>底板焊接与测试说明</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 16mm; }
+body { font-family: "Noto Sans CJK SC", sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1a1a1a; }
+h1 { font-size: 19pt; margin: 0 0 2mm; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2mm; padding: 1.5mm 3mm; background: #1f3a5f; color: #fff; border-radius: 2mm; }
+h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+.sub { color: #555; margin-bottom: 4mm; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 10pt; }
+th, td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; vertical-align: top; }
+th { background: #e8edf3; }
+td.fill { width: 22mm; }
+img { width: 100%; border: 1px solid #ccc; border-radius: 1.5mm; }
+.warn { border-left: 4px solid #d42; background: #fdf0ee; padding: 2mm 3mm; margin: 3mm 0; }
+.tip { border-left: 4px solid #2a6; background: #eef8f1; padding: 2mm 3mm; margin: 3mm 0; }
+.red { color: #c11; font-weight: bold; }
+.blue { color: #1a3fd0; font-weight: bold; }
+.break { page-break-before: always; }
+.two { display: flex; gap: 4mm; align-items: flex-start; }
+.two > div { flex: 1; }
+ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
+.cap { font-size: 9pt; color: #555; margin: 1mm 0 3mm; }
+.no-break { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>底板 r0.1：LED、OLED 焊接与通电测试说明</h1>
+<div class="sub">板子上的贴片元件和插件已经由工厂焊好。需要您做四件事：焊三颗指示灯、焊 OLED 小屏的连接线、按本说明量几个点的电压和电阻、最后插上核心板让板子自检，并把结果填进第 7 节的记录表。</div>
+
+<div class="warn">
+<b>开始前请注意</b>
+<ul>
+<li>右边两排长排母是插核心板（Luckfox Pico 小板）用的。<b>第 1–4 节都不要插核心板</b>，也不要接舵机；第 4 节全部正常后，才在第 5 节插上核心板做自检。</li>
+<li>先做第 3 节"不通电测试"，全部正常后再通电。</li>
+<li>供电只能用 <b>12 V</b>（9.5 V 以下板子不启动，超过 15 V 会损坏）。圆口电源座是 5.5×2.1 mm，内正外负。</li>
+<li>板子左上角那颗很小的四脚元件 U6 是温湿度传感器：<b>不要用洗板水清洗，不要喷三防漆</b>，焊接时不要用热风吹它。</li>
+</ul>
+</div>
+
+<h3>整板位置图（正面，通电测试点已标号）</h3>
+<img src="overview.png">
+<div class="cap">红圈 1–8：电压测试点（第 4 节）。黑圈 GND：黑表笔接这里（UART2 排针标"G"的那一针）。蓝圈 A、B：右排排母从上往下第 2 孔和第 5 孔（第 4 节第 4 步用）。橙圈 JP1：必须是断开的。</div>
+
+<h2 class="break">1　焊接三颗 3 mm 指示灯</h2>
+
+<table>
+<tr><th>位号</th><th>丝印</th><th>颜色</th><th>作用</th></tr>
+<tr><td>D4</td><td>&lt;PWR</td><td>绿（黄绿）</td><td>电源灯</td></tr>
+<tr><td>D5</td><td>&lt;NET</td><td>蓝</td><td>网络灯</td></tr>
+<tr><td>D6</td><td>&lt;REC</td><td>红</td><td>录像灯</td></tr>
+</table>
+
+<img src="led.png">
+<div class="cap">三颗灯方向一样：红圈圆孔接 <span class="red">正极（长脚）</span>，蓝圈方孔接 <span class="blue">负极（短脚，灯壳切平的一侧）</span>。方孔靠近"&lt;PWR / &lt;NET / &lt;REC"字样。</div>
+
+<div class="warn"><b>极性：</b><span class="red">圆焊盘 = 正极 = 长脚</span>；<span class="blue">方焊盘 = 负极 = 短脚</span>。方焊盘和板子的地线是通的，拿不准就用万用表通断档量方焊盘和 GND 点，应该响。</div>
+
+<h3>安装方式：卧装，灯头朝板边</h3>
+<ol>
+<li>三颗灯要平躺在板面上，灯头朝板子边缘（上面图里朝上的方向），和渲染图一样。灯头会伸出板边约 1 mm，这是正常的，外壳上有对应的孔。</li>
+<li>从灯的底座往外量约 1.5 mm 处，把两根脚一起折 90°。不要贴着灯根折，容易裂。</li>
+<li>灯身离板面大约 2 mm（灯中心离板面约 2 mm，灯身底部差不多贴着板子）。</li>
+<li>三颗灯要排成一排，高度和伸出的长度一致。外壳前壁按这个位置开孔，歪了会对不上。</li>
+<li>每个焊点 300–350 ℃，3 秒内焊完。焊好后剪掉多余的脚。</li>
+</ol>
+
+<h3>焊后检查（不通电）</h3>
+<p>万用表打到二极管档，红表笔点灯的圆焊盘，黑表笔点 GND：绿灯和红灯应该微微亮，读数约 1.6–2.2 V。蓝灯需要的电压高一些，有的表点不亮，读数显示约 2.5 V 以上或"OL"都算正常，通电后在第 4 节再确认一次。</p>
+
+<h2 class="break">2　OLED 小屏接线</h2>
+
+<div class="two">
+<div>
+<img src="j5.png">
+<div class="cap">板上的 J5 座：4 针 XH 座，脚距 2.5 mm，丝印从左到右是 SDA、SCL、3V3、G。</div>
+</div>
+<div>
+<table>
+<tr><th>J5 脚</th><th>信号</th><th>接屏上的</th></tr>
+<tr><td>1（最右）</td><td>地</td><td>GND</td></tr>
+<tr><td>2</td><td>3.3 V 电源</td><td>VCC（或 VDD）</td></tr>
+<tr><td>3</td><td>时钟</td><td>SCL（或 SCK）</td></tr>
+<tr><td>4（最左）</td><td>数据</td><td>SDA</td></tr>
+</table>
+</div>
+</div>
+
+<h3>做法</h3>
+<ol>
+<li>线：XH2.54 4P 单头端子线，26 或 28 号软线。一头的 XH 胶壳插 J5，另一头剥线焊到屏上。</li>
+<li>长度：屏装在云台头部，会随舵机转动。量好头部到底板的走线距离，再多留几厘米，不确定就用 20 cm。</li>
+<li>屏是 0.96 寸 SSD1306 模块，没焊排针，线直接焊在屏的 4 个孔上。<b>按屏上印的字对</b>，不要按位置对：多数屏的顺序是 GND、VCC、SCL、SDA，但也有屏把 GND 和 VCC 印反，接反通电会烧屏。</li>
+<li>焊点套热缩管。线在屏背面用一点热熔胶固定，免得转动时把焊盘拉掉。</li>
+<li>焊完用通断档量一遍：XH 插头每一针只和屏上对应的那个孔通，相邻两针之间不通。</li>
+</ol>
+<div class="tip">板上已经有 I2C 上拉电阻（R50、R51），屏自带的上拉不用动。屏能不能显示要等主人装好核心板和程序后才能测；您这边只要确认线序对、没有短路、通电后屏的 VCC 有 3.3 V（第 4 节第 4 步）。</div>
+
+<h2 class="break">3　不通电测试</h2>
+<p>不接电源，不插核心板。万用表黑表笔接 GND 点（UART2 排针标"G"的那一针，位置图里的黑圈），红表笔点下表各点。读数从小慢慢变大是电容在充电，正常；看稳定后的值。</p>
+
+<table class="no-break">
+<tr><th>测试点（见位置图）</th><th>在哪里量</th><th>正常读数</th><th>不正常</th></tr>
+<tr><td>2　输入电压</td><td>C1 大电容的"+"脚</td><td>约 30–40 kΩ</td><td rowspan="5">低于 10 Ω 就是短路，<b>不要通电</b>，先找连锡</td></tr>
+<tr><td>4　系统 5 V</td><td>C13 左端焊盘</td><td>约 100 kΩ 或更高</td></tr>
+<tr><td>6　舵机 5 V</td><td>C26 大电容的"+"脚</td><td>约 100 kΩ 或更高</td></tr>
+<tr><td>5　核心板供电</td><td>D3 右端焊盘</td><td>几百 kΩ 以上</td></tr>
+<tr><td>7　3.3 V</td><td>UART3 排针标"3V"的那一针</td><td>1 kΩ 以上</td></tr>
+</table>
+
+<p><b>互相之间也不能短路</b>（各量一次，都应该在 1 kΩ 以上）：2 和 4、2 和 6、4 和 6、5 和 7。</p>
+
+<p><b>二极管档量三颗二极管</b>（D1、D7、D3）：红表笔接无色环的一端、黑表笔接有色环的一端，读数约 0.15–0.4 V；反过来不通（OL）。</p>
+
+<p><b>JP1</b>（橙圈，丝印"6V"旁边的两个半圆焊盘）：<b>必须是断开的</b>，通断档量两半之间不响。如果连上了，舵机电压会变成 6 V。</p>
+
+<h2 class="break">4　通电测试</h2>
+<p>最好用可调稳压电源：<b>12 V，限流 0.2 A</b>，接到 J2 螺丝端子（丝印"+""−"，别接反）。没有稳压电源就用 12 V 适配器插圆口 J1，通电时注意有没有发烫、冒烟或异味，有就立刻断电。</p>
+<p>POWER 按键是自锁开关：弹起是关机，按下锁住是开机。</p>
+
+<h3>第 1 步：POWER 弹起（关机），接通 12 V</h3>
+<table class="no-break">
+<tr><th>点</th><th>正常电压</th></tr>
+<tr><td>1　圆口进来的电压（D1 右端）</td><td>用圆口供电时约 12 V；用 J2 供电时约 0 V 或 1 V 以下的小数值，也正常</td></tr>
+<tr><td>2　输入电压（C1 "+"）</td><td>约 11.6 V（比电源低 0.3–0.5 V）</td></tr>
+<tr><td>3　开关控制脚（R4 左端）</td><td>0 V</td></tr>
+<tr><td>4、5、6</td><td>都是 0 V</td></tr>
+<tr><td>电源电流</td><td>接近 0（1 mA 以下）</td></tr>
+</table>
+
+<h3>第 2 步：按下 POWER（开机）</h3>
+<table class="no-break">
+<tr><th>点</th><th>正常电压</th></tr>
+<tr><td>3　开关控制脚</td><td>约 1.5 V</td></tr>
+<tr><td>4　系统 5 V</td><td>5.1–5.3 V</td></tr>
+<tr><td>5　核心板供电</td><td>4.8–5.0 V</td></tr>
+<tr><td>6　舵机 5 V</td><td>5.1–5.3 V</td></tr>
+<tr><td>7　3.3 V</td><td><b>0 V，这是正常的</b>：这路 3.3 V 要等核心板插上才打开</td></tr>
+<tr><td>电源电流</td><td>约 5–30 mA</td></tr>
+</table>
+<p>开机一分钟后摸一下 U1、U2（两颗六脚小芯片）和 L1、L2（两个方形大电感），应该不烫手。</p>
+
+<h3>第 3 步：电池接口</h3>
+<p>如果第 1、2 步用的是圆口，就断电换到 J2 端子再做一遍第 2 步（用的是 J2，就换到圆口）。两路的读数应该一样。</p>
+
+<h3>第 4 步：模拟核心板，测 3.3 V、电源灯和 OLED 供电</h3>
+<ol>
+<li>先关机。用一根杜邦线（公对公）短接右排排母的 <b>A 孔和 B 孔</b>（位置图蓝圈：从带"40"字样的一端往下数第 2 孔和第 5 孔）。</li>
+<li>开机：7 号点（3.3 V）应该是 3.2–3.4 V，<b>绿色电源灯（PWR）亮</b>。</li>
+<li>OLED 线插上 J5：量屏上的 VCC 对 GND，应该是 3.2–3.4 V。屏不会亮，正常（要等装好程序）。</li>
+<li>测蓝灯和红灯：再用一根杜邦线，一头插 UART3 排针的"3V"针，另一头依次碰左排排母（带"1"字样的一列）从"1"往下数的第 12 孔和第 14 孔：碰第 12 孔蓝灯（NET）亮，碰第 14 孔红灯（REC）亮。只碰这两个孔，别碰别的孔。</li>
+<li>测完关机，<b>把两根杜邦线都拔掉</b>。</li>
+</ol>
+
+<h3>第 5 步：纽扣电池（如果主人给了 CR1220）</h3>
+<p>关机状态下装上 CR1220，正极朝上。8 号点（电池座上方的焊片）对 GND 约 3.0 V。</p>
+
+<h3>选做：欠压保护</h3>
+<p>有可调电源的话，开机状态下从 12 V 慢慢往下调：约 9.2 V 时 4、6 号点的 5 V 应该消失；再慢慢往上调，约 9.9 V 时恢复。</p>
+
+<h2>5　插核心板自检</h2>
+<p>核心板里的程序会把每一项测试结果显示在 OLED 上，不用接电脑。屏上是英文缩写，含义见下表。</p>
+
+<h3>主人会提供</h3>
+<ul>
+<li>已经烧好程序的核心板（Luckfox Pico 小板）。</li>
+<li>一张 micro SD 卡（任意容量，卡里的内容不会被改动）。</li>
+<li>两个舵机（可选）。没有舵机，舵机这一项照样能过，只是看不到转动。</li>
+</ul>
+<p>不需要摄像头，摄像头也不在测试范围内。</p>
+
+<h3>步骤</h3>
+<ol>
+<li><b>断电</b>（POWER 弹起），插核心板：核心板的网口朝板子缺口那一端，USB 口朝丝印"USB-C"那一端，两排针对准两排排母、一针不错位地插到底。<b>插错一排会烧板</b>，插完再对一遍。</li>
+<li>SD 卡插进卡座 J10（金属卡座，在 OLED 座右边）。OLED 线插上 J5。有舵机就插到 PAN、TILT 两组排针上：棕线对"G"，红线对"+"，橙（或黄）线对"S"。舵盘上不要装东西。</li>
+<li>接 12 V。<b>先按住 STOP 键不放，再按下 POWER 开机</b>，一直按住 STOP，直到 OLED 出现黑白棋盘格（约 20–40 秒）再松开。棋盘格会显示 3 秒，这时顺便看屏上有没有坏点。</li>
+<li>屏上出现 <b>SELF TEST / release STOP</b>（"松开 STOP"），松开后测试自动开始，前面几项几秒钟就测完，一行一行出结果。</li>
+<li>屏上出现 <b>LED blue,red blink</b>：蓝灯先闪 3 下，红灯再闪 3 下。请用眼睛确认两颗灯都闪了。</li>
+<li>屏上出现 <b>press NET now</b>（"现在按 NET 键"）：60 秒内按一下 NET 键。接着出现 <b>press STOP now</b>：按一下 STOP 键。</li>
+<li>屏上出现 <b>SERVO moving</b>：两个舵机依次小角度来回转一下（先 PAN 后 TILT）。</li>
+<li>出结果：第一行是 <b>ALL PASS</b> 并且<b>蓝灯常亮</b>，就是全部通过；第一行是 <b>FAIL</b> 并且<b>红灯一直闪</b>，就是有项目没过，看下面哪一行写着 FAIL。</li>
+<li>想再测一遍，按一下 STOP 键。测完按 POWER 关机就行。以后正常开机（不按住 STOP）就不会进入自检。</li>
+</ol>
+
+<div class="two no-break">
+<div><img src="oled_start.png"><div class="cap">第 4 步：提示松开 STOP</div></div>
+<div><img src="oled_key.png"><div class="cap">第 6 步：提示按 NET 键</div></div>
+</div>
+<div class="two no-break">
+<div><img src="oled_pass.png"><div class="cap">全部通过（蓝灯常亮）</div></div>
+<div><img src="oled_fail.png"><div class="cap">有问题的例子：温湿度、SD 卡、STOP 键没过（红灯闪）</div></div>
+</div>
+
+<h3>屏上每一行的意思，以及没过时先查哪里</h3>
+<table class="no-break">
+<tr><th>屏上</th><th>测的是什么</th><th>FAIL 时先查</th></tr>
+<tr><td>RTC</td><td>时钟芯片 U4</td><td>U4（16 脚芯片）有没有连锡、虚焊；R41、R42、C40</td></tr>
+<tr><td>MAC</td><td>网卡地址芯片 U5</td><td>U5（5 脚小芯片）焊接；它和 RTC 共用两根线，RTC 也没过就先查 R41、R42</td></tr>
+<tr><td>T/RH</td><td>温湿度传感器 U6，后面显示温度和湿度</td><td>U6（左上角很小的四脚元件）焊接。温度湿度数值明显离谱也算有问题</td></tr>
+<tr><td>VIN</td><td>核心板量到的输入电压，后面显示读数，应该约 11–12 V</td><td>R1、R2、C2；确认是 12 V 供电，不是只插了核心板的 USB</td></tr>
+<tr><td>SD</td><td>读 SD 卡，后面显示速度</td><td>卡插好没有；卡座 J10 的焊脚；R60–R65、R66–R71。换一张卡再试</td></tr>
+<tr><td>KEYS</td><td>两个按键，后面写 NET? 或 STOP? 就是那个键没过</td><td>对应的按键 SW2（NET）、SW3（STOP），以及 R54、R55、C50、C51</td></tr>
+<tr><td>SERVO</td><td>舵机控制信号</td><td>显示 OK 但舵机不转：查 J6、J7 排针、R52、R53，以及第 4 节 6 号点的舵机 5 V</td></tr>
+</table>
+<ul>
+<li><b>灯没闪</b>（第 5 步）：查那颗灯的方向和焊点，以及 R32（蓝）、R33（红）。</li>
+<li><b>屏一直不亮</b>：查 OLED 线序和焊点，以及 R50、R51。屏坏了测试照样会跑，最后红灯会一直闪。</li>
+<li>结果同时存了一份在核心板上，主人能看到完整的英文记录，您不用管。</li>
+</ul>
+
+<h2>6　交回前确认</h2>
+<ul>
+<li>第 4 节用的两根短接杜邦线已拔掉。</li>
+<li>核心板、SD 卡、舵机可以留在板上一起交回，拔下来时注意别把排针掰弯。</li>
+<li>JP1 仍然断开。</li>
+<li>三颗灯平躺、排齐，焊点光亮，多余的脚剪掉了。</li>
+<li>OLED 线序已核对，焊点有热缩管。</li>
+<li>没有清洗或喷涂过温湿度传感器 U6。</li>
+<li>第 7 节记录表已填写。任何一项读数和"正常"对不上，请写在记录表旁边，并拍一张那个位置的清晰照片；自检的结果画面也拍一张。</li>
+</ul>
+
+<h2 class="break">7　记录表</h2>
+<table>
+<tr><th>项目</th><th>正常</th><th>实测</th></tr>
+<tr><td colspan="3"><b>不通电（电阻）</b></td></tr>
+<tr><td>2 输入电压 对 GND</td><td>30–40 kΩ</td><td class="fill"></td></tr>
+<tr><td>4 系统 5 V 对 GND</td><td>≥ 100 kΩ</td><td class="fill"></td></tr>
+<tr><td>6 舵机 5 V 对 GND</td><td>≥ 100 kΩ</td><td class="fill"></td></tr>
+<tr><td>5 核心板供电 对 GND</td><td>几百 kΩ 以上</td><td class="fill"></td></tr>
+<tr><td>7 3.3 V 对 GND</td><td>≥ 1 kΩ</td><td class="fill"></td></tr>
+<tr><td>D1 / D7 / D3 正向</td><td>0.15–0.4 V</td><td class="fill"></td></tr>
+<tr><td>JP1 断开</td><td>不响</td><td class="fill"></td></tr>
+<tr><td colspan="3"><b>关机，接 12 V</b></td></tr>
+<tr><td>2 输入电压</td><td>约 11.6 V</td><td class="fill"></td></tr>
+<tr><td>电流</td><td>&lt; 1 mA</td><td class="fill"></td></tr>
+<tr><td colspan="3"><b>开机</b></td></tr>
+<tr><td>3 开关控制脚</td><td>约 1.5 V</td><td class="fill"></td></tr>
+<tr><td>4 系统 5 V</td><td>5.1–5.3 V</td><td class="fill"></td></tr>
+<tr><td>5 核心板供电</td><td>4.8–5.0 V</td><td class="fill"></td></tr>
+<tr><td>6 舵机 5 V</td><td>5.1–5.3 V</td><td class="fill"></td></tr>
+<tr><td>电流</td><td>5–30 mA</td><td class="fill"></td></tr>
+<tr><td>换另一路供电后 4 / 6</td><td>同上</td><td class="fill"></td></tr>
+<tr><td colspan="3"><b>短接 A、B 后</b></td></tr>
+<tr><td>7 3.3 V</td><td>3.2–3.4 V</td><td class="fill"></td></tr>
+<tr><td>绿 / 蓝 / 红灯</td><td>都能亮</td><td class="fill"></td></tr>
+<tr><td>屏 VCC</td><td>3.2–3.4 V</td><td class="fill"></td></tr>
+<tr><td>8 纽扣电池</td><td>约 3.0 V</td><td class="fill"></td></tr>
+<tr><td>欠压关断 / 恢复（选做）</td><td>约 9.2 V / 9.9 V</td><td class="fill"></td></tr>
+<tr><td colspan="3"><b>插核心板自检</b></td></tr>
+<tr><td>棋盘格画面，无坏点</td><td>是</td><td class="fill"></td></tr>
+<tr><td>蓝灯、红灯各闪 3 下</td><td>是</td><td class="fill"></td></tr>
+<tr><td>两个舵机都动了（没接就写"未接"）</td><td>是</td><td class="fill"></td></tr>
+<tr><td>屏上 T/RH 显示的温度 / 湿度</td><td>接近室温 / 30–80 %</td><td class="fill"></td></tr>
+<tr><td>屏上 VIN 读数</td><td>11–12 V</td><td class="fill"></td></tr>
+<tr><td>最终结果</td><td>ALL PASS，蓝灯常亮</td><td class="fill"></td></tr>
+</table>
+
+</body>
+</html>

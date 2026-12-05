@@ -23,6 +23,7 @@ carries. Paths are relative to the repository root, not to this directory.
 | `3rdparty/osd/DejaVuSansMono.ttf` | Bitstream, Inc.; DejaVu and Arev authors | Bitstream Vera + Arev — `3rdparty/osd/DejaVuSansMono.LICENSE` |
 | `agent/static/js/video-js-8.20.0/` | Brightcove / Video.js authors | Apache-2.0 |
 | `vendor/pcsim/sample/` | Blender Foundation, www.bigbuckbunny.org | CC BY 3.0. Ten seconds of Big Buck Bunny, re-encoded by `gen.sh`. |
+| `hardware/promax-baseboard/guide-r0.1/font.json` | The X.Org misc-fixed fonts | Public domain, by the font's own notice. The glyphs of the 5x8 font, as numbers |
 
 The OSD sources reference their license file from each header; that file is
 `3rdparty/osd/LICENSE`.
