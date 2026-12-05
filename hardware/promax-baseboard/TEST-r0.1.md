@@ -42,6 +42,8 @@ That is VIN = 21 v - 18. The values above use this formula. It was in #45, left 
 
 On the 12 V jack the reading is about 0.4 V above what 12 V less a diode would give. No meter was on the board, so whether that is the supply or the reading is not known: the 5 % of the pull-up alone is worth about 0.2 V at 12 V.
 
+Read again on 2026-12-05 on the same board, with the 12 V jack and USB both in: 50 readings in a row ran from 801 to 819 counts, which is 11.57 to 12.23 V, with a mean of 12.03 V. One count is 37 mV of VIN, so a single reading is good to about 0.3 V either way, and `bringup vin` takes a single one. A Pro Max with no baseboard reads full scale, which is 19.8 V by either formula.
+
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 
 Tested to learn what the hardware can do, not as a MotionSense feature. The driver and config are on the SDK fork's `hardware-test` branch, kept as a backup and not merged.
