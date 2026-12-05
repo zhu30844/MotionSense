@@ -21,7 +21,15 @@ updates, is under [`design/`](../design/README.md).
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [The build chain](build-chain.md) | How `./build.sh` reaches the app, what `build_firmware` does with the result, and who owns the files in the image |
+| [What Luckfox added on top of the Rockchip SDK](luckfox-additions.md) | The vendor's hooks, scripts and overlays, and what became of each in this image |
+| [Build parallelism](parallelism.md) | Why buildroot builds one package at a time, the setting that changes it, and what was measured |
+| [The Go agent](go-agent.md) | The flags the agent is built with, and why each is there |
+| [Where dependencies come from](dependencies.md) | Rockchip's libraries, media-server, and the packages asked of buildroot |
+| [Board configuration](board-configuration.md) | The product's own directory in the SDK fork, and its device tree |
+| [Upstream deltas that cannot be moved](upstream-deltas.md) | The vendor files edited in place, to be merged by hand when syncing with upstream |
 
 ---
 

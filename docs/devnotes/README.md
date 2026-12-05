@@ -9,7 +9,10 @@ a row. How a thing was found, when that is worth telling, is a post in
 
 ## Index
 
-TODO
+| Document | What it holds |
+|---|---|
+| [Bugs worth remembering](bugs.md) | Symptom, cause and fix, a row to a bug |
+| [Unexplained](unexplained.md) | What was seen and never traced, and what cleared it |
 
 ---
 

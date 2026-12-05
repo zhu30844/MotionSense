@@ -52,8 +52,9 @@ board's address on the USB network, is not private.
 - A link is relative to the file it is in. When a file is renamed, moved or
   deleted, search for its path and for its bare name, and move its pair too.
 - Files in `docs/devnotes/` hold table rows and nothing else.
-- A folder's README has an "Index" heading. It says `TODO` until the owner
-  asks for it to be filled.
+- A folder's README lists every document of the folder under its "Index"
+  heading, with a line on what it holds. A new document gets its line in the
+  same change, in both languages.
 - Before committing, run
   `python3 -I -B .claude/skills/path-references/scripts/check.py` and fix
   what it reports. The skill beside it explains each check.
