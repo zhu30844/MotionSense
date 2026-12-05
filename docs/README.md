@@ -1,5 +1,7 @@
 # MotionSense documentation
 
+[MotionSense](../README.md)
+
 Last edited: 2026-12-05
 
 What is written down about MotionSense, a folder to each kind. What is

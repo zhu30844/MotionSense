@@ -1,5 +1,7 @@
 # MotionSense manual
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 What to type, and in what order: building and flashing an image, building

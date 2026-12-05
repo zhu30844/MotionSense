@@ -2,6 +2,8 @@
 
 [English](update-a-board.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 运行中的板子用一个文件来升级，就是升级包：打出来，送过去，板子自己重启并刷写。为什么这样设计、里面发生了什么，见 [updates_cn.md](../design/updates_cn.md)。

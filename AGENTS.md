@@ -55,6 +55,11 @@ board's address on the USB network, is not private.
 - A folder's README lists every document of the folder under its "Index"
   heading, with a line on what it holds. A new document gets its line in the
   same change, in both languages.
+- Under its title a document under `docs/` has one line that leads back to
+  the indexes above it: for a document in `docs/design/`, links named `docs`
+  and `design` to the READMEs of those folders. The check prints the exact
+  line when it is missing.
+- A document carries no byline. Who wrote what is in the history.
 - Before committing, run
   `python3 -I -B .claude/skills/path-references/scripts/check.py` and fix
   what it reports. The skill beside it explains each check.
@@ -68,8 +73,9 @@ board's address on the USB network, is not private.
   not by line number. Check that each link opens.
 - Do not name other projects, and do not present this project's own tools:
   show the interface, or the few lines of shell a reader can use.
-- Under the date, say which model wrote the post and whether a person has
-  reviewed it. The posts already there show the form.
+- Under the date, say that an AI model wrote the post and whether a person
+  has reviewed it, without the model's version. The posts already there show
+  the form. This is the one byline there is.
 
 ## Code
 

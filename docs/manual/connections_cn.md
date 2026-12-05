@@ -2,6 +2,8 @@
 
 [English](connections.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 三种同时使用。它们各自独立地失效，这正是同时保留它们的价值所在。

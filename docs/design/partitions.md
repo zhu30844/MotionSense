@@ -1,5 +1,7 @@
 # Partitions
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 ```

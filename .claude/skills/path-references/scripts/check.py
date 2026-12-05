@@ -13,7 +13,7 @@ MotionSense checkout:
     python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
     python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
     python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
-    python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index
+    python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index, with a way back
 
 Exits 1 when it reports anything.
 """
@@ -442,6 +442,23 @@ def check_pairs():
     return problems
 
 
+def way_back(f):
+    """The line under a document's title that leads to the indexes above it:
+    [docs](../README.md) / [design](README.md) for docs/design/x.md."""
+    readme = "README_cn.md" if f.endswith("_cn.md") else "README.md"
+    folder = posixpath.dirname(f)
+    above = folder.split("/")
+    if posixpath.basename(f) == readme:
+        above = above[:-1]  # a README leads to the folders above its own
+    if not above:
+        return f"[MotionSense](../{readme})"  # docs/README leads to the repository's
+    links = []
+    for n, name in enumerate(above):
+        target = posixpath.relpath(posixpath.join("/".join(above[: n + 1]), readme), folder)
+        links.append(f"[{name}]({target})")
+    return " / ".join(links)
+
+
 TABLES_ONLY = "docs/devnotes/"
 
 
@@ -459,6 +476,8 @@ def check_tables():
                 continue
             if EN_DATE.match(line) or CN_DATE.match(line) or line.startswith("[English]("):
                 continue
+            if line.strip() == way_back(f):
+                continue
             problems.append(f"{f}:{i + 1}  prose in a tables-only document: {line.strip()[:40]}")
     return problems
 
@@ -469,9 +488,16 @@ INDEX_HEADINGS = ("## Index", "## 索引")
 def check_index():
     """A README under docs/ lists, under its Index heading, every document
     beside it and the README of every folder below it. The Chinese README
-    lists the Chinese copies."""
+    lists the Chinese copies. Every document has, under its title, the line
+    that leads back to those indexes; release notes are published as they
+    stand and have none."""
     problems = []
     docs = {f: lines for f, lines in sources() if TEXT_EXT.search(f) and f.startswith("docs/")}
+    for f in sorted(docs):
+        if f.startswith("docs/releases/"):
+            continue
+        if way_back(f) not in (line.strip() for line in docs[f][:10]):
+            problems.append(f"{f}:1  no way back to the index: expected the line {way_back(f)}")
     for readme in sorted(docs):
         name = posixpath.basename(readme)
         if name not in ("README.md", "README_cn.md"):

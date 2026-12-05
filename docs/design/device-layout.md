@@ -1,5 +1,7 @@
 # On-device layout
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 ```

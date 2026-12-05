@@ -1,5 +1,7 @@
 # What Luckfox added on top of the Rockchip SDK
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 The hook and overlay machinery is Rockchip's; the scripts filling it are

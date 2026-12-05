@@ -1,5 +1,7 @@
 # The board file
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 `/etc/motionsense/board.json` states what the board has. Both programs read

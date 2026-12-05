@@ -2,6 +2,8 @@
 
 [English](bugs.md) | 简体中文
 
+[docs](../README_cn.md) / [devnotes](README_cn.md)
+
 最后编辑：2026-12-05
 
 | 现象 | 原因 | 修复 |

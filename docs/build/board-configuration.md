@@ -1,5 +1,7 @@
 # Board configuration
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 Product-specific configuration lives in its own directory in the SDK fork,

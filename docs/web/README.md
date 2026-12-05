@@ -1,5 +1,7 @@
 # MotionSense on the web
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 What a browser or another program gets from the board over HTTP: the pages,

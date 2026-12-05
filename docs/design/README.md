@@ -1,5 +1,7 @@
 # MotionSense designs
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 Notes on the parts of MotionSense that were designed for it rather than

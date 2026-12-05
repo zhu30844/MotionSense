@@ -2,6 +2,8 @@
 
 [English](dependencies.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 | 依赖 | 来源 | 所在位置 |

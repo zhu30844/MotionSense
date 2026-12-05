@@ -1,5 +1,7 @@
 # The agent's URLs
 
+[docs](../README.md) / [web](README.md)
+
 Last edited: 2026-12-05
 
 What the agent serves, and the rules a new route or field follows. The routes

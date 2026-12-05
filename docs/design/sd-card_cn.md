@@ -2,6 +2,8 @@
 
 [English](sd-card.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 **文件系统不得使用 `orphan_file`。** e2fsprogs 1.47 及更高版本默认启用它。它占用 ext4 ro_compat 第 16 位，而这个 5.10 内核不支持该特性，因此卡会以只读方式挂载，而要求读写挂载的自动挂载规则会失败。`/mnt/sdcard` 永远不会出现，守护进程一直等待存储而不录制。要清除该特性，在 PC 上执行：

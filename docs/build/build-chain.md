@@ -1,5 +1,7 @@
 # The build chain
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 This is how MotionSense is built. How to put an app of your own into the

@@ -2,6 +2,8 @@
 
 [English](buildroot-changes.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 镜像里有哪些 package 是在一个 fragment 里声明的，由一个脚本把它变成 buildroot 的配置；怎么做、为什么这样做，见 [build/dependencies_cn.md](../build/dependencies_cn.md)。在已经构建过的目录树上，还有两件事要手动做。

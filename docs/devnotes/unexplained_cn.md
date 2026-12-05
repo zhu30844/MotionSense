@@ -2,6 +2,8 @@
 
 [English](unexplained.md) | 简体中文
 
+[docs](../README_cn.md) / [devnotes](README_cn.md)
+
 最后编辑：2026-12-05
 
 | 现象 | 已知的情况 | 怎么消失的 |

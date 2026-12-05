@@ -1,5 +1,7 @@
 # Adaptive time-lapse PTS
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-11-25
 
 The H.264 recording is a single continuous stream whose frame rate depends on

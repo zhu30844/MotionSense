@@ -25,7 +25,7 @@ python3 .claude/skills/path-references/scripts/check.py --refs     # paths and l
 python3 .claude/skills/path-references/scripts/check.py --anchors  # #anchors
 python3 .claude/skills/path-references/scripts/check.py --pairs    # X.md vs X_cn.md
 python3 .claude/skills/path-references/scripts/check.py --tables   # no prose in docs/devnotes/
-python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index
+python3 .claude/skills/path-references/scripts/check.py --index    # every doc in its folder's index, with a way back
 ```
 
 Run it from anywhere inside the MotionSense checkout. It exits 1 when it
@@ -74,7 +74,10 @@ What each check reports:
 - **`--index`**: a document under `docs/` that the README of its folder
   does not link under "Index", and a folder with a README that
   `docs/README.md` does not link. The Chinese README is held to the
-  Chinese copies. A new document gets its line in both.
+  Chinese copies. A new document gets its line in both. Also a document
+  under `docs/` without the line, under its title, that leads back to
+  the indexes above it; the report gives the line to write. Release
+  notes have none.
 
 Not checked: `3rdparty/`, `vendor/`, the vendored Video.js tree, minified
 files, and this skill's own files.

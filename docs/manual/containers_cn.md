@@ -2,6 +2,8 @@
 
 [English](containers.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 devcontainer 或一个用完即弃的镜像，可以让你用上各种工具而无需安装到主机上。

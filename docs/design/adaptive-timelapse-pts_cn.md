@@ -2,6 +2,8 @@
 
 [English](adaptive-timelapse-pts.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-11-25
 
 H.264 录像是一条连续的码流，其帧率取决于画面中是否有物体在动。场景静止时它是延时摄影；有物体移动时它以实时速度回放。切换是通过在每一帧进入编码器之前重写其 PTS 来实现的，位于 `record_thread`（`src/media.c`）中。本文说明为什么这样构建，以及它的不足之处。

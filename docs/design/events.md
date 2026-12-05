@@ -1,5 +1,7 @@
 # Events and the recording database
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 This is a design, agreed on 2026-11-25 and not built yet. It replaces the

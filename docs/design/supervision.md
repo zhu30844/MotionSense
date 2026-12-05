@@ -1,5 +1,7 @@
 # Supervision
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 Three layers, each for a failure the one before cannot see.

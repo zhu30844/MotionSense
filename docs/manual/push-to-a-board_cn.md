@@ -2,6 +2,8 @@
 
 [English](push-to-a-board.md) | 简体中文
 
+[docs](../README_cn.md) / [manual](README_cn.md)
+
 最后编辑：2026-12-05
 
 仓库根目录下的 `ms` 收纳了日常命令。不带参数运行会列出全部：

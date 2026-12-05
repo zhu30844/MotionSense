@@ -1,5 +1,7 @@
 # CPU frequency scaling on a board with a fixed core supply
 
+[docs](../README.md) / [blog](README.md)
+
 Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this

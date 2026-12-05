@@ -1,9 +1,8 @@
 # Decisions
 
-Last edited: 2026-12-05
+[docs](../README.md) / [roadmap](README.md)
 
-Written by Claude, an AI model made by Anthropic, from what the project's
-owner decided in the sessions the dates name. Not reviewed by a person.
+Last edited: 2026-12-05
 
 What was decided about the product, when and why; what was looked at and
 left as it is; and what is waiting. A row says enough for the question not

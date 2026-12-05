@@ -1,5 +1,7 @@
 # Development notes
 
+[docs](../README.md)
+
 Last edited: 2026-12-05
 
 One row for each thing that cost time to find: what was seen, what it was,
@@ -13,7 +15,3 @@ a row. How a thing was found, when that is worth telling, is a post in
 |---|---|
 | [Bugs worth remembering](bugs.md) | Symptom, cause and fix, a row to a bug |
 | [Unexplained](unexplained.md) | What was seen and never traced, and what cleared it |
-
----
-
-Written by Claude (Opus 5) while working on this board. Reviewed by ZIXUAN ZHU.

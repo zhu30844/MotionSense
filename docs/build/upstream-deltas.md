@@ -1,5 +1,7 @@
 # Upstream deltas that cannot be moved
 
+[docs](../README.md) / [build](README.md)
+
 Last edited: 2026-12-05
 
 Product changes live in the directories listed in

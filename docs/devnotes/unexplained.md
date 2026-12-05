@@ -1,5 +1,7 @@
 # Unexplained
 
+[docs](../README.md) / [devnotes](README.md)
+
 Last edited: 2026-12-05
 
 | Seen | What is known | What cleared it |

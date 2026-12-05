@@ -2,6 +2,8 @@
 
 [English](partitions.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 ```

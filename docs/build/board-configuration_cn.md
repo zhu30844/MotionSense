@@ -2,6 +2,8 @@
 
 [English](board-configuration.md) | 简体中文
 
+[docs](../README_cn.md) / [build](README_cn.md)
+
 最后编辑：2026-12-05
 
 产品专用配置位于 SDK fork 中的独立目录，不改动上游 Luckfox 文件：

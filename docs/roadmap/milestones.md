@@ -1,5 +1,7 @@
 # Milestones
 
+[docs](../README.md) / [roadmap](README.md)
+
 Last edited: 2026-12-05
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes

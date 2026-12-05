@@ -2,6 +2,8 @@
 
 [English](supervision.md) | 简体中文
 
+[docs](../README_cn.md) / [design](README_cn.md)
+
 最后编辑：2026-12-05
 
 一共三层，每一层处理上一层看不到的故障。

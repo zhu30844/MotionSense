@@ -1,5 +1,7 @@
 # Configuration
 
+[docs](../README.md) / [design](README.md)
+
 Last edited: 2026-12-05
 
 `config.json`, in `MotionSense/` on storage, holds what the user may change. The
