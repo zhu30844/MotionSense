@@ -69,8 +69,9 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
       design is [events.md](../design/events.md)
 - [ ] Better switching between motion and stillness, so an action is recorded
       whole: today the frame rate drops back as soon as one still frame is
-      reported (see *Known issues* in the [README](../../README.md)). It is the
-      same decision as where an event ends
+      reported
+      ([issue 78](https://github.com/zhu30844/MotionSense/issues/78)). It is
+      the same decision as where an event ends
 - [ ] Settings and secrets on the board, not on the card; a factory reset
       that erases them, started by holding a button
 
