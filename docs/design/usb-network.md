@@ -19,8 +19,8 @@ and `ms-hwaddr eth0` is what `RkLunch.sh` uses.
 The second is the one exception to the form: it does not have the locally
 administered bit. Linux names a USB network card `usb0` when its address has
 that bit and `eth0` when it does not, and Android's Ethernet service only
-takes up `eth0`; with the bit, a Pixel 7 enumerated the board and then made
-no use of it. An address without the bit lies in a range that was never
+takes up `eth0`; with the bit, an Android phone enumerated the board and
+then made no use of it. An address without the bit lies in a range that was never
 given to this project. It is used on the one cable between the board and the
 computer or phone and nowhere else.
 
@@ -49,9 +49,9 @@ removes them. Our script also leaves the configuration without a name, so on
 an image that still has them they do nothing.
 
 Tried on a Pro Max: a Linux PC sees the board once at boot, some 4 s in,
-takes it up with `cdc_ncm` and gets its address from it, and adb works; a
-Pixel 7 showed an Ethernet connection and got its address from the board when
-the same NCM card and addresses were set up by hand. Not tried: macOS and
+takes it up with `cdc_ncm` and gets its address from it, and adb works; an
+Android phone showed an Ethernet connection and got its address from the
+board when the same NCM card and addresses were set up by hand. Not tried: macOS and
 Windows.
 
 The same script then calls `ms-net usb0 host`. `ms-net` puts an interface in a
@@ -72,14 +72,14 @@ whole gadget off the controller: `UDC` in the gadget's configfs directory goes
 empty and the board is gone from the bus, though it is running and `usb0`
 still has its address. Every two seconds the script looks at `UDC` and writes
 the controller's name back if it is empty. The vendor's `S99usb0config`
-rebuilt the whole gadget instead, which gave it new random addresses. Tried on
-a Pro Max: the PC has the board back about two seconds after the plug goes in,
-with the same addresses.
+restarted the vendor's script instead, which takes every function out of the
+configuration and links it again. Tried on a Pro Max: the PC has the board
+back about two seconds after the plug goes in, with the same addresses.
 
-Tried on a Pro Max, serial `81d0a07cd3bbb4c8`: `usb0` is `7e:94:2d:cd:97:8e`
-and the PC's card is `enx500457289b23` after every boot and after the cable
-is pulled and put back. With the vendor's script the PC's card had a new name
-at every boot.
+Tried on a Pro Max: `usb0` has the same address, and the PC's card the same
+address and so the same name, after every boot and after the cable is pulled
+and put back. With the vendor's script the PC's card had a new name at every
+boot.
 
 This is what was built here. The same subject on any board with this SDK is
 in [the post on network addresses](../blog/network-identity.md#the-usb-network).

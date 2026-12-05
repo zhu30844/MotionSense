@@ -351,7 +351,9 @@ not change over many boots.
 
 **The form.** An address nobody bought must be locally administered: in the
 first byte, bit 1 set and bit 0 clear. The second hex digit is then 2, 6, a
-or e. This is also what tells a made-up address from a bought one.
+or e. This is also what tells a made-up address from a bought one. This
+product breaks the rule once, on purpose, for the PC's end of the USB
+cable; the comment in the script below says why.
 
 **The source.** Something the board has from birth and that never changes:
 the chip's ID. `rockchip_set_serialno`, next to the function above, reads 16
@@ -478,7 +480,7 @@ every boot. A PC names and remembers the card by its address. On Linux the
 card was `enxa61fb02c48c6` one day and `enx7605d4f0b702` the next, and an IP
 set up for one was not there for the other.
 
-They are two files in configfs:
+They are two files in configfs. In the vendor's gadget, whose card is RNDIS:
 
 ```
 /sys/kernel/config/usb_gadget/rockchip/functions/rndis.gs0/dev_addr
@@ -496,7 +498,9 @@ function.
 [`sysdrv/tools/board/android-tools/S50usbdevice`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/tools/board/android-tools/S50usbdevice)
 creates the function, links it and binds the controller in one run.
 
-So go after it, in an init script of your own numbered just above it:
+There are two ways past, and this project has used both. The first keeps
+the vendor's script and goes after it, in an init script of your own
+numbered just above it:
 
 ```sh
 G=/sys/kernel/config/usb_gadget/rockchip
@@ -514,13 +518,16 @@ echo "$udc" > $G/UDC                # back on
 the board leave and return once, 0.4 s apart, 5 s into the boot. The function
 directory outlives a restart of the vendor's script, which starts with
 `test -d ... || configfs_init`, so the addresses stay when a cable is pulled
-and put back.
+and put back. This is what the product did at first. The script is no longer
+in the repository, so the block above is all there is of it.
 
-These two need no storing: nothing reads them before your script runs, and
-working them out again costs nothing.
+Either way, the two addresses need no storing: nothing reads them before
+your script runs, and working them out again costs nothing.
 
-What this repository holds is one step past the block above. It does not go
-after the vendor's script: it takes its place.
+The second way, which the product uses now, does not go after the vendor's
+script: it takes its place. The change came when the card had to be NCM,
+which the vendor's script does not offer, and a script of our own has
+nothing to undo.
 [`onboard/S50usbdevice`](../../onboard/S50usbdevice) has the name of the
 vendor's script and is copied into the root filesystem after the vendor's
 files.
@@ -581,9 +588,9 @@ Why the card is NCM, and what was tried, is in
 
 ## Who hands out IPs
 
-`dhcpcd` runs for every port and asks for an address when one has a link.
-The USB network also gets a fixed `172.32.0.93` from the vendor's
-`S99usb0config`. The vendor's application start-up launches a DHCP client of
+In the vendor's image `dhcpcd` runs for every port and asks for an address
+when one has a link. The USB network also gets a fixed `172.32.0.93` from
+the vendor's `S99usb0config`. The vendor's application start-up launches a DHCP client of
 its own for the wired port; if you replace that start-up, bringing the port
 up is enough.
 
