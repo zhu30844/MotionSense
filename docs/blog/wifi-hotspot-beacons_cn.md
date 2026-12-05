@@ -20,7 +20,7 @@
 grep SDIO_ID /sys/bus/sdio/devices/*/uevent     # SDIO_ID=024C:B723
 ```
 
-`CONFIG_RTL8723BS=m` 在板子所用的内核配置里，是厂商提供的原样。同一个文件里的 `CONFIG_WL_ROCKCHIP` 会选中 `CFG80211` 和 `MAC80211`，在驱动之前加载的模块里有两个就是这么来的。
+`CONFIG_RTL8723BS=m` 在板子所用的内核配置里，是厂商提供的原样。同一个文件里的 `CONFIG_WL_ROCKCHIP` 会选中 `CFG80211` 和 `MAC80211`。前一个是驱动唯一需要的模块；后一个编了出来，驱动并不用它。
 
 摘自 `sysdrv/source/kernel/arch/arm/configs/luckfox_rv1106_linux_defconfig`：
 
@@ -97,7 +97,7 @@ rtl8723bu_nic.bin
 然后，热点的配置写在 `ap.conf` 里：
 
 ```sh
-for m in libarc4 cfg80211 mac80211 r8723bs; do insmod /oem/usr/ko/$m.ko; done
+for m in cfg80211 r8723bs; do insmod /oem/usr/ko/$m.ko; done
 ifconfig wlan0 192.168.4.1 netmask 255.255.255.0 up
 wpa_supplicant -B -i wlan0 -c ap.conf
 ```
@@ -164,6 +164,18 @@ case "$1" in
     ...
 esac
 ```
+
+脚本加载四个模块，驱动只需要两个。`r8723bs` 只用到 `cfg80211`：四个都加载时，`lsmod` 显示没有谁在用 `mac80211`，而 `libarc4` 只被 `mac80211` 用着。两种加载法各跑了一遍，同一块板子、同一部手机，`ap.conf` 里带着 `wps_disabled=1`：
+
+| | `cfg80211` 和 `r8723bs` | 四个都加载 |
+|---|---|---|
+| 被动扫描听到 beacon | 15 次里 15 次 | 15 次里 14 次 |
+| 手机连上 | 2 秒 | 2 秒 |
+| 每 0.2 秒 ping 一次 | 100 次里 100 次有应答 | 100 次里 100 次有应答 |
+| 手机到板子 TCP，30 秒 | 中位数 50.9 Mbit/s | 中位数 48.5 Mbit/s |
+| 板子到手机 TCP，30 秒 | 中位数 30.2 Mbit/s | 中位数 17.9 Mbit/s |
+
+哪一遍里都没有一秒是没流量的，最慢的一秒是 7.2 Mbit/s；手机的日志里两遍都没有心跳失败。各跑一遍、每遍 30 秒，最后一行的差别不能算数。只加载两个模块时，这张卡也连上了手机自己开的热点，用了 2 秒，30 次 ping 全部有应答。分支上的脚本没有改。
 
 `hand_out` 就是那个 DHCP 服务：`udhcpd` 加一份当场写出来的配置，和 [`onboard/ms-net`](../../onboard/ms-net) 给 USB 网络做的一样。
 
@@ -509,7 +521,7 @@ grep -qx 'denyinterfaces wlan0' "$R/etc/dhcpcd.conf" || echo 'denyinterfaces wla
 | SDK 自己的 WiFi 开关，保持关闭 | `hardware-test` 分支，[板级配置](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk) | 只有那段注释 |
 | 固件、带热点模式的 wpa_supplicant、`iw` 和 `iperf3` | `hardware-test` 分支，[`sysdrv/tools/board/buildroot/motionsense_defconfig`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/sysdrv/tools/board/buildroot/motionsense_defconfig)；在 `main` 上这个文件由 [`buildroot/buildroot-packages.fragment`](../../buildroot/buildroot-packages.fragment) 生成 | 留哪些工具：热点运行并不需要 `iw`、`iperf3`、`wpa_cli` 和 `wpa_passphrase` |
 | 让固件有驱动要的那个名字 | buildroot 的 `linux-firmware` 包，链接是它建的。`hardware-test` 分支在 overlay 里又放了一份，[`lib/firmware/rtlwifi/rtl8723bs_nic.bin`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/lib/firmware/rtlwifi/rtl8723bs_nic.bin)，那一份是多余的 | 没有 |
-| 加载模块、开热点或作客户端，以及 DHCP 服务 | `hardware-test` 分支，overlay 里的 [`etc/init.d/S41wifi`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/etc/init.d/S41wifi) | 热点的地址和分配的地址范围、放那两个文件的目录，以及模块所在的位置 |
+| 加载模块、开热点或作客户端，以及 DHCP 服务 | `hardware-test` 分支，overlay 里的 [`etc/init.d/S41wifi`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/etc/init.d/S41wifi) | 热点的地址和分配的地址范围、放那两个文件的目录，以及模块所在的位置。它加载四个模块，其实两个就够 |
 | 不让 dhcpcd 管 `wlan0` | `hardware-test` 分支，[`project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh) | 接口的名字 |
 | 热点的配置，带 `wps_disabled=1` | 板子上的一个文件 `/userdata/wifi/ap.conf`；不在任何仓库里 | 名字、密码和信道 |
 | 把信标压住的那个判断 | SDK，[`sysdrv/source/kernel/drivers/staging/rtl8723bs/core/rtw_ap.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/staging/rtl8723bs/core/rtw_ap.c) 里的 `start_bss_network` | 没有：厂商的源码，没有改动 |

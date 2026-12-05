@@ -37,8 +37,8 @@ grep SDIO_ID /sys/bus/sdio/devices/*/uevent     # SDIO_ID=024C:B723
 
 `CONFIG_RTL8723BS=m` is in the kernel configuration the board is built with,
 as the vendor ships it. `CONFIG_WL_ROCKCHIP`, in the same file, selects
-`CFG80211` and `MAC80211`, which is where two of the modules loaded before
-the driver come from.
+`CFG80211` and `MAC80211`. The first is the one module the driver needs; the
+second is built and the driver makes no use of it.
 
 From `sysdrv/source/kernel/arch/arm/configs/luckfox_rv1106_linux_defconfig`:
 
@@ -141,7 +141,7 @@ rtl8723bu_nic.bin
 Then, with the hotspot's configuration in `ap.conf`:
 
 ```sh
-for m in libarc4 cfg80211 mac80211 r8723bs; do insmod /oem/usr/ko/$m.ko; done
+for m in cfg80211 r8723bs; do insmod /oem/usr/ko/$m.ko; done
 ifconfig wlan0 192.168.4.1 netmask 255.255.255.0 up
 wpa_supplicant -B -i wlan0 -c ap.conf
 ```
@@ -217,6 +217,25 @@ case "$1" in
     ...
 esac
 ```
+
+The script loads four modules, and the driver needs two. `r8723bs` uses
+`cfg80211` and nothing else: with all four loaded, `lsmod` shows `mac80211`
+used by nothing and `libarc4` used by `mac80211` alone. Both ways were run
+once, on the same board and phone, with `wps_disabled=1` in `ap.conf`:
+
+| | `cfg80211` and `r8723bs` | All four |
+|---|---|---|
+| Passive scans that hear a beacon | 15 of 15 | 14 of 15 |
+| The phone joins | in 2 s | in 2 s |
+| Ping every 0.2 s | 100 of 100 answered | 100 of 100 answered |
+| TCP phone to board, 30 s | 50.9 Mbit/s median | 48.5 Mbit/s median |
+| TCP board to phone, 30 s | 30.2 Mbit/s median | 17.9 Mbit/s median |
+
+No second of any run was without traffic, the slowest being 7.2 Mbit/s, and
+the phone's log had no heartbeat failure in either. One run of 30 s each
+does not make the last row a difference. With the two modules the card also
+joined the phone's own hotspot, in 2 s, and 30 of 30 pings were answered.
+The branch's script was left as it is.
 
 `hand_out` is the DHCP server: `udhcpd` with a configuration written on the
 spot, as [`onboard/ms-net`](../../onboard/ms-net) does for the USB network.
@@ -678,7 +697,7 @@ each piece is this product's own and would be yours to change.
 | The SDK's own wifi switch, left off | `hardware-test` branch, [the board configuration](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/BoardConfig-SPI_NAND-Buildroot-RV1106_MotionSense_Pro_Max-IPC.mk) | Nothing but the comment |
 | The firmware, wpa_supplicant with AP mode, `iw` and `iperf3` | `hardware-test` branch, [`sysdrv/tools/board/buildroot/motionsense_defconfig`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/sysdrv/tools/board/buildroot/motionsense_defconfig); on `main` that file is generated from [`buildroot/buildroot-packages.fragment`](../../buildroot/buildroot-packages.fragment) | Which tools to keep: `iw`, `iperf3`, `wpa_cli` and `wpa_passphrase` are not needed for the hotspot to run |
 | The firmware under the name the driver asks for | Buildroot's `linux-firmware` package, which makes the link. The `hardware-test` branch has it a second time, [`lib/firmware/rtlwifi/rtl8723bs_nic.bin`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/lib/firmware/rtlwifi/rtl8723bs_nic.bin) in the overlay, which is not needed | Nothing |
-| Loading the modules, the hotspot or the client, and the DHCP server | `hardware-test` branch, [`etc/init.d/S41wifi`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/etc/init.d/S41wifi) in the overlay | The address and the range handed out, the directory of the two files, and where the modules are |
+| Loading the modules, the hotspot or the client, and the DHCP server | `hardware-test` branch, [`etc/init.d/S41wifi`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/overlay/overlay-motionsense/etc/init.d/S41wifi) in the overlay | The address and the range handed out, the directory of the two files, and where the modules are. It loads four modules where two are needed |
 | Keeping dhcpcd off `wlan0` | `hardware-test` branch, [`project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh`](https://github.com/zhu30844/luckfox-pico-sdk/blob/hardware-test/project/cfg/BoardConfig_MotionSense_Pro_Max/motionsense-rootfs-post.sh) | The interface's name |
 | The hotspot's configuration, with `wps_disabled=1` | A file on the board, `/userdata/wifi/ap.conf`; in no repository | The name, the password and the channel |
 | The check that holds the beacons back | SDK, `start_bss_network` in [`sysdrv/source/kernel/drivers/staging/rtl8723bs/core/rtw_ap.c`](https://github.com/LuckfoxTECH/luckfox-pico/blob/main/sysdrv/source/kernel/drivers/staging/rtl8723bs/core/rtw_ap.c) | Nothing: vendor source, not changed |
