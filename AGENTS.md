@@ -77,6 +77,8 @@ board's address on the USB network, is not private.
 - A post hands a job to someone who has the SDK: the method, what the SDK
   requires and where in its source that is, the traps, the checks, and what
   was not verified.
+- After the opening it says what it was done on, the board, its storage and
+  the SDK's version, and what it was not tried on.
 - Point at upstream source by path and by the name of the function or macro,
   not by line number. Check that each link opens.
 - Do not name other projects, and do not present this project's own tools:

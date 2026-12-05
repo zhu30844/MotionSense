@@ -4,13 +4,13 @@
 
 [docs](../README_cn.md) / [blog](README_cn.md)
 
-最后编辑：2026-11-26
+最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。
 
 用 Luckfox Pico SDK 构建出来的板子，除非有东西拦着，每次启动都会换一个以太网地址，USB 网络的那一对地址也一样。这篇讲怎么查出一个地址是从哪来的，瑞芯微原本想让它怎么工作，涉及的确切格式，以及怎么在不改厂商代码的前提下让地址固定下来。
 
-是在 Pico Pro Max 上做的：RV1106，SPI NAND。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有实际试过的地方会注明。
+是在 Pico Pro Max 上做的：RV1106，SPI NAND，SDK 1.4 版。没有试过的：eMMC（那里找 vendor storage 的方式不一样），以及 USB 网络对端是 Windows 或 macOS 的情况。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有实际试过的地方会注明。
 
 ## 方法：问板子，地址是谁设的
 

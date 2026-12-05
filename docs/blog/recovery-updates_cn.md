@@ -4,13 +4,13 @@
 
 [docs](../README_cn.md) / [blog](README_cn.md)
 
-最后编辑：2026-11-26
+最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。
 
 你有一块用 Luckfox Pico SDK 构建的板子，想通过网络升级它：有人上传一个文件，板子自己刷写然后回来，中途拔掉电源也不出事。这篇讲完整的路径，从上传的字节到新系统的第一次启动，以及让它安全的那个顺序和这样排的原因。
 
-是在 Pico Pro Max 上做的：RV1106，256 MB 的 SPI NAND。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。它建立在[分区那一篇](partitions_cn.md)之上，分区表和 `misc` 里消息的格式都在那里。
+是在 Pico Pro Max 上做的：RV1106，256 MB 的 SPI NAND，SDK 1.4 版。脚本擦写的是 NAND：用 eMMC 的板子要换成别的命令，这里的内容没有在那样的板子上试过。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。它建立在[分区那一篇](partitions_cn.md)之上，分区表和 `misc` 里消息的格式都在那里。
 
 ## 它能做到什么，做不到什么
 

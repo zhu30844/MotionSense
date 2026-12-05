@@ -4,13 +4,13 @@
 
 [docs](../README_cn.md) / [blog](README_cn.md)
 
-最后编辑：2026-11-26
+最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。
 
 你手上有 Luckfox Pico 的 SDK、一块 SPI NAND 的板子，以及一个要动分区的理由：升级要经得起断电，要有恢复出厂，还有些数据必须比这两者活得更久。这篇讲怎么着手，SDK 对它按名字认识的每个分区有什么要求，以及它会在哪些地方一声不吭地让你出错。
 
-这里的一切都是在 Pico Pro Max 上做的：RV1106，256 MB 的 SPI NAND。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有实际试过的地方会注明。
+这里的一切都是在 Pico Pro Max 上做的：RV1106，256 MB 的 SPI NAND，SDK 1.4 版。eMMC 上有些地方不一样，这里的内容都没有在 eMMC 上试过。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有实际试过的地方会注明。
 
 ## 分区表在哪
 

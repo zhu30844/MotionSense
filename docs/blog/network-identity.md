@@ -4,7 +4,7 @@ English | [简体中文](network-identity_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-11-26
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -15,7 +15,9 @@ network as well. This is how to find out where an address comes from, what
 Rockchip meant to happen, the exact formats involved, and how to make the
 addresses stay without changing vendor code.
 
-Done on a Pico Pro Max: RV1106, SPI NAND. Paths are in the SDK, linked to
+Done on a Pico Pro Max: RV1106, SPI NAND, version 1.4 of the SDK. Not tried:
+eMMC, where vendor storage is found differently, and Windows or macOS on the
+USB network. Paths are in the SDK, linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico). What
 was only read from code and not tried says so.
 

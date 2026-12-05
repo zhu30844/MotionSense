@@ -8,6 +8,21 @@
 
 面向 Luckfox Pico Pro Max（Rockchip RV1106，Ultra 的适配排在 2.0 之后）的运动触发录像程序。把 H.264 以 HLS 形式录到 SD 卡上，通过 WebRTC 提供实时画面、通过 HTTP 提供回放界面，并把运动事件记录到 SQLite。
 
+## 这个仓库里有什么
+
+两样东西。
+
+**这个程序**，本页后面讲的都是它：做什么用，怎么用，怎么构建。
+
+**在 Luckfox Pico SDK 上把它做出来所花的功夫**，写成了不用这个程序也能拿去用的样子，给手上是同一颗芯片的人：
+
+- [docs/blog/](docs/blog/README_cn.md)：一篇文章讲一个问题，有方法、它在 SDK 源码里的位置、有哪些坑、怎么检查。把自己的应用放进 SDK 的构建，改分区表，通过 recovery 升级，让网络地址固定下来，CPU 调频，WiFi 热点。
+- [docs/build/](docs/build/README_cn.md)：SDK 的构建是怎么运作的，Luckfox 在瑞芯微的基础上加了什么。
+- [docs/devnotes/](docs/devnotes/README_cn.md)：按现象、原因、修复排列的 bug。
+- [SDK fork](https://github.com/zhu30844/luckfox-pico-sdk)：板级配置、设备树和开发容器，本仓库是它里面的一个 submodule。
+
+这些都是在 Pico Pro Max 上做的：RV1106，SPI NAND。
+
 ## 用途
 
 最初是为一台共用冰箱写的——看谁拿了什么。也可能适合其他同类场景：几个小时静止不动，偶尔几秒钟有运动，比如宿舍、储物柜、仓库通道、地下室。

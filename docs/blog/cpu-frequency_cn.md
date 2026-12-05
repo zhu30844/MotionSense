@@ -10,7 +10,7 @@
 
 你手上有 Luckfox Pico 的 SDK，和一块 CPU 时钟从不变化的板子：`/sys/devices/system/cpu/cpufreq/` 是空的，而内核里调频的驱动一个不少。这篇讲怎么找出原因，怎么修，怎么不刷整个镜像就试一次设备树的改动，以及在一块改不了核心电压的板子上，频率表里的那些档位到底是什么意思。最值得看的是最后一部分：五档里有三档是同一个速度，而且这个速度不是显示出来的任何一个数字。
 
-这些是在 Pico Pro Max 上做的：RV1106，内核 5.10.160。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有在板上看到的地方会注明。
+这些是在 Pico Pro Max 上做的：RV1106，内核 5.10.160，SDK 1.4 版。讲的是核心供电固定的板子。SDK 里还有四块板子有同样的节点，没有试过。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有在板上看到的地方会注明。
 
 ## 现象
 

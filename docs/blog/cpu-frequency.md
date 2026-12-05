@@ -17,8 +17,10 @@ frequency table mean on a board that cannot change its core voltage. The
 last part is the one to read: three of the five rates are the same speed,
 and that speed is none of the numbers shown.
 
-Done on a Pico Pro Max: RV1106, kernel 5.10.160. Paths are in the SDK, linked
-to [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico).
+Done on a Pico Pro Max: RV1106, kernel 5.10.160, version 1.4 of the SDK. It
+concerns a board whose core supply is fixed. Four other boards in the SDK
+have the same node and were not tried. Paths are in the SDK, linked to
+[LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico).
 What was only read from code and not seen on the board says so.
 
 ## What you see

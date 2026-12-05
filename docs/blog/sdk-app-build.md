@@ -4,7 +4,7 @@ English | [简体中文](sdk-app-build_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-11-26
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -15,7 +15,9 @@ replace it with your own: how the SDK decides what to build, the places it
 lets you in without changing its files, and the two traps behind "I removed
 it, why is it still in the image".
 
-Done on a Pico Pro Max, RV1106. Paths are in the SDK, linked to
+Done on a Pico Pro Max: RV1106, SPI NAND, version 1.4 of the SDK. It was
+tried on no other board, though the build it describes is the one every board
+in the SDK goes through. Paths are in the SDK, linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico).
 
 ## Method

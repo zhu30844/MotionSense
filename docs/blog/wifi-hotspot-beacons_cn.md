@@ -4,13 +4,13 @@
 
 [docs](../README_cn.md) / [blog](README_cn.md)
 
-最后编辑：2026-12-04
+最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。
 
 你手上有 Luckfox Pico 的 SDK、一块板子，和一张带 RTL8723BS 的 SDIO WiFi 卡，想让板子开热点。热点起来了，手机连上了，网页也能打开。然后一有大流量，手机就卡住几秒、掉线，而笔记本根本连不住。这篇讲怎么把卡用起来，怎么判断热点没有在发信标，这个驱动为什么会这样，修好它的那一行配置，以及修好之后这张卡的表现。
 
-这些是在 Pico Pro Max 上做的，RV1106，内核 5.10.160，卡插在板子自己的卡槽里。客户端是一台 root 过的安卓手机和一台带 Intel 网卡的 Linux 工作站，都在 1 到 3 m 之内。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有在板上看到的地方会注明。
+这些是在 Pico Pro Max 上做的，RV1106，内核 5.10.160，SDK 1.4 版，卡插在板子自己的卡槽里。只试了一张卡、一块板子。客户端是一台 root 过的安卓手机和一台带 Intel 网卡的 Linux 工作站，都在 1 到 3 m 之内。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。只是从代码里读出来、没有在板上看到的地方会注明。
 
 ## 把卡用起来
 

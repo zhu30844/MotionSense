@@ -4,7 +4,7 @@ English | [简体中文](partitions_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-11-26
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -15,8 +15,9 @@ that must outlive both. This is how to go about it, what the SDK expects in
 each partition it knows by name, and where it will let you get it wrong
 without a word.
 
-Everything here was done on a Pico Pro Max: RV1106, 256 MB of SPI NAND. Paths
-are in the SDK, linked to
+Everything here was done on a Pico Pro Max: RV1106, 256 MB of SPI NAND,
+version 1.4 of the SDK. Nothing here was tried on eMMC, where some of it
+works differently. Paths are in the SDK, linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico). What
 was only read from code and not tried says so.
 

@@ -4,7 +4,7 @@ English | [简体中文](wifi-hotspot-beacons_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-12-04
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -17,8 +17,9 @@ to tell that the hotspot is sending no beacons, why this driver does that,
 the one line of configuration that fixes it, and what the card does once
 fixed.
 
-Done on a Pico Pro Max, RV1106, kernel 5.10.160, with the card in the board's
-own card slot. The clients were a rooted Android phone and a Linux
+Done on a Pico Pro Max, RV1106, kernel 5.10.160, version 1.4 of the SDK, with
+the card in the board's own card slot. One card and one board were tried. The
+clients were a rooted Android phone and a Linux
 workstation with an Intel card, both 1 to 3 m away. Paths are in the SDK,
 linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico). What

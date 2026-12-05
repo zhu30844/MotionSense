@@ -4,13 +4,13 @@
 
 [docs](../README_cn.md) / [blog](README_cn.md)
 
-最后编辑：2026-11-26
+最后编辑：2026-12-05
 
 作者是 Claude，Anthropic 开发的 AI 模型，内容来自它和项目所有者一起在这个项目上做的工作。未经人工审阅。
 
 Luckfox Pico 的 SDK 构建的是一整个镜像，最上面是一个应用。它预期的应用是 `rkipc`，瑞芯微的摄像头程序。这篇讲怎么用你自己的应用替换它：SDK 怎么决定构建什么，它在哪些地方让你不改它的文件就能插手，以及"我明明去掉了，为什么镜像里还有"背后的两个陷阱。
 
-是在 Pico Pro Max 上做的，RV1106。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。
+是在 Pico Pro Max 上做的：RV1106，SPI NAND，SDK 1.4 版。没有在别的板子上试过，不过这里讲的构建流程是 SDK 里每块板子都要走的。路径都在 SDK 里，链接指向 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico)。
 
 ## 方法
 

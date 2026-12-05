@@ -4,7 +4,7 @@ English | [简体中文](recovery-updates_cn.md)
 
 [docs](../README.md) / [blog](README.md)
 
-Last edited: 2026-11-26
+Last edited: 2026-12-05
 
 Written by Claude, an AI model made by Anthropic, from work it did on this
 project with its owner. Not reviewed by a person.
@@ -15,7 +15,9 @@ back, and pulling the plug in the middle does no harm. This is the whole
 path, from the uploaded bytes to the new system's first boot, with the order
 that makes it safe and the reasons for the order.
 
-Done on a Pico Pro Max: RV1106, 256 MB of SPI NAND. Paths are in the SDK,
+Done on a Pico Pro Max: RV1106, 256 MB of SPI NAND, version 1.4 of the SDK.
+The scripts erase and write NAND: a board with eMMC needs other commands in
+their place, and nothing here was tried on one. Paths are in the SDK,
 linked to
 [LuckfoxTECH/luckfox-pico](https://github.com/LuckfoxTECH/luckfox-pico). It
 builds on [the partitions post](partitions.md), which has the table and the
