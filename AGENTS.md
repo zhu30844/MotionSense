@@ -17,7 +17,8 @@ the same text.
   front end in `agent/web`. The [README](README.md) says how they fit.
 - What is installed on the board as it is, scripts and their configuration,
   is in `onboard/`. What runs on the computer is in `scripts/`, except `ms`,
-  the day-to-day commands, which stays at the top.
+  the day-to-day commands, which stays at the top. What is asked of
+  buildroot is declared in `buildroot/`.
 - [`docs/README.md`](docs/README.md) says which folder holds what. Read
   [`docs/devnotes/`](docs/devnotes/README.md) before debugging something
   strange, and [`docs/manual/`](docs/manual/README.md) before building,

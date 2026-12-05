@@ -11,7 +11,7 @@ HERE=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 APP_DIR=$(dirname "$HERE")
 SDK_DIR=$(cd "$APP_DIR/../../.." && pwd)
 
-FRAGMENT="$APP_DIR/buildroot-packages.fragment"
+FRAGMENT="$APP_DIR/buildroot/buildroot-packages.fragment"
 BASE="$SDK_DIR/sysdrv/tools/board/buildroot/luckfox_pico_defconfig"
 OUT="$SDK_DIR/sysdrv/tools/board/buildroot/motionsense_defconfig"
 

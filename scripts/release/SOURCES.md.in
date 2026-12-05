@@ -25,7 +25,7 @@ the revision named. That repository is public and will remain so; its
 `sysdrv/tools/board/buildroot/` holds the Buildroot configuration used.
 
 The Buildroot package set is generated from
-`project/app/motionsense/buildroot-packages.fragment` by
+`project/app/motionsense/buildroot/buildroot-packages.fragment` by
 `project/app/motionsense/scripts/gen-buildroot-defconfig.sh`; the generated
 defconfig is `sysdrv/tools/board/buildroot/motionsense_defconfig`.
 
