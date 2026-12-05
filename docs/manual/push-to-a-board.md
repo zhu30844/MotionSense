@@ -51,14 +51,31 @@ md5sum project/app/out/bin/motionsense-agent
 
 ## Reflashing just the app
 
-The app is on its own partition, so iterating does not need a full reflash:
+The app is on its own partition, so iterating does not need a full reflash.
+Make an update package with that partition alone and send it. The board
+flashes it and comes back, with `userdata` as it was:
 
 ```bash
-./rkflash.sh oem
+scripts/mk-update.sh --only oem
+curl -T MotionSense-dev-1234abc-luckfox-pico-pro-max-update.tar http://172.32.0.93/api/update
 ```
 
-`rkflash.sh` also accepts `boot`, `rootfs`, `userdata`, `uboot`, `loader`,
-`update`, `erase`.
+[update-a-board.md](update-a-board.md) has the rest. Measured on a Pro Max:
+20 MB, 9 s to upload, and the board answers again 48 s after the upload
+began.
+
+Do not use `./rkflash.sh oem`, or the script's other single-partition
+targets. Tried on 2026-12-05 with `oem`:
+
+- As it is, after `adb reboot loader`, it prints "parameter is invalid" and
+  writes nothing: the board is in Maskrom mode and the script does not
+  download the loader first. It still exits 0.
+- With the loader downloaded first, by
+  `upgrade_tool db output/image/download.bin`, the write is reported as
+  done. On the next boot the kernel can attach neither `oem` nor `userdata`,
+  the vendor's mount script formats both, and the board restarts over and
+  over with no app on it. `./rkflash.sh update` brings it back, without what
+  was in `userdata`.
 
 Pushing the binary over adb and restarting the service is faster still, and
 is what `./ms deploy` does.
