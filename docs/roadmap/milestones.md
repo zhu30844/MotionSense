@@ -1,4 +1,4 @@
-# Roadmap
+# Milestones
 
 Last edited: 2026-12-05
 
@@ -36,10 +36,10 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 ### Updates
 - [x] A partition table with `misc`, `recovery` and a `userdata` that holds an
       update package, in place before 2.0 ships: changing it later means
-      another reflash. See [partitions.md](design/partitions.md)
+      another reflash. See [partitions.md](../design/partitions.md)
 - [x] Updating through recovery: an uploaded package is flashed after a
       reboot, and a flash interrupted by a power loss starts over. See
-      [updates.md](design/updates.md)
+      [updates.md](../design/updates.md)
 - [ ] A login before the update endpoint is offered to users: today anyone
       who can reach the agent can flash the board
 - [x] The version in `/api/status` and on the status page: it tells whether
@@ -50,7 +50,7 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [ ] A redesigned front end on Vue and Vite
 - [ ] The same functions as the current pages
 - [ ] A log page, which also shows safe mode and the count of bad boots
-- [x] The agent's routes are in the namespaces of [api.md](web/api.md). Three of
+- [x] The agent's routes are in the namespaces of [api.md](../web/api.md). Three of
       its field rules are still broken:
 - [ ] `/api/status` drops the formatted fields (`cpuTemp`, `systemUptime`,
       `lastRecord`, …): they go with the hand-written pages that read them
@@ -64,10 +64,10 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 
 ### Recording
 - [ ] Events as intervals, replacing the marks the databases hold today. The
-      design is [events.md](design/events.md)
+      design is [events.md](../design/events.md)
 - [ ] Better switching between motion and stillness, so an action is recorded
       whole: today the frame rate drops back as soon as one still frame is
-      reported (see *Known issues* in the [README](../README.md)). It is the
+      reported (see *Known issues* in the [README](../../README.md)). It is the
       same decision as where an event ends
 - [ ] Settings and secrets on the board, not on the card; a factory reset
       that erases them, started by holding a button
@@ -91,7 +91,7 @@ which the Ultra has and the Pro Max does not, has no use for now.
 - Updates: eMMC, and its own board file
 - CI releases both boards in parallel
 - Audio. The recording database is designed with room for it and nothing of
-  it is built: see *Not in this design* in [events.md](design/events.md#not-in-this-design)
+  it is built: see *Not in this design* in [events.md](../design/events.md#not-in-this-design)
 
 ### Features
 - Peripherals

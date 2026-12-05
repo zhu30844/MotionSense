@@ -112,7 +112,7 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 ## 计划
 
-见 [路线图](docs/ROADMAP_cn.md)。
+见 [路线图](docs/roadmap/README_cn.md)。
 
 ## 适用范围
 
