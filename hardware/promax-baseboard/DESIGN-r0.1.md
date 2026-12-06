@@ -2,14 +2,15 @@
 
 English | [简体中文](DESIGN-r0.1_cn.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-07
 
 What was decided for the first baseboard and its enclosure in the design
 sessions of 2026-11-26 and 27, and why; what was checked against a datasheet
 and what was only assumed; the traps met on the way to an order; and what is
 still open. The circuit, the placement and the tracks themselves are in the
 scripts beside this file, which say what they do. What the assembled board
-did on the bench is in [TEST-r0.1.md](TEST-r0.1.md).
+did on the bench is in [TEST-r0.1.md](TEST-r0.1.md), and what a review of
+the files found afterwards is in [REVIEW-r0.1.md](REVIEW-r0.1.md).
 
 ## What it is
 

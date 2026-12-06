@@ -2,7 +2,7 @@
 
 English | [简体中文](TEST-r0.1_cn.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-07
 
 The first SMT-assembled baseboard, tested remotely on 2026-12-04 over USB from a PC next to it. Testing this way was awkward, so the board will be tested again later. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.
 
@@ -45,6 +45,12 @@ That is VIN = 21 v - 18. The values above use this formula. It was in #45, left 
 On the 12 V jack the reading is about 0.4 V above what 12 V less a diode would give. No meter was on the board, so whether that is the supply or the reading is not known: the 5 % of the pull-up alone is worth about 0.2 V at 12 V.
 
 Read again on 2026-12-05 on the same board, with the 12 V jack and USB both in: 50 readings in a row ran from 801 to 819 counts, which is 11.57 to 12.23 V, with a mean of 12.03 V. One count is 37 mV of VIN, so a single reading is good to about 0.3 V either way. `bringup vin` now takes the mean of 64: ten runs gave 11.99 to 12.04 V. A Pro Max with no baseboard reads full scale, which is 19.8 V by either formula.
+
+## Finding: the servos shake when 12 V is connected
+
+Seen in 2026-12 on the assembled board: the servos shake briefly when 12 V is connected. How long, on which servo, and whether the board was already running from USB were not recorded.
+
+Read on the board on 2026-12-07, 49 hours after it booted, with the 12 V jack and USB both in: the two servo signal pins, GPIO1_C6 and GPIO1_C7, were GPIO inputs with the SoC's pull-down on and read low; no PWM channel was exported, so nothing was sending pulses; VIN read 11.6 to 12.1 V. Why they may shake, and what would tell the causes apart, is under "The servo rail cannot be switched" in [REVIEW-r0.1.md](REVIEW-r0.1.md#the-servo-rail-cannot-be-switched).
 
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 
