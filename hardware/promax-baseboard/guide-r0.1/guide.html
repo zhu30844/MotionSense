@@ -106,8 +106,8 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <table class="no-break">
 <tr><th>测试点（见位置图）</th><th>在哪里量</th><th>正常读数</th><th>不正常</th></tr>
 <tr><td>2　输入电压</td><td>C1 大电容的"+"脚</td><td>约 30–40 kΩ</td><td rowspan="5">低于 10 Ω 就是短路，<b>不要通电</b>，先找连锡</td></tr>
-<tr><td>4　系统 5 V</td><td>C13 左端焊盘</td><td>约 100 kΩ 或更高</td></tr>
-<tr><td>6　舵机 5 V</td><td>C26 大电容的"+"脚</td><td>约 100 kΩ 或更高</td></tr>
+<tr><td>4　系统 5 V</td><td>C13 左端焊盘</td><td>约 100–115 kΩ</td></tr>
+<tr><td>6　舵机 5 V</td><td>C26 大电容的"+"脚</td><td>慢慢升到约 100–115 kΩ，要等一两分钟；升过 50 kΩ 还在往上走就算正常</td></tr>
 <tr><td>5　核心板供电</td><td>D3 右端焊盘</td><td>几百 kΩ 以上</td></tr>
 <tr><td>7　3.3 V</td><td>UART3 排针标"3V"的那一针</td><td>1 kΩ 以上</td></tr>
 </table>
@@ -126,7 +126,7 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <table class="no-break">
 <tr><th>点</th><th>正常电压</th></tr>
 <tr><td>1　圆口进来的电压（D1 右端）</td><td>用圆口供电时约 12 V；用 J2 供电时约 0 V 或 1 V 以下的小数值，也正常</td></tr>
-<tr><td>2　输入电压（C1 "+"）</td><td>约 11.6 V（比电源低 0.3–0.5 V）</td></tr>
+<tr><td>2　输入电压（C1 "+"）</td><td>比电源低 0.1–0.3 V（电源 12.0 V 时约 11.8 V）</td></tr>
 <tr><td>3　开关控制脚（R4 左端）</td><td>0 V</td></tr>
 <tr><td>4、5、6</td><td>都是 0 V</td></tr>
 <tr><td>电源电流</td><td>接近 0（1 mA 以下）</td></tr>
@@ -136,11 +136,11 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <table class="no-break">
 <tr><th>点</th><th>正常电压</th></tr>
 <tr><td>3　开关控制脚</td><td>约 1.5 V</td></tr>
-<tr><td>4　系统 5 V</td><td>5.1–5.3 V</td></tr>
-<tr><td>5　核心板供电</td><td>4.8–5.0 V</td></tr>
-<tr><td>6　舵机 5 V</td><td>5.1–5.3 V</td></tr>
+<tr><td>4　系统 5 V</td><td>约 5.2 V（5.0–5.4 V）</td></tr>
+<tr><td>5　核心板供电</td><td>和 4 号点几乎一样，最多低 0.2 V：没插核心板时这一路没有负载</td></tr>
+<tr><td>6　舵机 5 V</td><td>约 5.2 V（5.0–5.4 V）</td></tr>
 <tr><td>7　3.3 V</td><td><b>0 V，这是正常的</b>：这路 3.3 V 要等核心板插上才打开</td></tr>
-<tr><td>电源电流</td><td>约 5–30 mA</td></tr>
+<tr><td>电源电流</td><td>约 0.5 mA（2 mA 以下）。电源表头显示 0.00 A 也正常</td></tr>
 </table>
 <p>开机一分钟后摸一下 U1、U2（两颗六脚小芯片）和 L1、L2（两个方形大电感），应该不烫手。</p>
 
@@ -152,7 +152,7 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <li>先关机。用一根杜邦线（公对公）短接右排排母的 <b>A 孔和 B 孔</b>（位置图蓝圈：从带"40"字样的一端往下数第 2 孔和第 5 孔）。</li>
 <li>开机：7 号点（3.3 V）应该是 3.2–3.4 V，<b>绿色电源灯（PWR）亮</b>。</li>
 <li>OLED 线插上 J5：量屏上的 VCC 对 GND，应该是 3.2–3.4 V。屏不会亮，正常（要等装好程序）。</li>
-<li>测蓝灯和红灯：再用一根杜邦线，一头插 UART3 排针的"3V"针，另一头依次碰左排排母（带"1"字样的一列）从"1"往下数的第 12 孔和第 14 孔：碰第 12 孔蓝灯（NET）亮，碰第 14 孔红灯（REC）亮。只碰这两个孔，别碰别的孔。</li>
+<li>测蓝灯和红灯：再用一根杜邦线，一头插 UART3 排针的"3V"针，另一头依次碰左排排母（带"1"字样的一列）从"1"往下数的第 12 孔和第 14 孔：碰第 12 孔蓝灯（NET）亮，碰第 14 孔红灯（REC）亮。蓝灯会比另外两颗暗，能看出亮就行。只碰这两个孔，别碰别的孔。</li>
 <li>测完关机，<b>把两根杜邦线都拔掉</b>。</li>
 </ol>
 
@@ -160,7 +160,7 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <p>关机状态下装上 CR1220，正极朝上。8 号点（电池座上方的焊片）对 GND 约 3.0 V。</p>
 
 <h3>选做：欠压保护</h3>
-<p>有可调电源的话，开机状态下从 12 V 慢慢往下调：约 9.2 V 时 4、6 号点的 5 V 应该消失；再慢慢往上调，约 9.9 V 时恢复。</p>
+<p>有可调电源的话，开机状态下从 12 V 慢慢往下调：约 9.2 V 时 4、6 号点的 5 V 应该消失；再慢慢往上调，约 9.6 V 时恢复。两个数各有 0.4 V 左右的出入。</p>
 
 <h2>5　插核心板自检</h2>
 <p>核心板里的程序会把每一项测试结果显示在 OLED 上，不用接电脑。屏上是英文缩写，含义见下表。</p>
@@ -201,7 +201,7 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <tr><td>RTC</td><td>时钟芯片 U4</td><td>U4（16 脚芯片）有没有连锡、虚焊；R41、R42、C40</td></tr>
 <tr><td>MAC</td><td>网卡地址芯片 U5</td><td>U5（5 脚小芯片）焊接；它和 RTC 共用两根线，RTC 也没过就先查 R41、R42</td></tr>
 <tr><td>T/RH</td><td>温湿度传感器 U6，后面显示温度和湿度</td><td>U6（左上角很小的四脚元件）焊接。温度湿度数值明显离谱也算有问题</td></tr>
-<tr><td>VIN</td><td>核心板量到的输入电压，后面显示读数，应该约 11–12 V</td><td>R1、R2、C2；确认是 12 V 供电，不是只插了核心板的 USB</td></tr>
+<tr><td>VIN</td><td>核心板量到的输入电压，后面显示读数，用 12 V 供电时应该约 11.5–12.5 V</td><td>R1、R2、C2；确认是 12 V 供电，不是只插了核心板的 USB</td></tr>
 <tr><td>SD</td><td>读 SD 卡，后面显示速度</td><td>卡插好没有；卡座 J10 的焊脚；R60–R65、R66–R71。换一张卡再试</td></tr>
 <tr><td>KEYS</td><td>两个按键，后面写 NET? 或 STOP? 就是那个键没过</td><td>对应的按键 SW2（NET）、SW3（STOP），以及 R54、R55、C50、C51</td></tr>
 <tr><td>SERVO</td><td>舵机控制信号</td><td>显示 OK 但舵机不转：查 J6、J7 排针、R52、R53，以及第 4 节 6 号点的舵机 5 V</td></tr>
@@ -228,34 +228,34 @@ ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
 <tr><th>项目</th><th>正常</th><th>实测</th></tr>
 <tr><td colspan="3"><b>不通电（电阻）</b></td></tr>
 <tr><td>2 输入电压 对 GND</td><td>30–40 kΩ</td><td class="fill"></td></tr>
-<tr><td>4 系统 5 V 对 GND</td><td>≥ 100 kΩ</td><td class="fill"></td></tr>
-<tr><td>6 舵机 5 V 对 GND</td><td>≥ 100 kΩ</td><td class="fill"></td></tr>
+<tr><td>4 系统 5 V 对 GND</td><td>100–115 kΩ</td><td class="fill"></td></tr>
+<tr><td>6 舵机 5 V 对 GND</td><td>升过 50 kΩ，最终 100–115 kΩ</td><td class="fill"></td></tr>
 <tr><td>5 核心板供电 对 GND</td><td>几百 kΩ 以上</td><td class="fill"></td></tr>
 <tr><td>7 3.3 V 对 GND</td><td>≥ 1 kΩ</td><td class="fill"></td></tr>
 <tr><td>D1 / D7 / D3 正向</td><td>0.15–0.4 V</td><td class="fill"></td></tr>
 <tr><td>JP1 断开</td><td>不响</td><td class="fill"></td></tr>
 <tr><td colspan="3"><b>关机，接 12 V</b></td></tr>
-<tr><td>2 输入电压</td><td>约 11.6 V</td><td class="fill"></td></tr>
+<tr><td>2 输入电压</td><td>比电源低 0.1–0.3 V</td><td class="fill"></td></tr>
 <tr><td>电流</td><td>&lt; 1 mA</td><td class="fill"></td></tr>
 <tr><td colspan="3"><b>开机</b></td></tr>
 <tr><td>3 开关控制脚</td><td>约 1.5 V</td><td class="fill"></td></tr>
-<tr><td>4 系统 5 V</td><td>5.1–5.3 V</td><td class="fill"></td></tr>
-<tr><td>5 核心板供电</td><td>4.8–5.0 V</td><td class="fill"></td></tr>
-<tr><td>6 舵机 5 V</td><td>5.1–5.3 V</td><td class="fill"></td></tr>
-<tr><td>电流</td><td>5–30 mA</td><td class="fill"></td></tr>
+<tr><td>4 系统 5 V</td><td>5.0–5.4 V</td><td class="fill"></td></tr>
+<tr><td>5 核心板供电</td><td>比 4 号低 0–0.2 V</td><td class="fill"></td></tr>
+<tr><td>6 舵机 5 V</td><td>5.0–5.4 V</td><td class="fill"></td></tr>
+<tr><td>电流</td><td>约 0.5 mA（&lt; 2 mA）</td><td class="fill"></td></tr>
 <tr><td>换另一路供电后 4 / 6</td><td>同上</td><td class="fill"></td></tr>
 <tr><td colspan="3"><b>短接 A、B 后</b></td></tr>
 <tr><td>7 3.3 V</td><td>3.2–3.4 V</td><td class="fill"></td></tr>
-<tr><td>绿 / 蓝 / 红灯</td><td>都能亮</td><td class="fill"></td></tr>
+<tr><td>绿 / 蓝 / 红灯</td><td>都能亮（蓝灯较暗）</td><td class="fill"></td></tr>
 <tr><td>屏 VCC</td><td>3.2–3.4 V</td><td class="fill"></td></tr>
 <tr><td>8 纽扣电池</td><td>约 3.0 V</td><td class="fill"></td></tr>
-<tr><td>欠压关断 / 恢复（选做）</td><td>约 9.2 V / 9.9 V</td><td class="fill"></td></tr>
+<tr><td>欠压关断 / 恢复（选做）</td><td>约 9.2 V / 9.6 V</td><td class="fill"></td></tr>
 <tr><td colspan="3"><b>插核心板自检</b></td></tr>
 <tr><td>棋盘格画面，无坏点</td><td>是</td><td class="fill"></td></tr>
 <tr><td>蓝灯、红灯各闪 3 下</td><td>是</td><td class="fill"></td></tr>
 <tr><td>两个舵机都动了（没接就写"未接"）</td><td>是</td><td class="fill"></td></tr>
 <tr><td>屏上 T/RH 显示的温度 / 湿度</td><td>接近室温 / 30–80 %</td><td class="fill"></td></tr>
-<tr><td>屏上 VIN 读数</td><td>11–12 V</td><td class="fill"></td></tr>
+<tr><td>屏上 VIN 读数</td><td>11.5–12.5 V</td><td class="fill"></td></tr>
 <tr><td>最终结果</td><td>ALL PASS，蓝灯常亮</td><td class="fill"></td></tr>
 </table>
 
