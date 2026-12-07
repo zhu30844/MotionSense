@@ -34,7 +34,8 @@ table below.
   button filters.
 - Datasheets fetched by LCSC number: 38 of the 40 parts. The two that did
   not come are the humidity sensor and the green LED.
-- On the assembled board, registers read with `io` over ssh.
+- On the assembled board, registers read with `io` over ssh, and a plug
+  test with VIN and the servo signal pins logged.
 
 Each finding says what it rests on: a datasheet with its page, the design
 files, a reading on the board, or reasoning that nothing has confirmed yet.
@@ -45,9 +46,8 @@ files, a reading on the board, or reasoning that nothing has confirmed yet.
 
 [Issue 85](https://github.com/zhu30844/MotionSense/issues/85)
 
-Seen on the bench: the servos shake briefly when 12 V is connected. How
-long, on which servo, and whether the board was already running from USB
-were not recorded.
+Seen on the bench, on two boards powered from 12 V alone: both servos kick
+once when 12 V is connected.
 
 What the files and the board say:
 
@@ -70,26 +70,36 @@ What the files and the board say:
   pull-down on the board. While the SoC's own 3.3 V is still rising nothing
   holds them.
 
-So the servos get power and no pulse. Three causes fit and none is
-confirmed: the servo's own start, which an analog servo shows when it is
-powered with no pulse; a disturbance on the signal lines while the SoC's
-rails rise; and the rail starting more than once as the plug's contact
-bounces, since the `UVLO` node has no capacitor.
+So the servos get power and no pulse. Three causes fit: the servo's own
+start, which an analog servo shows when it is powered with no pulse; a
+disturbance on the signal lines while the SoC's rails rise; and the rail
+starting more than once as the plug's contact bounces, since the `UVLO`
+node has no capacitor.
 
 The analyzers' estimate of 2.66 A into the servo rail's capacitors assumes
 a soft start of 1 ms. With the datasheet's 5 ms it is 0.53 A for 514 uF,
 against a current limit of 4 A at least, so the regulator is not what
 restarts.
 
-What would tell them apart, with the board kept up on USB: connect 12 V
-with no pulses running; then again with 1500 us pulses already running on
-both channels. If the first is quiet, it was the signal lines. If the
-first shakes and the second goes to the middle cleanly, it is the order of
-power and pulses. If both shake, look at `V_SERVO` on a scope.
+A plug test the same day, with the board kept up on USB, is in
+[TEST-r0.1.md](TEST-r0.1.md#plug-test-on-2026-12-07). At each of eight
+arrivals of 12 V, VIN rose once and stayed up, and with the lines left as
+they are after boot neither signal pin saw an edge. That speaks for the
+first cause and against the third. The second is not excluded for a start
+from 12 V alone, where the SoC boots with the servo rail already up.
 
-For the next revision, whatever the cause: U2's enable from a spare SoC pin
-with a pull-down, so that the rail is off until firmware has the pulses
-running, and 10k from each signal line to ground.
+The test was also to show whether the kick is still there with 1500 us
+pulses already running. What the servos did in that round was not observed
+reliably, so it is open, and it decides the change below: connect 12 V
+with the pulses running and watch. If the servos stay still, the order of
+power and pulses is the cure. If they kick, look at `V_SERVO` on a scope
+and try a slower rise.
+
+For the next revision: U2's enable from a spare SoC pin with a pull-down,
+so that the rail is off until firmware has the pulses running, and 10k
+from each signal line to ground. Until the open point is settled, this is
+known to let firmware turn the servos off and choose when they start, not
+to remove the kick.
 
 ### The blue LED is driven from 3.3 V
 

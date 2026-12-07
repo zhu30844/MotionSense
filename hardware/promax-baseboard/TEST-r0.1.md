@@ -48,9 +48,33 @@ Read again on 2026-12-05 on the same board, with the 12 V jack and USB both in: 
 
 ## Finding: the servos shake when 12 V is connected
 
-Seen in 2026-12 on the assembled board: the servos shake briefly when 12 V is connected. How long, on which servo, and whether the board was already running from USB were not recorded.
+Seen in 2026-12 on two assembled boards, each powered from 12 V alone: both servos kick once when 12 V is connected. The second board took the first one's place under the same Pro Max on 2026-12-07, and `bringup servo` swept both servos on it.
 
-Read on the board on 2026-12-07, 49 hours after it booted, with the 12 V jack and USB both in: the two servo signal pins, GPIO1_C6 and GPIO1_C7, were GPIO inputs with the SoC's pull-down on and read low; no PWM channel was exported, so nothing was sending pulses; VIN read 11.6 to 12.1 V. Why they may shake, and what would tell the causes apart, is under "The servo rail cannot be switched" in [REVIEW-r0.1.md](REVIEW-r0.1.md#the-servo-rail-cannot-be-switched).
+Read on the first board on 2026-12-07, 49 hours after it booted, with the 12 V jack and USB both in: the two servo signal pins, GPIO1_C6 and GPIO1_C7, were GPIO inputs with the SoC's pull-down on and read low; no PWM channel was exported, so nothing was sending pulses; VIN read 11.6 to 12.1 V. What in the design gives the servos power and no pulse is under "The servo rail cannot be switched" in [REVIEW-r0.1.md](REVIEW-r0.1.md#the-servo-rail-cannot-be-switched).
+
+### Plug test on 2026-12-07
+
+On the first board, which stayed up on USB throughout. 12 V was taken off the jack for 10 s or more and put back, eight times over three rounds that differ in what the signal lines carried. Both servos had been sent to the middle with 1500 us pulses beforehand. A program on the board read VIN through the ADC about every 1.3 ms, and in round 1 it also counted edges on the two signal pins through GPIO interrupts.
+
+| Round | Signal lines when 12 V arrived | Arrivals logged | Lowest VIN in the 3 s after |
+|---|---|---|---|
+| 1 | as after boot: SoC inputs with the pull-down | 4 | 11.5 V |
+| 2 | SoC outputs at low, which is 330 ohm to ground | 2 | 11.5 V |
+| 3 | 1500 us pulses already running on both | 2 | 11.4 to 11.5 V |
+
+- **VIN:** at each of the eight arrivals it went from under 2 V to over 10.5 V within 3 ms, peaked at 12.3 to 12.4 V and stayed up. The regulators stop below 9.05 V, so they did not start twice. In the 300 ms after an arrival the samples are 1.2 to 1.3 ms apart and 3.3 ms at most; a dip shorter than that would not show.
+- **Signal lines:** in round 1 neither pin saw an edge: the interrupt counts stayed at 0. A spike too short or too low for the SoC's input would not be counted, and no edge was made on purpose to prove that the count works. Rounds 2 and 3 could not be watched this way.
+- **The servos:** what they did in each round was passed on by someone watching the board, and part of it proved wrong, so it is not recorded. What was confirmed afterwards is the first line of this section.
+
+So with the SoC already running, the servos kick while their supply rises once and their signal lines show no edge. That points at the servos' own answer to power arriving, and away from the rail starting twice and from a pulse out of the SoC.
+
+Not known:
+
+- Whether the kick is still there with the lines driven low, or with pulses already running. Rounds 2 and 3 were for that and have no observation to rely on. The second decides whether turning the rail on after the pulses would cure it.
+- What the SoC's boot adds when the board starts from 12 V alone: the servo rail is up within milliseconds and the SoC takes seconds.
+- Whether a slower rise of the servo rail removes the kick. That needs a scope on `V_SERVO`.
+
+One thing about the pins came up on the way, on the image these boards run: once a PWM channel has been enabled, its pin stays in the PWM function with no pull, also after the channel is disabled and unexported, and exporting the pin under `/sys/class/gpio` as an input does not take it back. A reboot does.
 
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 
