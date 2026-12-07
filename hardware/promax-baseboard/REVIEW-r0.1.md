@@ -95,6 +95,23 @@ with the pulses running and watch. If the servos stay still, the order of
 power and pulses is the cure. If they kick, look at `V_SERVO` on a scope
 and try a slower rise.
 
+Others report the same of hobby servos, mostly of analog ones, and the
+ES08MA II is sold as analog. People who make servo controllers answer that
+most servos twitch when power is connected, also with no signal, and that
+what a servo does then depends on its model:
+[a servo that kicks at start-up](https://forum.pololu.com/t/rc-servo-kicking-at-start-up/1803),
+[servos that jump on start-up](https://forum.pololu.com/t/can-i-stop-servos-jumping-on-startup/19207),
+[servos that twitch when powered](https://synthiam.com/Community/Questions/Servos-twitch-when-powered-19597).
+On the cure the reports differ. Switching the servos' power on after the
+controller is sending a position
+[removed it for one person](https://forum.pololu.com/t/servos-surge-on-start-up-my-solution/7659).
+[Another](https://forum.arduino.cc/t/under-power-a-servo-at-startup-to-partially-solve-servo-jump-twitch-problem/474504)
+saw the jump with the signal attached first and with no signal at all,
+found 4k7 from the signal to ground no help, and got a milder jump from a
+supply that gives less current. No document of the servo's maker on this
+was found, only sellers' figures. So the open point has to be tried on
+this servo.
+
 For the next revision: U2's enable from a spare SoC pin with a pull-down,
 so that the rail is off until firmware has the pulses running, and 10k
 from each signal line to ground. Until the open point is settled, this is

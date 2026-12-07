@@ -43,6 +43,8 @@
 
 这次测试本来还要看：1500 µs 的脉冲已经在发的时候，还抖不抖。那一轮里舵机怎么动没有可靠的观察，所以这一点还悬着，而它决定了下面的改动：让脉冲先发着，再接上 12 V，看舵机。不动，上电和脉冲的先后就是解法。还抖，就用示波器看 `V_SERVO`，并试试让它升得慢一些。
 
+别人在模型舵机上也报告过同样的现象，多数是模拟舵机，而 ES08MA II 是按模拟舵机卖的。做舵机控制器的人的回答是：大多数舵机接上电都会抖一下，没有信号时也一样，具体怎么动取决于舵机型号：[启动时踢一下的舵机](https://forum.pololu.com/t/rc-servo-kicking-at-start-up/1803)、[启动时跳动的舵机](https://forum.pololu.com/t/can-i-stop-servos-jumping-on-startup/19207)、[上电时抖动的舵机](https://synthiam.com/Community/Questions/Servos-twitch-when-powered-19597)。至于怎么治，各人的结果不一样。等控制器已经在发位置之后再接通舵机电源，[有一个人就此消除了它](https://forum.pololu.com/t/servos-surge-on-start-up-my-solution/7659)。[另一个人](https://forum.arduino.cc/t/under-power-a-servo-at-startup-to-partially-solve-servo-jump-twitch-problem/474504)先接信号再上电、以及完全不接信号，都照样跳；信号线接 4k7 到地没有用；换成电流小一些的电源，跳得轻一些。舵机厂家关于这一点的文件没有找到，只有卖家给的参数。所以悬着的那一点只能在这款舵机上试。
+
 下一版：U2 的使能接到 SoC 的一个空闲脚并带下拉，让电源在固件发出脉冲之前保持关闭；两条信号线各接 10k 到地。在上面那一点定下来之前，只知道这样能让固件关掉舵机、选择它们启动的时刻，不知道能不能消除抖动。
 
 ### 蓝色指示灯由 3.3 V 驱动
