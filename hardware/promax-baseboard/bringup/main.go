@@ -5,6 +5,7 @@
 //	./bringup servo        sweeps both servos; keep the head clear
 //	./bringup i2c vin      only the tests named
 //	./bringup panel        every test, shown on the OLED and the lights; see panel.go
+//	./bringup logname      the file the boot script adds panel's text to: one per baseboard
 //
 // It needs a kernel whose device tree enables what the baseboard uses: i2c1 and i2c3 (their m1
 // pins only), pwm10 and pwm11 (m1 pins only), and sdio on sdmmc1m0. A test that finds its device
@@ -27,6 +28,7 @@ var (
 	boardBus = flag.Int("i2c-board", 3, "I2C bus of the RTC, the EEPROM and the sensor")
 	headBus  = flag.Int("i2c-head", 1, "I2C bus of the OLED")
 	wait     = flag.Duration("wait", 10*time.Second, "how long to wait for a button")
+	logDir   = flag.String("logs", "/userdata/bringup", "directory of the files logname names")
 )
 
 // GPIO numbers are bank*32 + group*8 + pin, as on Luckfox's pinout picture.
@@ -138,12 +140,49 @@ func testMAC() {
 		defer d.f.Close()
 		if r, err := d.regs(0xfa, 6); err != nil {
 			fail("24AA02E48 at 0x50 does not answer: %v", err)
-		} else if r[0] == 0xff && r[1] == 0xff && r[2] == 0xff {
+		} else if blank(r) {
 			fail("24AA02E48 answers but holds no address: % x", r)
 		} else {
 			pass("24AA02E48: address %02x:%02x:%02x:%02x:%02x:%02x", r[0], r[1], r[2], r[3], r[4], r[5])
 		}
 	}
+}
+
+func blank(r []byte) bool { return r[0] == 0xff && r[1] == 0xff && r[2] == 0xff }
+
+// boardID is the baseboard's own number, the address its EEPROM was made with: 74c90f17f33d.
+func boardID() (string, error) {
+	d, err := openI2C(*boardBus, 0x50)
+	if err != nil {
+		return "", err
+	}
+	defer d.f.Close()
+	r, err := d.regs(0xfa, 6)
+	if err != nil {
+		return "", err
+	}
+	if blank(r) {
+		return "", fmt.Errorf("the EEPROM holds no address: % x", r)
+	}
+	return fmt.Sprintf("%x", r), nil
+}
+
+// logName gives a baseboard one file for all its runs. A board that cannot be told apart
+// gets a file per run, the day and the next number not yet used that day.
+func logName(dir, id string, now time.Time) string {
+	if id != "" {
+		return filepath.Join(dir, id+".log")
+	}
+	day := now.Format("20060102")
+	n := 1
+	taken, _ := filepath.Glob(filepath.Join(dir, day+"-*.log"))
+	for _, p := range taken {
+		s := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(p), day+"-"), ".log")
+		if k, err := strconv.Atoi(s); err == nil && k >= n {
+			n = k + 1
+		}
+	}
+	return filepath.Join(dir, fmt.Sprintf("%s-%d.log", day, n))
 }
 
 func testSHT() {
@@ -449,6 +488,11 @@ func main() {
 	names := flag.Args()
 	if len(names) == 1 && names[0] == "panel" {
 		panel()
+		return
+	}
+	if len(names) == 1 && names[0] == "logname" { // for the boot script
+		id, _ := boardID()
+		fmt.Println(logName(*logDir, id, time.Now()))
 		return
 	}
 	if len(names) == 1 && names[0] == "held" { // for the boot script: exit 0 while STOP is down

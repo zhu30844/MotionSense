@@ -4,7 +4,8 @@
 
 BIN="/oem/usr/bin/bringup"
 FLAG="/tmp/motionsense-self-test"
-LOG="/userdata/bringup.log"
+# A file per baseboard, added to at every run and never started over.
+LOGS="/userdata/bringup"
 
 case "$1" in
     start)
@@ -12,8 +13,12 @@ case "$1" in
         [ -x "$BIN" ] || exit 0
         "$BIN" held || exit 0
         touch "$FLAG"
+        mkdir -p "$LOGS"
+        LOG=$("$BIN" -logs "$LOGS" logname)
+        [ -n "$LOG" ] || LOG="$LOGS/unnamed.log"
         logger -t S98bringup "STOP held at boot: self-test, log in $LOG"
-        start-stop-daemon -S -b -x /bin/sh -- -c "exec $BIN panel > $LOG 2>&1"
+        echo "==== $(date '+%Y-%m-%d %H:%M:%S') ====" >> "$LOG"
+        start-stop-daemon -S -b -x /bin/sh -- -c "exec $BIN panel >> $LOG 2>&1"
         ;;
     stop|restart|status)
         ;;

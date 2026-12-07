@@ -2,7 +2,8 @@ package main
 
 // Panel mode runs every test with the OLED and the lights as its only output, so whoever
 // assembled the board needs no computer. S98bringup starts it when STOP is held at power-on.
-// The full text still goes to stdout, which the boot script keeps in /userdata/bringup.log.
+// The full text still goes to stdout, which the boot script adds to the baseboard's own file
+// under /userdata/bringup.
 
 import (
 	"fmt"
@@ -111,6 +112,11 @@ func panel() {
 	*wait = 60 * time.Second
 	scr := openScreen()
 	fmt.Println("panel: self-test on the OLED and the lights")
+	if id, err := boardID(); err == nil {
+		fmt.Printf("panel: baseboard %s\n", id)
+	} else {
+		fmt.Printf("panel: the baseboard cannot be told apart: %v\n", err)
+	}
 	if scr == nil {
 		fail("SSD1306 at 0x3c on bus %d does not answer: check the head cable and its order", *headBus)
 	}
