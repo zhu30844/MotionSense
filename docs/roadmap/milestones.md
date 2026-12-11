@@ -23,11 +23,6 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [x] A read-only board file in the image that states what the board has
       (replaces board detection). The user's `config.json` stays separate: it
       says what the user wants, the board file says what is there.
-- [ ] The agent keeps a state for each module, runs on when one is absent
-      or has failed, and reports the states. The board file says what a board
-      should have, not what is started: every module is compiled in and the
-      user cannot switch one off. The design is
-      [modules.md](../design/modules.md)
 - [x] The board file and the user's configuration are both JSON (replaces
       `config.yaml`): programs will write the configuration once there is a
       settings page, and JSON survives that unchanged
@@ -103,6 +98,12 @@ which the Ultra has and the Pro Max does not, has no use for now.
   it is built: see *Not in this design* in [events.md](../design/events.md#not-in-this-design)
 
 ### Features
+- The agent keeps a state for each module, runs on when one is absent or
+  has failed, and reports the states. The board file says what a board
+  should have, not what is started: every module is compiled in and the user
+  cannot switch one off. The design is [modules.md](../design/modules.md).
+  Moved out of 2.0 on 2026-12-11: it comes with the first peripheral, since
+  2.0 has no module to try it on
 - Peripherals
   - The 4-inch screen, as a process of its own, woken by motion
   - OLED
