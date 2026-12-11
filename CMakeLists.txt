@@ -117,7 +117,18 @@ add_executable(${PROJECT_NAME}
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
 )
+
+# The version is worked out again at every build, not at configure time.
+add_custom_target(ms_version
+    COMMAND ${CMAKE_COMMAND}
+        -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scripts/version.sh
+        -DOUT=${CMAKE_CURRENT_BINARY_DIR}/generated/ms_version.h
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake
+    BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/generated/ms_version.h
+    VERBATIM)
+add_dependencies(${PROJECT_NAME} ms_version)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Threads::Threads
