@@ -223,6 +223,13 @@ The author accepts no responsibility.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
-[docs/third-party/components.md](docs/third-party/components.md) lists
-everything in the tree that is not covered by it.
+The software is under the MIT licence: see [LICENSE](LICENSE).
+
+The hardware designs in `hardware/`, the baseboard and the enclosure, are
+Copyright (c) 2026 ZIXUAN ZHU and licensed under the CERN Open Hardware
+Licence Version 2 - Permissive: see [hardware/LICENSE](hardware/LICENSE).
+They are provided without any warranty, as its section 5 says.
+
+[docs/third-party/components.md](docs/third-party/components.md) says which
+paths each of the two covers, and lists everything in the tree that is
+covered by neither.
