@@ -4,7 +4,7 @@ English | [简体中文](decisions_cn.md)
 
 [docs](../README.md) / [roadmap](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 What was decided about the product, when and why; what was looked at and
 left as it is; and what is waiting. A row says enough for the question not
@@ -28,6 +28,10 @@ the board, in
 | 2026-11-27 | Temperature and humidity are recorded by the Go side, stored on the SD card and shown on the playback timeline | Settled while talking through the peripherals |
 | 2026-11-27 | The user cannot switch a module off | The same talk |
 | 2026-12-04 | Wi-Fi stays off `main`: the driver's configuration, the start script and the hotspot's settings are an unmerged branch of the SDK fork, `hardware-test` | Peripherals are being tried before the software that will carry them has taken shape; what was found is kept as [a post](../blog/wifi-hotspot-beacons.md), not as code |
+| 2026-12-11 | The agent gets no mechanism for plugging modules in. Every module is compiled in; the agent keeps a state for each, runs on when one is absent or has failed, and reports the states | The modules are few and known, and the user cannot switch one off. What was missing is that a missing part must not stop the rest, and that its state can be seen. See [modules.md](../design/modules.md) |
+| 2026-12-11 | A failed sensor is looked for again once a minute, and given up after five tries | The owner's numbers |
+| 2026-12-11 | The board is never reset to get the network back, also when every interface is down | Recording goes on, and a reset would lose a piece of it. The watchdog belongs to recording alone |
+| 2026-12-11 | `eth0` takes `10.93.0.1/24` when no DHCP server answers, so a computer wired straight to it and set by hand reaches the board. The board hands out no addresses on `eth0`. This replaces "Ethernet straight to a computer is what the USB network is for" of 2026-11-27 | A core board without a baseboard, on a charger, has the cable as its only link, and whoever uses one is taken to be able to set an address. It is one more way in for a board with a baseboard too. See [modules.md](../design/modules.md#the-fallback-address-on-ethernet) |
 
 ## Looked at and left as it is
 
@@ -41,8 +45,7 @@ the board, in
 
 | Since | What | Waiting for |
 |---|---|---|
-| 2026-11-27 | The events database, and the structure of the agent, which as it is cannot carry the peripherals | The owner, who wants the structure settled first: neither is to be started without them. One proposal is on the table and not accepted: two processes as now, with the agent becoming a host for modules that share a lifecycle, state and the I2C buses, written as a design note before any code |
-| 2026-11-27 | How a module's failure is handled. The owner thinks of failures in two groups: sensors, and getting the network back | The same |
+| 2026-11-27 | The events database, and what is left of the structure of the agent: the design note is [modules.md](../design/modules.md), and it lists [what is not settled](../design/modules.md#not-settled) | The owner, who wants the structure settled first: neither is to be started without them |
 | 2026-11-27 | The Ultra's board configuration still lists the vendor's three overlays | An Ultra to try it on, after 2.0 |
 | 2026-11-27 | Nothing sets a date when the clock has none, now that the vendor's `S99rtcinit` is gone: a board with no network starts in 2021 | Time-keeping as a whole, to be settled with the RTC on the baseboard |
 | 2026-11-26 | A host name ending in four characters of the chip's serial, so the label on the case can match it | Not built |

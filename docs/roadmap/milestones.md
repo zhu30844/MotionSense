@@ -4,7 +4,7 @@ English | [简体中文](milestones_cn.md)
 
 [docs](../README.md) / [roadmap](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes
 and hand-written pages. 2.0 replaces those assumptions; most features come
@@ -23,7 +23,11 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [x] A read-only board file in the image that states what the board has
       (replaces board detection). The user's `config.json` stays separate: it
       says what the user wants, the board file says what is there.
-- [ ] Modules start according to the board file and the user's configuration
+- [ ] The agent keeps a state for each module, runs on when one is absent
+      or has failed, and reports the states. The board file says what a board
+      should have, not what is started: every module is compiled in and the
+      user cannot switch one off. The design is
+      [modules.md](../design/modules.md)
 - [x] The board file and the user's configuration are both JSON (replaces
       `config.yaml`): programs will write the configuration once there is a
       settings page, and JSON survives that unchanged
@@ -133,8 +137,10 @@ Talked through on 2026-11-27. None of it is built and it may change.
   it. Tried on the 0.96 inch SSD1306 with one phone: a code of 29 by 29
   modules, 2 pixels each with 3 pixels around it, for a 16-character name and
   a password, scans.
-- Ethernet stays a DHCP client. Ethernet straight to a computer is what the
-  USB network is for.
+- Ethernet stays a DHCP client and hands out no addresses. Since 2026-12-11
+  it is to take a fixed address when nobody answers, for a computer wired
+  straight to it: see
+  [modules.md](../design/modules.md#the-fallback-address-on-ethernet).
 - Setting up the home Wi-Fi through the same access point is wanted and put
   off.
 - It waits for the Wi-Fi card. Whether the card's driver can run an access
