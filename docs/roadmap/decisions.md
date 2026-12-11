@@ -40,6 +40,7 @@ the board, in
 |---|---|---|
 | 2026-11-27 | `adbd` listens on TCP port 5555 on every interface, with no password. Seen again on a board on 2026-12-05 | adb is how the board is debugged, and the owner keeps it as it is. Raised twice |
 | 2026-11-27 | Over adb the board calls itself "Nexus 4" | The name is fixed in adbd's source and cannot be configured |
+| 2026-12-11 | The daemon disarms the watchdog last, after the camera and the storage are torn down, so a daemon that crashes on its way out resets the board about 45 s later. Seen once, on 2026-12-07, and not again in four stops on 2026-12-11: [issue 100](https://github.com/zhu30844/MotionSense/issues/100) | Armed through the teardown, a stop that hangs is ended by a reset, on a board nobody is watching. Disarmed first, a crash on the way out would cost no reset and a hang would stay. A service is stopped for an update or at a desk, where one reset more costs little. See [supervision.md](../design/supervision.md) |
 | 2026-11-27 | The oem partition carries kernel modules for hardware the board does not have, and `modetest` | Listed and not decided. It is *Trim the image further* in [milestones.md](milestones.md#other) |
 
 ## Open
