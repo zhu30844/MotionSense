@@ -59,6 +59,15 @@ data_dir() {
     echo "${root:-/mnt/sdcard}/MotionSense"
 }
 
+# The image has neither wget nor curl: asked from here, through adb.
+agent_status() {
+    local port rc=0
+    port=$(adb forward tcp:0 tcp:80) || return 1
+    curl -sf -m 5 "http://127.0.0.1:$port/api/status" || rc=$?
+    adb forward --remove "tcp:$port" >/dev/null
+    return $rc
+}
+
 cmd_status() {
     need_board
     local now; now=$(date -u +%s)
@@ -69,9 +78,8 @@ cmd_status() {
         d=\$(( \$(date -u +%s) - $now ))
         echo \"clock: \$(date '+%F %T %Z'), \${d}s from this machine\"
         echo \"uptime: \$(cut -d. -f1 /proc/uptime)s\"
-        printf 'agent: '; wget -qO- http://127.0.0.1/api/status || echo 'no answer'
-        echo
     "
+    printf 'agent: '; agent_status || echo 'no answer'
 }
 
 # One adb per log, each line marked with where it came from.
