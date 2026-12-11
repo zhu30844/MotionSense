@@ -4,7 +4,7 @@ English | [简体中文](milestones_cn.md)
 
 [docs](../README.md) / [roadmap](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes
 and hand-written pages. 2.0 replaces those assumptions; most features come
@@ -23,7 +23,6 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [x] A read-only board file in the image that states what the board has
       (replaces board detection). The user's `config.json` stays separate: it
       says what the user wants, the board file says what is there.
-- [ ] Modules start according to the board file and the user's configuration
 - [x] The board file and the user's configuration are both JSON (replaces
       `config.yaml`): programs will write the configuration once there is a
       settings page, and JSON survives that unchanged
@@ -99,6 +98,12 @@ which the Ultra has and the Pro Max does not, has no use for now.
   it is built: see *Not in this design* in [events.md](../design/events.md#not-in-this-design)
 
 ### Features
+- The agent keeps a state for each module, runs on when one is absent or
+  has failed, and reports the states. The board file says what a board
+  should have, not what is started: every module is compiled in and the user
+  cannot switch one off. The design is [modules.md](../design/modules.md).
+  Moved out of 2.0 on 2026-12-11: it comes with the first peripheral, since
+  2.0 has no module to try it on
 - Peripherals
   - The 4-inch screen, as a process of its own, woken by motion
   - OLED
@@ -133,8 +138,10 @@ Talked through on 2026-11-27. None of it is built and it may change.
   it. Tried on the 0.96 inch SSD1306 with one phone: a code of 29 by 29
   modules, 2 pixels each with 3 pixels around it, for a 16-character name and
   a password, scans.
-- Ethernet stays a DHCP client. Ethernet straight to a computer is what the
-  USB network is for.
+- Ethernet stays a DHCP client and hands out no addresses. Since 2026-12-11
+  it is to take a fixed address when nobody answers, for a computer wired
+  straight to it: see
+  [modules.md](../design/modules.md#the-fallback-address-on-ethernet).
 - Setting up the home Wi-Fi through the same access point is wanted and put
   off.
 - It waits for the Wi-Fi card. Whether the card's driver can run an access

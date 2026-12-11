@@ -4,7 +4,7 @@ English | [简体中文](README_cn.md)
 
 [docs](../README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 Notes on the parts of MotionSense that were designed for it rather than
 taken from elsewhere: what the problem was, what was chosen and why, and
@@ -20,6 +20,7 @@ yet; each note says which.
 | [Configuration](configuration.md) | `config.json`: what the user may change, key by key |
 | [Partitions](partitions.md) | The partition table, and what each partition is for |
 | [Updates](updates.md) | How a running board is updated through the recovery system |
+| [Modules in the agent](modules.md) | A state for every part the board may lack, two kinds of failure, and the fallback address on Ethernet: talked through, and not built yet |
 | [Supervision](supervision.md) | Three layers against a recorder that has stopped, from a restart to the watchdog |
 | [The Ethernet address](ethernet-address.md) | Where the address is kept, and how it is chosen |
 | [The USB network's addresses](usb-network.md) | The two addresses of the USB network, and why they are fixed |
