@@ -1,9 +1,13 @@
+#include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <syslog.h>
 #include <unistd.h>
 
@@ -18,6 +22,7 @@
 #include "motionsense/watchdog.h"
 
 #include "log.h"
+#include "ms_version.h"
 
 static app_ctx_t g_ctx;
 
@@ -70,11 +75,41 @@ static int storage_wait(void)
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-int main(void)
+/* False when another copy holds the lock. The lock goes with the process. */
+static bool single_instance(void)
 {
+    int fd = open(CFG_LOCK_PATH, O_RDONLY | O_CREAT | O_CLOEXEC, 0644);
+    if (fd < 0)
+    {
+        MS_LOG_WARN("cannot open %s: %s\n", CFG_LOCK_PATH, strerror(errno));
+        return true;
+    }
+    return flock(fd, LOCK_EX | LOCK_NB) == 0;
+}
+
+/* ------------------------------------------------------------------ */
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--version") == 0)
+    {
+        puts(MS_VERSION);
+        return 0;
+    }
+    if (argc > 1)
+    {
+        fprintf(stderr, "usage: %s [--version]\n", argv[0]);
+        return 2;
+    }
+
     openlog(LOG_TAG, LOG_PID | LOG_CONS, LOG_DAEMON);
     setlogmask(LOG_UPTO(LOG_DEBUG));   /* let DEBUG/INFO through to syslog */
+
+    if (!single_instance())
+    {
+        fprintf(stderr, "%s is already running\n", argv[0]);
+        MS_LOG_ERROR("another copy is running, not starting\n");
+        return 1;
+    }
 
     struct sigaction sa = {0};
     sa.sa_handler = on_signal;

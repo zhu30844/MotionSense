@@ -4,7 +4,7 @@ English | [简体中文](device-layout_cn.md)
 
 [docs](../README.md) / [design](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 ```
 /oem/usr/bin/MotionSense                     the C daemon
@@ -51,6 +51,16 @@ The two processes talk over `CFG_SOCKET_PATH`
 dials for the live view's H264 frames. It is defined once, in `config.h`; both sides read
 that name. Recording does not go through it, so a broken socket costs the
 live view and nothing else.
+
+Only one daemon runs. It takes a lock on `CFG_LOCK_PATH`
+(`/tmp/motionsense.lock`) as it starts and holds it until it exits, however
+it exits; a second copy ends at once with `is already running` and touches
+neither the camera nor the card. `MotionSense --version` prints the version
+and starts nothing, and any other argument ends it with a line on how it is
+called. A copy started by hand while the service is stopped holds the lock
+all the same: `S99motionsense start` then sees its own daemon exit five
+times in a row and reboots the board, as
+[supervision.md](supervision.md) has it.
 
 A healthy boot looks like this:
 

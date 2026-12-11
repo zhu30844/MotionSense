@@ -4,7 +4,7 @@
 
 [docs](../README_cn.md) / [design](README_cn.md)
 
-最后编辑：2026-12-05
+最后编辑：2026-12-11
 
 ```
 /oem/usr/bin/MotionSense                     the C daemon
@@ -32,6 +32,8 @@ SDK 的 `S21appinit` 在开机时执行 `/oem/usr/bin/RkLunch.sh`，这个名字
 `S99motionsense` 启动两个程序。两个程序各自等待存储，等多久都行：之后守护进程创建 `MotionSense/`，在没有配置时写出 `config.json`，并把 vendor 库的 stderr 接到 `motionsense.log`。SD 卡由 rootfs 中附带的 udev 规则（`sysdrv/tools/board/eudev/rules/61-sd-cards-auto-mount.rules`）自动挂载，支持 vfat/exfat/ntfs/ext2/3/4。
 
 两个进程通过 `CFG_SOCKET_PATH`（`/tmp/motionsense-stream.sock`）通信，该 socket 由 C 守护进程创建，agent 连接它获取实时画面的 H264 帧。它只在 `config.h` 中定义一次；两端都读取这个名称。录制不经过它，因此 socket 故障只会损失实时画面，不影响其他功能。
+
+守护进程只运行一个。它启动时在 `CFG_LOCK_PATH`（`/tmp/motionsense.lock`）上加锁，一直持有到退出，无论以什么方式退出；第二个副本会立刻以 `is already running` 结束，既不碰摄像头也不碰存储卡。`MotionSense --version` 打印版本，不启动任何东西；其他任何参数都会让它打印一行用法后结束。服务停止期间手动启动的副本同样持有这把锁：这时 `S99motionsense start` 会看到自己的守护进程连续五次立刻退出，然后重启板子，见 [supervision_cn.md](supervision_cn.md)。
 
 正常启动的情况如下：
 
