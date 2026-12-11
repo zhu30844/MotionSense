@@ -4,11 +4,12 @@ English | [简体中文](components_cn.md)
 
 [docs](../README.md) / [third-party](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-11
 
 `LICENSE` (MIT), at the repository root, covers the code written for this
-project. This file lists everything else in the tree and the terms it
-carries. Paths are relative to the repository root, not to this directory.
+project, and `hardware/LICENSE` (CERN-OHL-P v2) the hardware designed for
+it. This file says which paths each covers, and lists everything else in
+the tree and the terms it carries. Paths are relative to the repository root, not to this directory.
 
 ## Covered by LICENSE (MIT)
 
@@ -19,6 +20,16 @@ carries. Paths are relative to the repository root, not to this directory.
 | `cmake/`, `scripts/`, `buildroot/`, `Makefile`, `CMakeLists.txt` | build |
 | `onboard/` | what is installed on the board as it is: scripts and their configuration |
 | `ms`, `docs/` | the day-to-day commands, and docs |
+| `hardware/promax-baseboard/bringup/` | the baseboard's self-test, a program |
+
+## Covered by hardware/LICENSE (CERN-OHL-P v2)
+
+The CERN Open Hardware Licence Version 2 - Permissive.
+
+| Path | |
+|---|---|
+| `hardware/promax-baseboard/` | the baseboard: the schematic, the board, the scripts that generate them, the design record, the review, the test results and the guide. Not `bringup/`, above, and not what the next table lists under it |
+| `hardware/enclosure/` | the enclosure, as the scripts that model and render it |
 
 ## Distributed here, under their own terms
 
@@ -28,6 +39,7 @@ carries. Paths are relative to the repository root, not to this directory.
 | `3rdparty/osd/DejaVuSansMono.ttf` | Bitstream, Inc.; DejaVu and Arev authors | Bitstream Vera + Arev — `3rdparty/osd/DejaVuSansMono.LICENSE` |
 | `agent/static/js/video-js-8.20.0/` | Brightcove / Video.js authors | Apache-2.0 |
 | `vendor/pcsim/sample/` | Blender Foundation, www.bigbuckbunny.org | CC BY 3.0. Ten seconds of Big Buck Bunny, re-encoded by `gen.sh`. |
+| `hardware/promax-baseboard/baseboard.pretty/`, `hardware/promax-baseboard/baseboard.3dshapes/` | The EasyEDA and LCSC part library | No licence is stated in the files. Footprints and 3D models fetched by LCSC part number with `easyeda2kicad`, as [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md) records; two footprints were changed by hand. Copies of the footprints are also inside `baseboard.kicad_pcb` |
 | `hardware/promax-baseboard/guide-r0.1/font.json` | The X.Org misc-fixed fonts | Public domain, by the font's own notice. The glyphs of the 5x8 font, as numbers |
 
 The OSD sources reference their license file from each header; that file is

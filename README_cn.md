@@ -144,4 +144,8 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 ## 许可证
 
-MIT——见 [LICENSE](LICENSE)。[docs/third-party/components_cn.md](docs/third-party/components_cn.md) 列出了树中所有不受其覆盖的内容。
+软件采用 MIT 许可证：见 [LICENSE](LICENSE)。
+
+`hardware/` 里的硬件设计，即底板和外壳，Copyright (c) 2026 ZIXUAN ZHU，采用 CERN Open Hardware Licence Version 2 - Permissive：见 [hardware/LICENSE](hardware/LICENSE)。如其第 5 节所述，它们不附带任何担保。
+
+[docs/third-party/components_cn.md](docs/third-party/components_cn.md) 写明这两份许可证各自覆盖哪些路径，并列出树中两者都不覆盖的内容。
