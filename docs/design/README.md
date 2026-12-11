@@ -25,6 +25,7 @@ yet; each note says which.
 | [The Ethernet address](ethernet-address.md) | Where the address is kept, and how it is chosen |
 | [The USB network's addresses](usb-network.md) | The two addresses of the USB network, and why they are fixed |
 | [The SD card](sd-card.md) | What the card's filesystem must and must not have |
+| [The clocks](clocks.md) | Which clock sets the time on a board with two, one or none to believe: agreed, and not built yet |
 | [Timezone](timezone.md) | Local time without a zone database |
 | [Events and the recording database](events.md) | Events as intervals: agreed, and not built yet |
 | [Adaptive time-lapse PTS](adaptive-timelapse-pts.md) | One stream that is a time-lapse while the scene is still and real time while it moves |

@@ -36,4 +36,5 @@ brackets, `<+08>-8`, the agent does not read, and it stays on UTC.
 The clock itself comes from the RTC at boot, and nothing corrects it
 afterwards: the image has no ntpd. `./ms time` sets the clock and the RTC from
 a PC. A cold start with a flat RTC battery records under whatever date the
-clock holds.
+clock holds. What is to replace this once the baseboard's clock is used is in
+[clocks.md](clocks.md).

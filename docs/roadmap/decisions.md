@@ -33,6 +33,7 @@ the board, in
 | 2026-12-11 | A failed sensor is looked for again once a minute, and given up after five tries | The owner's numbers |
 | 2026-12-11 | The board is never reset to get the network back, also when every interface is down | Recording goes on, and a reset would lose a piece of it. The watchdog belongs to recording alone |
 | 2026-12-11 | `eth0` takes `10.93.0.1/24` when no DHCP server answers, so a computer wired straight to it and set by hand reaches the board. The board hands out no addresses on `eth0`. This replaces "Ethernet straight to a computer is what the USB network is for" of 2026-11-27 | A core board without a baseboard, on a charger, has the cable as its only link, and whoever uses one is taken to be able to set an address. It is one more way in for a board with a baseboard too. See [modules.md](../design/modules.md#the-fallback-address-on-ethernet) |
+| 2026-12-11 | With two clocks, one is believed: the baseboard's DS3231 when it answers and its time is valid, else the SoC's, else a date the image carries. A script chooses at boot, not the kernel, and a time set from outside is written to both | The DS3231 is better by two orders of magnitude, so the other has nothing to add; and one image runs with and without a baseboard, which a clock fixed in the kernel cannot follow. Agreed and not built: [clocks.md](../design/clocks.md) |
 
 ## Looked at and left as it is
 
@@ -49,5 +50,5 @@ the board, in
 |---|---|---|
 | 2026-11-27 | The events database, and what is left of the structure of the agent: the design note is [modules.md](../design/modules.md), and it lists [what is not settled](../design/modules.md#not-settled) | The owner, who wants the structure settled first: neither is to be started without them |
 | 2026-11-27 | The Ultra's board configuration still lists the vendor's three overlays | An Ultra to try it on, after 2.0 |
-| 2026-11-27 | Nothing sets a date when the clock has none, now that the vendor's `S99rtcinit` is gone: a board with no network starts in 2021 | Time-keeping as a whole, to be settled with the RTC on the baseboard |
+| 2026-11-27 | Nothing sets a date when the clock has none, now that the vendor's `S99rtcinit` is gone: a board with no network starts in 2021 | Settled on 2026-12-11 by the date the image carries, in [clocks.md](../design/clocks.md), and not built: [issue 109](https://github.com/zhu30844/MotionSense/issues/109) |
 | 2026-11-26 | A host name ending in four characters of the chip's serial, so the label on the case can match it | Not built |
