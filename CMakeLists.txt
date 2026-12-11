@@ -106,10 +106,13 @@ add_executable(${PROJECT_NAME}
     src/config.c
     src/frame_queue.c
     src/media.c
+    src/media_pipeline.c
+    src/osd.c
     src/utils.c
     src/storage.c
     src/storage_db.c
     src/watchdog.c
+    src/web_sock.c
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
