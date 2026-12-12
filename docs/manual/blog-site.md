@@ -32,6 +32,8 @@ set to GitHub Actions. That is done once, by hand.
 - The language line and the line of links back to the indexes are dropped;
   the page's header has them. The date moves under the title.
 - A link to another post becomes a link to its page.
+- The foot of a post links to the list of posts. The foot of the list links
+  to the owner's home page instead, not to itself.
 - In the list of posts, a paragraph that gives the site's own address is
   dropped: it is there for a reader on GitHub.
 - Any other relative link, to a file or folder of this repository, becomes a
