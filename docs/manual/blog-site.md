@@ -59,7 +59,7 @@ the links to source go.
 | `.github/workflows/pages.yml` | The two jobs, and the versions of the tools |
 | `scripts/blog/build.py` | Markdown to pages, and the rewriting of links |
 | `scripts/blog/template.html` | The frame of every page, with the search box |
-| `scripts/blog/redirect.html` | The front page: sends a reader to their language |
+| `scripts/blog/redirect.html` | The front page: sends a reader to Chinese when it is anywhere in the browser's list of languages, to English otherwise |
 | `scripts/blog/style.css` | The look, light and dark |
 
 ## Not checked

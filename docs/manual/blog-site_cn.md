@@ -44,7 +44,7 @@ python3 -m http.server -d /tmp/blog 8000
 | `.github/workflows/pages.yml` | 两个 job，以及各工具的版本 |
 | `scripts/blog/build.py` | Markdown 变成页面，以及链接的改写 |
 | `scripts/blog/template.html` | 每个页面的骨架，带搜索框 |
-| `scripts/blog/redirect.html` | 首页：把读者送到他的语言 |
+| `scripts/blog/redirect.html` | 首页：浏览器的语言列表里只要有中文，就把读者送到中文，否则送到英文 |
 | `scripts/blog/style.css` | 外观，浅色和深色 |
 
 ## 没有验证的
