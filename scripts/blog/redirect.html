@@ -5,7 +5,9 @@
 <title>MotionSense blog</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-location.replace("{{base}}" + (/^zh\b/i.test(navigator.language) ? "zh/" : "en/"));
+var langs = navigator.languages || [navigator.language || ""];
+var zh = langs.some(function (l) { return /^zh\b/i.test(l); });
+location.replace("{{base}}" + (zh ? "zh/" : "en/"));
 </script>
 <noscript><meta http-equiv="refresh" content="0; url={{base}}en/"></noscript>
 </head>
