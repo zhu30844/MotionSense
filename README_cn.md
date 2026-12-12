@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-最后编辑：2026-12-05
+最后编辑：2026-12-13
 
 > **状态。** 要使用 MotionSense，请用 [v1 的发布版本](https://github.com/zhu30844/MotionSense/releases)，或者切到 [`1.x` 分支](https://github.com/zhu30844/MotionSense/tree/1.x)。`main` 分支正在向 2.0 重构，在 2.0 发布之前不保证功能可用。
 
@@ -16,7 +16,7 @@
 
 **在 Luckfox Pico SDK 上把它做出来所花的功夫**，写成了不用这个程序也能拿去用的样子，给手上是同一颗芯片的人：
 
-- [docs/blog/](docs/blog/README_cn.md)：一篇文章讲一个问题，有方法、它在 SDK 源码里的位置、有哪些坑、怎么检查。把自己的应用放进 SDK 的构建，改分区表，通过 recovery 升级，让网络地址固定下来，CPU 调频，WiFi 热点。
+- [docs/blog/](docs/blog/README_cn.md)：一篇文章讲一个问题，有方法、它在 SDK 源码里的位置、有哪些坑、怎么检查。把自己的应用放进 SDK 的构建，改分区表，通过 recovery 升级，让网络地址固定下来，CPU 调频，WiFi 热点。这些文章也有一个可检索的站点：<https://zhu30844.github.io/MotionSense/>。
 - [docs/build/](docs/build/README_cn.md)：SDK 的构建是怎么运作的，Luckfox 在瑞芯微的基础上加了什么。
 - [docs/devnotes/](docs/devnotes/README_cn.md)：按现象、原因、修复排列的 bug。
 - [SDK fork](https://github.com/zhu30844/luckfox-pico-sdk)：板级配置、设备树和开发容器，本仓库是它里面的一个 submodule。
