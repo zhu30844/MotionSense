@@ -95,6 +95,7 @@ class Site:
         self.tree = f"https://github.com/{args.repo}/tree/{args.commit}/"
         self.edit = f"https://github.com/{args.repo}/blob/main/"
         self.origin = args.site.rstrip("/")
+        self.owner = args.repo.split("/")[0]
         self.out = Path(args.out)
         self.broken = []
 
@@ -181,6 +182,8 @@ def build(args):
             "site": text["site"],
             "base": site.base,
             "home": site.url(lang, ""),
+            "root": site.origin + "/",
+            "owner": html.escape(site.owner),
             "other_url": site.url(other, slug),
             "description": html.escape(about.get(name, "") if slug else first_paragraph(body)),
             "canonical": site.origin + site.url(lang, slug),
