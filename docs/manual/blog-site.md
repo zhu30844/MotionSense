@@ -35,8 +35,18 @@ set to GitHub Actions. That is done once, by hand.
 - Any other relative link, to a file or folder of this repository, becomes a
   link to it on GitHub at the commit the site was built from, so a post and
   the code it quotes stay matched.
-- The build fails when a relative link points at nothing, or when a post has
-  no copy in the other language.
+- The build fails when a relative link points at nothing, when a post has
+  no copy in the other language, or when it has no row in the folder's
+  README.
+
+## What search engines are given
+
+- Each page's description is the post's line in the README's index, so a
+  new post needs that row before it builds.
+- Each page names its own address as the canonical one, and names its copy
+  in the other language, so that the two are treated as one post in two
+  languages and not as duplicates.
+- `sitemap.xml` lists every page with its date.
 
 ## Build it on your computer
 
@@ -49,7 +59,8 @@ python3 -m http.server -d /tmp/blog 8000
 ```
 
 The site is served under `/MotionSense/`, so the folder has to carry that
-name locally too. `--base` changes the prefix, `--repo` and `--commit` where
+name locally too. `--base` changes the prefix, `--site` the origin written
+into the canonical addresses and the sitemap, `--repo` and `--commit` where
 the links to source go.
 
 ## The pieces
@@ -67,3 +78,9 @@ the links to source go.
 Searching in Chinese was tried in desktop and phone-sized Chromium, not on a
 phone. The search cuts a Chinese query into words in the browser, and Chrome
 on Android has been reported to cut it differently and find less.
+
+Whether any search engine has taken the pages in was not checked. The
+sitemap is not announced anywhere: the robots file belongs to the root of
+`zhu30844.github.io`, which this repository does not publish, and the site
+is not registered with a search engine's webmaster tools. A crawler reaches
+the posts through the links from the README.
