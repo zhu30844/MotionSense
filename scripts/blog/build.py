@@ -44,6 +44,7 @@ TEXT = {
 SWITCH = re.compile(r"^(English \| \[简体中文\]\(.*\)|\[English\]\(.*\) \| 简体中文)$")
 CRUMBS = re.compile(r"^\[docs\]\(.*\)( / \[\w+\]\(.*\))*$")
 EDITED = re.compile(r"^(?:Last edited: |最后编辑：)(\d{4}-\d{2}-\d{2})$")
+ROW = re.compile(r"^\|[^|]*\|\s*\[[^\]]*\]\(([^)]+)\)\s*\|\s*(.*?)\s*\|$", re.M)
 FORMATTER = HtmlFormatter(nowrap=True)
 
 
@@ -78,12 +79,22 @@ def split_head(text):
     return title, date, "\n".join(body).strip() + "\n"
 
 
+def summaries(index):
+    """What the folder's README says each post is about, by file name."""
+    return {name: re.sub(r"[`*]", "", text) for name, text in ROW.findall(index)}
+
+
+def first_paragraph(body):
+    return " ".join(body.split("\n\n")[0].split())
+
+
 class Site:
     def __init__(self, args):
         self.base = "/" + args.base.strip("/") + "/" if args.base.strip("/") else "/"
         self.blob = f"https://github.com/{args.repo}/blob/{args.commit}/"
         self.tree = f"https://github.com/{args.repo}/tree/{args.commit}/"
         self.edit = f"https://github.com/{args.repo}/blob/main/"
+        self.origin = args.site.rstrip("/")
         self.out = Path(args.out)
         self.broken = []
 
@@ -146,6 +157,10 @@ def build(args):
     (site.out / "style.css").write_text(css, encoding="utf-8")
 
     names = sorted(p.name for p in (ROOT / SRC).glob("*.md"))
+    about = {}
+    for readme in ("README.md", "README_cn.md"):
+        about.update(summaries((ROOT / SRC / readme).read_text(encoding="utf-8")))
+    pages = []
     for name in names:
         lang, slug = lang_of(name), slug_of(name)
         text = TEXT[lang]
@@ -154,6 +169,10 @@ def build(args):
         if twin not in names:
             site.broken.append(f"{name}: no {twin} beside it")
         content = site.render(body, name)
+        other = "en" if lang == "zh" else "zh"
+        if slug and name not in about:
+            site.broken.append(f"{name}: no line in the folder's README")
+        pages.append((site.origin + site.url(lang, slug), date))
         page = template
         fields = {
             "lang": text["lang"],
@@ -162,7 +181,11 @@ def build(args):
             "site": text["site"],
             "base": site.base,
             "home": site.url(lang, ""),
-            "other_url": site.url("en" if lang == "zh" else "zh", slug),
+            "other_url": site.url(other, slug),
+            "description": html.escape(about.get(name, "") if slug else first_paragraph(body)),
+            "canonical": site.origin + site.url(lang, slug),
+            "en_url": site.origin + site.url("en", slug),
+            "zh_url": site.origin + site.url("zh", slug),
             "other": text["other"],
             "index": text["index"],
             "search": text["search"],
@@ -180,6 +203,15 @@ def build(args):
 
     root = (HERE / "redirect.html").read_text(encoding="utf-8")
     (site.out / "index.html").write_text(root.replace("{{base}}", site.base), encoding="utf-8")
+    urls = "".join(
+        f"<url><loc>{loc}</loc>" + (f"<lastmod>{date}</lastmod>" if date else "") + "</url>\n"
+        for loc, date in pages
+    )
+    (site.out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
+        encoding="utf-8",
+    )
     (site.out / ".nojekyll").write_text("", encoding="utf-8")
 
     for line in site.broken:
@@ -195,6 +227,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(ROOT / "build" / "blog"))
     ap.add_argument("--base", default="/MotionSense/", help="path the site is served under")
+    ap.add_argument("--site", default="https://zhu30844.github.io", help="origin the site is served from")
     ap.add_argument("--repo", default="zhu30844/MotionSense")
     ap.add_argument("--commit", default=head or "main", help="commit that source links point at")
     sys.exit(build(ap.parse_args()))
