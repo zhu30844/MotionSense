@@ -46,7 +46,11 @@ set to GitHub Actions. That is done once, by hand.
 - Each page names its own address as the canonical one, and names its copy
   in the other language, so that the two are treated as one post in two
   languages and not as duplicates.
-- `sitemap.xml` lists every page with its date.
+- `sitemap.xml` lists every page with its date. It is announced by the
+  robots file at the root of `zhu30844.github.io`. That file is not here:
+  the root is published from the owner's repository
+  [zhu30844.github.io](https://github.com/zhu30844/zhu30844.github.io),
+  and it has to change with the sitemap's address.
 
 ## Build it on your computer
 
@@ -79,8 +83,7 @@ Searching in Chinese was tried in desktop and phone-sized Chromium, not on a
 phone. The search cuts a Chinese query into words in the browser, and Chrome
 on Android has been reported to cut it differently and find less.
 
-Whether any search engine has taken the pages in was not checked. The
-sitemap is not announced anywhere: the robots file belongs to the root of
-`zhu30844.github.io`, which this repository does not publish, and the site
-is not registered with a search engine's webmaster tools. A crawler reaches
-the posts through the links from the README.
+Whether any search engine has taken the pages in was not checked. The site
+is not registered with a search engine's webmaster tools, so a crawler
+reaches the posts through the links from the README and through the
+sitemap that the robots file names.
