@@ -2,7 +2,7 @@
 
 English | [简体中文](README_cn.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-13
 
 > **Status.** To use MotionSense, take a
 > [v1 release](https://github.com/zhu30844/MotionSense/releases) or the
@@ -30,6 +30,7 @@ with the same chip can use it without the program:
   application of your own into the SDK's build, changing the partition table,
   updating through recovery, network addresses that stay, CPU frequency
   scaling, a Wi-Fi hotspot.
+  The posts are also a site with search: <https://zhu30844.github.io/MotionSense/>.
 - [docs/build/](docs/build/README.md): how the SDK's build works, and what
   Luckfox added on top of Rockchip's.
 - [docs/devnotes/](docs/devnotes/README.md): bugs by symptom, cause and fix.

@@ -4,12 +4,16 @@ English | [简体中文](README_cn.md)
 
 [docs](../README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-13
 
 Each post takes one thing that was worked out on the board and writes it for
 someone who has the SDK and the same job to do: the method, what the SDK
 expects and where in its source, the traps, the checks, and what was not
 verified.
+
+The posts are also a site with search, at
+<https://zhu30844.github.io/MotionSense/>.
+[The manual](../manual/blog-site.md) says how it is built.
 
 ## Index
 
