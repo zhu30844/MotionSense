@@ -4,7 +4,7 @@
 
 [docs](../README_cn.md)
 
-最后编辑：2026-12-05
+最后编辑：2026-12-13
 
 要敲什么命令、按什么顺序：构建并烧录镜像，只构建应用，buildroot 的配置改了之后该做什么，怎么连接板子，怎么往运行中的板子上推文件，怎么用升级包升级它，怎么发布。构建的原理和 SDK 的结构在 [`build/`](../build/README_cn.md) 里。
 
@@ -20,3 +20,4 @@
 | [升级运行中的板子](update-a-board_cn.md) | 做升级包、发过去、检查结果 |
 | [把容器当工具箱](containers_cn.md) | 从 devcontainer 或一次性镜像里拿工具用，不必装到主机上 |
 | [发布](releasing_cn.md) | 把一次完成的构建装配成发布包 |
+| [博客站点](blog-site_cn.md) | `docs/blog/` 怎么发布到 GitHub Pages，怎么在本地构建 |

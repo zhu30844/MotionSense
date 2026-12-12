@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{head_title}}</title>
+<link rel="stylesheet" href="{{base}}pagefind/pagefind-ui.css">
+<link rel="stylesheet" href="{{base}}style.css">
+</head>
+<body>
+<header class="top">
+<a class="site" href="{{home}}">{{site}}</a>
+<a class="other" href="{{other_url}}">{{other}}</a>
+</header>
+<div id="search" data-pagefind-ignore></div>
+<main>
+<article {{body_attr}}>
+<h1>{{title}}</h1>
+<p class="meta" data-pagefind-ignore>{{meta}}</p>
+{{content}}
+</article>
+</main>
+<footer data-pagefind-ignore>
+<a href="{{home}}">{{index}}</a>
+<a href="{{source_url}}">{{source}}</a>
+</footer>
+<script src="{{base}}pagefind/pagefind-ui.js"></script>
+<script>
+new PagefindUI({ element: "#search", showImages: false, showSubResults: true, translations: { placeholder: "{{search}}" } });
+</script>
+</body>
+</html>
