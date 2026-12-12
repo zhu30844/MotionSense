@@ -168,6 +168,9 @@ def build(args):
         twin = name[:-6] + ".md" if lang == "zh" else name[:-3] + "_cn.md"
         if twin not in names:
             site.broken.append(f"{name}: no {twin} beside it")
+        if not slug:
+            here = site.origin + site.base
+            body = "\n\n".join(p for p in body.split("\n\n") if here not in p)
         content = site.render(body, name)
         other = "en" if lang == "zh" else "zh"
         if slug and name not in about:
