@@ -96,9 +96,10 @@ board's address on the USB network, is not private.
 
 ## Code
 
-- Comments: one short line at most, saying what the code cannot show. No
-  reasons at length and no history. When you change lines that carry a long
-  comment, shorten it.
+- Comments: in English, one short line at most, saying what the code cannot
+  show. No reasons at length and no history: how a thing was worked out is
+  a post in `docs/blog/`. When you change lines that carry a long comment,
+  shorten it.
 - The Go agent never deletes a file, and never truncates one it did not
   write. What has to be removed is removed by a script on the board or by
   the daemon: see [updates.md](docs/design/updates.md).
@@ -126,8 +127,8 @@ board's address on the USB network, is not private.
 - After a merge here, the SDK's pointer to this repository is moved by a
   pull request there.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) gives these rules in short for a
-  person. When a rule here changes, it changes there in the same pull
-  request.
+  person, and says nothing that a new version would change. When a rule
+  here changes, it changes there in the same pull request.
 
 ## Issues
 

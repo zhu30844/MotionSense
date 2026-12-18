@@ -4,41 +4,20 @@ English | [简体中文](CONTRIBUTING_cn.md)
 
 Last edited: 2026-12-18
 
-How to report something and how to propose a change. The rules are those
-[`AGENTS.md`](AGENTS.md) gives to AI agents, which hold for people as well.
-This page is their short form for a person, and that file has the rest.
+How to propose a change and how to report something. Most of the rules are
+those [`AGENTS.md`](AGENTS.md) gives to AI agents, which hold for people as
+well; a few are said to people only. This page is the short form for a
+person, and that file has the rest.
 
 ## Before you start
 
 - MotionSense is a learning project. The README says
   [what it is not](README.md#scope).
-- `main` is being reworked towards 2.0, and nothing on it is promised to
-  work until 2.0 is released. A change goes to `main`; a fix for 1.x goes to
-  the `1.x` branch.
-- [`docs/README.md`](docs/README.md) says which folder holds what. The
-  [roadmap](docs/roadmap/README.md) says where the project is going and what
-  was decided on the way: most features come after 2.0.
+- [`docs/README.md`](docs/README.md) says which folder holds what.
 - The board configuration, the device tree and the devcontainer are in the
   [SDK fork](https://github.com/zhu30844/luckfox-pico-sdk), which has this
   repository in it as a submodule. A change to those is a pull request
   there.
-
-## Reporting something
-
-An issue is for something still to be done or settled. Issues are filed in
-this repository, also for the SDK fork, which has none.
-
-- Look in [`docs/devnotes/`](docs/devnotes/README.md) first: bugs are listed
-  there by symptom, and some present as something else.
-- The title is `[area] component: subject`. The area is `hardware`,
-  `software` or `docs`. The component is the part concerned: `baseboard`,
-  `enclosure`, `bringup`; `daemon`, `agent`, `web`, `update`, `image`,
-  `build`. The subject says what is wrong or missing, not what to do about
-  it. For example: `[hardware] baseboard: VIN reads 0.3 to 0.4 V above the
-  expected value`.
-- The body says what was seen, with its numbers; what is known, with a link
-  to where it is written; and what would settle it.
-- One subject to an issue, in English.
 
 ## Proposing a change
 
@@ -51,10 +30,31 @@ this repository, also for the SDK fork, which has none.
 - Pull requests are merged by squash, by the owner.
 - What you found out on the way is part of the change, and goes into the
   documents in the same pull request or the next. A bug that cost time is a
-  row in `docs/devnotes/`; how a part of ours works is in `docs/design/`;
-  what to type is in `docs/manual/`.
-- An AI agent reads `AGENTS.md` by itself. A post in `docs/blog/` that a
-  model wrote says so under its date.
+  row in `docs/devnotes/`, and so is what does not merit a post of its own
+  but a developer has to know. How a part of ours works is in
+  `docs/design/`; what to type is in `docs/manual/`.
+- A trap in the SDK is written up as a post in `docs/blog/`, where it helps
+  other people. The story of how a thing was worked out, and what it took,
+  is always there: a comment only describes the code.
+
+## Reporting something
+
+An issue is for something still to be done or settled, and gives those who
+work on it, AI agents among them, a place to discuss it. What the discussion
+settles goes into the documents, and the issue links to it. Issues are filed
+in this repository, also for the SDK fork, which has none.
+
+- Look in [`docs/devnotes/`](docs/devnotes/README.md) first: bugs are listed
+  there by symptom, and some present as something else.
+- The title is `[area] component: subject`. The area is `hardware`,
+  `software` or `docs`. The component is the part concerned: `baseboard`,
+  `enclosure`, `bringup`; `daemon`, `agent`, `web`, `update`, `image`,
+  `build`. The subject says what is wrong or missing, not what to do about
+  it. For example: `[hardware] baseboard: VIN reads 0.3 to 0.4 V above the
+  expected value`.
+- The body says what was seen, with its numbers; what is known, with a link
+  to where it is written; and what would settle it.
+- One subject to an issue, in English.
 
 ## Building and trying it
 
@@ -91,14 +91,24 @@ python3 -I -B .claude/skills/path-references/scripts/check.py
 
 ## Code
 
-- Comments: one short line at most, saying what the code cannot show.
+- Comments: in English only, one short line at most, saying what the code
+  cannot show.
 - The Go agent is built without cgo. It never deletes a file, and never
   truncates one it did not write: see
   [updates.md](docs/design/updates.md).
 - The simulator imitates the flow, not the board. An addition that only
   makes it more like a board is turned down.
 
-## What stays out
+## Using AI
+
+- Code may be written entirely by an AI agent. As the one who submits it,
+  make sure that you understand it and can explain it. You answer for it.
+- An AI agent reads `AGENTS.md` by itself.
+- A post in `docs/blog/` that a model wrote says so under its date.
+- A model likes to tell a story in a comment. Send that urge to
+  `docs/blog/`: the story becomes a post, and the comment stays one line.
+
+## Privacy
 
 The repositories are public. Leave out host names, network names, addresses
 on somebody's network, serial numbers, the models of people's own devices,
