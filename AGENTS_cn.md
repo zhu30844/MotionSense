@@ -2,9 +2,9 @@
 
 [English](AGENTS.md) | 简体中文
 
-最后编辑：2026-12-05
+最后编辑：2026-12-18
 
-AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。这里只有规矩和指路：关于 MotionSense 已经知道的东西都在 [`docs/`](docs/README_cn.md) 里。`CLAUDE.md` 引入的是英文那份，所以各家工具读到的是同一份文字。
+AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。这里只有规矩和指路：关于 MotionSense 已经知道的东西都在 [`docs/`](docs/README_cn.md) 里。`CLAUDE.md` 引入的是英文那份，所以各家工具读到的是同一份文字。技能也只存一份，在 `.claude/skills/` 里：Codex 找技能的 `.agents/skills` 是指向这个目录的链接。
 
 ## 你在哪里
 

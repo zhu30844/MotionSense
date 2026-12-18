@@ -2,12 +2,13 @@
 
 English | [简体中文](AGENTS_cn.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-18
 
 Rules for an AI agent working in this repository, and where to look things
 up. It holds rules and pointers only: what is known about MotionSense is in
 [`docs/`](docs/README.md). `CLAUDE.md` imports this file, so every tool reads
-the same text.
+the same text. The skills are kept once too, in `.claude/skills/`:
+`.agents/skills`, where Codex looks for them, is a link to that folder.
 
 ## Where you are
 
