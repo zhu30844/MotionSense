@@ -2,7 +2,7 @@
 
 English | [简体中文](README_cn.md)
 
-Last edited: 2026-12-13
+Last edited: 2026-12-18
 
 > **Status.** To use MotionSense, take a
 > [v1 release](https://github.com/zhu30844/MotionSense/releases) or the
@@ -204,6 +204,11 @@ seen, what is known about it and what would settle it.
 ## Planned
 
 See the [roadmap](docs/roadmap/README.md).
+
+## Contributing
+
+How to report something and how to propose a change is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Scope
 

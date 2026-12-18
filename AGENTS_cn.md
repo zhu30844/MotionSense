@@ -66,6 +66,7 @@ AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。�
 - 在说明里写改了什么、检查了什么、结果如何。没跑的东西要说没跑。
 - 一个 pull request 以另一个的分支为基础时，要多做两步。前一个合并并删掉分支之前，先把后一个改成指向 `main`：基础分支一删，它就被关掉。squash 之后，后一个会和 `main` 冲突，尽管它已经包含了那些改动：先确认 `main` 的树和后一个当初所基于的那个提交相同，再 `git merge -s ours origin/main`。
 - 这里合并之后，SDK 指向本仓库的指针由那边的一个 pull request 来挪。
+- [`CONTRIBUTING_cn.md`](CONTRIBUTING_cn.md) 是这些规矩写给人看的简要版。这里的规矩改了，那边在同一个 pull request 里跟着改。
 
 ## Issue
 

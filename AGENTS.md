@@ -125,6 +125,9 @@ board's address on the USB network, is not private.
   second was built on, then `git merge -s ours origin/main`.
 - After a merge here, the SDK's pointer to this repository is moved by a
   pull request there.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) gives these rules in short for a
+  person. When a rule here changes, it changes there in the same pull
+  request.
 
 ## Issues
 
