@@ -69,6 +69,8 @@ python3 -I -B .claude/skills/path-references/scripts/check.py
 
 两个仓库都是公开的。主机名、网络名、别人网络里的地址、序列号、个人设备的型号、人名和地名都不要写：代码里、文档里、issue 里、pull request 里都一样。镜像本身定死的东西不算隐私，比如板子在 USB 网络上的地址。
 
+README 末尾的致谢不受这一条和其他任何规矩的约束：那是仓库主人写的，只有主人能改。
+
 ## 许可证
 
 贡献的内容按它所进入的那一部分的许可证提供：软件是 MIT 许可证，见 [LICENSE](LICENSE)；`hardware/` 里的设计是 CERN Open Hardware Licence Version 2 - Permissive，见 [hardware/LICENSE](hardware/LICENSE)。
