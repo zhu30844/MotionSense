@@ -153,3 +153,7 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 `hardware/` 里的硬件设计，即底板和外壳，Copyright (c) 2026 ZIXUAN ZHU，采用 CERN Open Hardware Licence Version 2 - Permissive：见 [hardware/LICENSE](hardware/LICENSE)。如其第 5 节所述，它们不附带任何担保。
 
 [docs/third-party/components_cn.md](docs/third-party/components_cn.md) 写明这两份许可证各自覆盖哪些路径，并列出树中两者都不覆盖的内容。
+
+## 致谢
+
+感谢 2023-2024 年住在 LY8 的 XMUM 的兄弟们，没有你们的激烈讨论就没有这个项目。

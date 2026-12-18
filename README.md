@@ -239,3 +239,8 @@ They are provided without any warranty, as its section 5 says.
 [docs/third-party/components.md](docs/third-party/components.md) says which
 paths each of the two covers, and lists everything in the tree that is
 covered by neither.
+
+## Acknowledgements
+
+Thanks to my brothers at XMUM who lived in LY8 in 2023-2024: without your
+heated discussions this project would not exist.
