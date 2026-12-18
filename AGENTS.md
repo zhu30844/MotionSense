@@ -113,8 +113,8 @@ board's address on the USB network, is not private.
 - Work on a branch and open a pull request. One subject to a pull request.
 - Pull requests are merged by squash: it is the only method this
   repository's settings allow.
-- Do not push to `main`. No setting stops a push that only adds commits;
-  this rule is all there is.
+- Do not push to `main`. A ruleset refuses it, here and on the SDK fork:
+  `main` changes through a merged pull request and in no other way.
 - Do not merge unless the person you work for says so.
 - In the description, say what changed and what was checked, with the
   result. If something was not run, say that.
