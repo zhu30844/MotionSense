@@ -69,6 +69,9 @@ board's address on the USB network, is not private.
   and `design` to the READMEs of those folders. The check prints the exact
   line when it is missing.
 - A document carries no byline. Who wrote what is in the history.
+- The acknowledgements at the end of the README are the owner's. No rule
+  here and no check applies to them, the rule on names included, and only
+  the owner changes them.
 - Before committing, run
   `python3 -I -B .claude/skills/path-references/scripts/check.py` and fix
   what it reports. The skill beside it explains each check.

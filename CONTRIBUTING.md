@@ -116,6 +116,9 @@ and the names of people and places: in code, in documents, in issues and in
 pull requests. What the image itself fixes, such as the board's address on
 the USB network, is not private.
 
+The acknowledgements at the end of the README are outside this rule and
+every other: they are the owner's, and only the owner changes them.
+
 ## Licence
 
 A contribution is offered under the licence of the part it goes into: the
