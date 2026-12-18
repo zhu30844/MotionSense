@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-最后编辑：2026-12-13
+最后编辑：2026-12-18
 
 > **状态。** 要使用 MotionSense，请用 [v1 的发布版本](https://github.com/zhu30844/MotionSense/releases)，或者切到 [`1.x` 分支](https://github.com/zhu30844/MotionSense/tree/1.x)。`main` 分支正在向 2.0 重构，在 2.0 发布之前不保证功能可用。
 
@@ -126,6 +126,10 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 ## 计划
 
 见 [路线图](docs/roadmap/README_cn.md)。
+
+## 参与
+
+怎样报告问题、怎样提交改动，见 [CONTRIBUTING_cn.md](CONTRIBUTING_cn.md)。
 
 ## 适用范围
 
