@@ -17,7 +17,7 @@
 | 浏览器 | 页面和数据走 HTTP，实时画面走 WebRTC，通过以太网或 USB 网络 |
 | 带 adb 的电脑 | 通过 USB。调试板子靠它，`./ms` 也是通过它连到板子 |
 | 升级包 | 通过 HTTP 发来，写入之前放在闪存里 |
-| 底板 | 同一个镜像带不带它都能运行。它上面的部件现在一样都还没用上 |
+| 底板 | 2.0 跑在它上面：带两个舵机的云台、OLED、传感器、时钟等等。同一个镜像带不带它都能运行。它上面的部件 agent 现在一样都还没有驱动 |
 
 ## 各个部分
 
@@ -111,7 +111,7 @@
 | REC-9、REC-10 | 录像进程的 writer，存储在哪里由板级文件说 |
 | REC-11 | 录像进程，读 `config.json` |
 | FE-1 到 FE-8 | 页面：`agent/static/`，以及取代它的 `agent/web/` |
-| FE-9 | 直播页面、agent 里的一个接口，以及 `peripheral` 下的舵机代码。还没做 |
+| FE-9、BE-7 | 直播页面、agent 里的一个接口，以及 `peripheral` 下的舵机代码。还没做 |
 | BE-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
 | BE-2 到 BE-6 | agent 里的 `server` 和 `database` |
 | STO-1、STO-2 | 板级文件，以及内核设备树里卡槽的部分 |
@@ -120,6 +120,7 @@
 | RUN-1 到 RUN-4 | `S99motionsense` 和录像进程的看门狗 |
 | RUN-5 | 分成两个程序，套接字是它们之间唯一的实时连接 |
 | RUN-6 | agent 里的模块。还没做 |
+| RUN-7 | 底板上的一个按钮、启动脚本和录像进程。还没做 |
 | TIME-1、TIME-2 | 镜像里的时区文件，两个程序都读它；`./ms time` |
 | TIME-3 | 启动早期的一个脚本，以及内核的配置。还没做 |
 | NET-1 到 NET-4 | 启动脚本和系统自带的程序。agent 不修任何接口 |
@@ -135,5 +136,5 @@
 | 数据库把事件存成时间区间，帧率和事件变成同一个决定 | 2.0 | [events_cn.md](../design/events_cn.md) |
 | 设置和秘密从卡上搬到 `/userdata`，agent 成为它们的写入者 | 2.0 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 | Vue 页面取代手写页面，离开 `/v2/` | 2.0 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| agent 为板子可能没有的每个部件保持一个状态 | 2.0 之后 | [modules_cn.md](../design/modules_cn.md) |
-| 启动时由一个脚本选时钟 | 已商定，没有里程碑 | [clocks_cn.md](../design/clocks_cn.md) |
+| agent 驱动底板上的部件，并为板子可能没有的每个部件保持一个状态 | 2.0 | [modules_cn.md](../design/modules_cn.md)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
+| 启动时由一个脚本选时钟 | 2.0 | [clocks_cn.md](../design/clocks_cn.md) |

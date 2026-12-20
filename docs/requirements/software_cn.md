@@ -61,7 +61,7 @@
 | FE-6 | 有一个页面显示日志，同时显示安全模式和坏启动的次数。现在还没有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
 | FE-7 | 有一个页面可以发送升级包。现在还没有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
 | FE-8 | 有一个页面让用户改设置。现在还没有，也还没有定 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#板子) |
-| FE-9 | 在直播页面上可以操作云台。还没做：它需要底板上的两个舵机，舵机在 2.0 之后 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| FE-9 | 在直播页面上可以操作云台。还没做：它需要底板上的两个舵机 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 
 ### 后端
 
@@ -73,6 +73,7 @@
 | BE-4 | 页面、接口和录像是三类地址，互相不会撞 | 重构中 | [api_cn.md](../web/api_cn.md#三个命名空间) |
 | BE-5 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
 | BE-6 | 设置通过一个接口读取和替换。现在还没有 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
+| BE-7 | 云台通过一个接口来转动，FE-9 调用的就是它。现在还没有：它需要底板上的两个舵机 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 
 ## 存储
 
@@ -95,7 +96,8 @@
 | RUN-3 | 只有录像可以复位板子。页面卡死、某个部件失效、网络断了，都不会 | 已实现 | [supervision_cn.md](../design/supervision_cn.md)、[decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 | RUN-4 | 录像进程一直失败的板子不再重试，并且保持能连上，好让人查看和升级 | 已实现 | [supervision_cn.md](../design/supervision_cn.md) |
 | RUN-5 | 录像进程和网页界面各坏各的：任何一个都能停下或重启，不影响另一个 | 已实现 | [README](../../README_cn.md#整体结构) |
-| RUN-6 | 板子上没有的部件，或者失效了的部件，不拖住其余部分，而且它的状态看得到 | 2.0 之后 | [modules_cn.md](../design/modules_cn.md) |
+| RUN-6 | 板子上没有的部件，或者失效了的部件，不拖住其余部分，而且它的状态看得到 | 2.0 要有 | [modules_cn.md](../design/modules_cn.md)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
+| RUN-7 | 按下底板上的安全停止按钮，安全地关闭录像进程 | 2.0 要有 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 
 ## 时间
 
@@ -103,7 +105,7 @@
 |---|---|---|---|
 | TIME-1 | 时间按本地时区显示和记录，包括夏令时，时区由镜像带着 | 已实现 | [timezone_cn.md](../design/timezone_cn.md) |
 | TIME-2 | 可以从电脑上设置时间 | 已实现 | [timezone_cn.md](../design/timezone_cn.md) |
-| TIME-3 | 板子没有网络也能保持时间。有两个时钟时相信更好的那个；没有可信时钟的板子，启动时的日期不早于镜像带着的那个日期 | 已商定 | [clocks_cn.md](../design/clocks_cn.md)、[issue 109](https://github.com/zhu30844/MotionSense/issues/109) |
+| TIME-3 | 板子没有网络也能保持时间。有两个时钟时相信更好的那个；没有可信时钟的板子，启动时的日期不早于镜像带着的那个日期 | 2.0 要有 | [clocks_cn.md](../design/clocks_cn.md)、[issue 109](https://github.com/zhu30844/MotionSense/issues/109) |
 | TIME-4 | 没有电脑也没有网络的人也能设置时间，比如由打开页面的浏览器来设 | 未定 | [clocks_cn.md](../design/clocks_cn.md#第一次对时) |
 
 ## 网络
@@ -143,9 +145,10 @@
 | PLAT-1 | Luckfox Pico Pro Max：RV1106，256 MB SPI NAND | 已实现 | [README](../../README_cn.md#要求) |
 | PLAT-2 | 同一个镜像在带底板的核心板上和不带底板的核心板上都能运行。底板上的东西现在一样都还没用上 | 已实现 | [clocks_cn.md](../design/clocks_cn.md#在用户空间里选) |
 | PLAT-3 | 板子上有什么，由镜像里的一个文件声明。程序在每块板子上都一样 | 已实现 | [board-file_cn.md](../design/board-file_cn.md) |
-| PLAT-4 | 底板带的部件：屏幕、OLED、温湿度、舵机、麦克风、扬声器 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
+| PLAT-4 | 底板上的所有东西都用上：云台的两个舵机、OLED、温湿度传感器、时钟、带硬件地址的芯片、第二个卡槽、安全停止按钮、指示灯和输入电压。网络按钮是 NET-5 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#底板)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md) |
 | PLAT-5 | Luckfox Pico Ultra，作为单独的一个产品，带音频 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#luckfox-pico-ultra) |
-| PLAT-6 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 之后 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| PLAT-6 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 要有 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
+| PLAT-7 | 四寸屏幕、麦克风和扬声器 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
 
 ## 开发它
 

@@ -21,7 +21,7 @@ beside a part has the rest.
 | A browser | HTTP for pages and data, WebRTC for the live picture, over Ethernet or the USB network |
 | A computer with adb | Over USB. It is how the board is debugged, and how `./ms` reaches it |
 | An update package | Sent over HTTP, kept in flash until it is written |
-| The baseboard | The same image runs with and without it. None of its parts is used yet |
+| The baseboard | What 2.0 runs on: the pan-tilt head with its two servos, the OLED, the sensor, the clock and the rest. The same image runs with and without it. The agent drives none of its parts yet |
 
 ## The parts
 
@@ -130,7 +130,7 @@ The numbers are those of
 | REC-9, REC-10 | The recorder's writer, with the board file for where storage is |
 | REC-11 | The recorder, reading `config.json` |
 | FE-1 to FE-8 | The pages: `agent/static/`, and `agent/web/` which replaces it |
-| FE-9 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
+| FE-9, BE-7 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
 | BE-1 | The recorder's live thread, the socket, and `stream` in the agent |
 | BE-2 to BE-6 | `server` and `database` in the agent |
 | STO-1, STO-2 | The board file, and the kernel's device tree for the card slot |
@@ -139,6 +139,7 @@ The numbers are those of
 | RUN-1 to RUN-4 | `S99motionsense` and the recorder's watchdog |
 | RUN-5 | The split into two programs, and the socket as their only live link |
 | RUN-6 | Modules in the agent. Not built |
+| RUN-7 | A button on the baseboard, the start script and the recorder. Not built |
 | TIME-1, TIME-2 | The image's zone file, read by both programs; `./ms time` |
 | TIME-3 | A script early in boot, and the kernel's configuration. Not built |
 | NET-1 to NET-4 | The start scripts and the system's own programs. The agent repairs no interface |
@@ -154,5 +155,5 @@ The numbers are those of
 | The databases hold events as intervals, and the frame rate and the event become one decision | 2.0 | [events.md](../design/events.md) |
 | Settings and secrets move from the card to `/userdata`, and the agent becomes their writer | 2.0 | [events.md](../design/events.md#where-things-live) |
 | The Vue pages replace the hand-written ones and leave `/v2/` | 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| The agent keeps a state for each part the board may lack | after 2.0 | [modules.md](../design/modules.md) |
-| A script chooses the clock at boot | agreed, no milestone | [clocks.md](../design/clocks.md) |
+| The agent drives the baseboard's parts and keeps a state for each part the board may lack | 2.0 | [modules.md](../design/modules.md), [milestones.md](../roadmap/milestones.md#the-baseboard) |
+| A script chooses the clock at boot | 2.0 | [clocks.md](../design/clocks.md) |
