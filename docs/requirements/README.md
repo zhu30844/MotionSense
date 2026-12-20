@@ -22,15 +22,4 @@ board, in [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md).
 | Document | What it holds |
 |---|---|
 | [Index of requirements](index.md) | The number, the title and the state of every requirement, and the way to it |
-| [Scope](scope.md) | Who it is for, and what is not required |
-| [Recording](recording.md) | The requirements of the group `REC` |
-| [The front end](front-end.md) | The requirements of the group `FE` |
-| [The back end](back-end.md) | The requirements of the group `BE` |
-| [Storage](storage.md) | The requirements of the group `STO` |
-| [Running unattended](unattended.md) | The requirements of the group `RUN` |
-| [Time](time.md) | The requirements of the group `TIME` |
-| [Network](network.md) | The requirements of the group `NET` |
-| [Updates](updates.md) | The requirements of the group `UPD` |
-| [Who may get in](access.md) | The requirements of the group `ACC` |
-| [What it runs on](platform.md) | The requirements of the group `PLAT` |
-| [Working on it](development.md) | The requirements of the group `DEV` |
+| [The requirements in full](details.md) | Every requirement in full: its definition, its description and its notes; and who it is for and what is not required |
