@@ -4,7 +4,7 @@
 
 [MotionSense](../README_cn.md)
 
-最后编辑：2026-12-05
+最后编辑：2026-12-20
 
 关于 MotionSense 写下来的东西都在这里，一类一个文件夹。关于底板的文档和底板放在一起，在 [`hardware/promax-baseboard/`](../hardware/promax-baseboard/) 里。
 
@@ -14,7 +14,7 @@
 |---|---|
 | [`build/`](build/README_cn.md) | 构建的原理和 SDK 的结构 |
 | [`manual/`](manual/README_cn.md) | 构建、烧录、在板子上干活、发布要敲的命令 |
-| [`design/`](design/README_cn.md) | 专为 MotionSense 设计的各个部分怎么工作，为什么这样设计 |
+| [`design/`](design/README_cn.md) | 专为 MotionSense 设计的各个部分的方案：怎么工作，为什么这样选 |
 | [`web/`](web/README_cn.md) | 板子通过 HTTP 提供什么 |
 | [`roadmap/`](roadmap/README_cn.md) | 它要往哪里去，以及一路上定了什么 |
 | [`devnotes/`](devnotes/README_cn.md) | 在板子上干活学到了什么，一件事一行 |

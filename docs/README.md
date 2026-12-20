@@ -4,7 +4,7 @@ English | [简体中文](README_cn.md)
 
 [MotionSense](../README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-20
 
 What is written down about MotionSense, a folder to each kind. What is
 written about the baseboard is beside it, in

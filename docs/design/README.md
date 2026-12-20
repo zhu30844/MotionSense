@@ -4,7 +4,7 @@ English | [简体中文](README_cn.md)
 
 [docs](../README.md)
 
-Last edited: 2026-12-11
+Last edited: 2026-12-20
 
 Notes on the parts of MotionSense that were designed for it rather than
 taken from elsewhere: what the problem was, what was chosen and why, and
