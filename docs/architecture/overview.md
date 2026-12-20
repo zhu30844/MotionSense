@@ -139,6 +139,7 @@ The numbers are those of
 | RUN-1 to RUN-4 | `S99motionsense` and the recorder's watchdog |
 | RUN-5 | The split into two programs, and the socket as their only live link |
 | RUN-6 | Modules in the agent. Not built |
+| RUN-7 | A button on the baseboard, the start script and the recorder. Not built |
 | TIME-1, TIME-2 | The image's zone file, read by both programs; `./ms time` |
 | TIME-3 | A script early in boot, and the kernel's configuration. Not built |
 | NET-1 to NET-4 | The start scripts and the system's own programs. The agent repairs no interface |

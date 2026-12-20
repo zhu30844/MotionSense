@@ -114,6 +114,7 @@ exist yet, its row says so.
 | RUN-4 | A board whose recorder keeps failing stops trying and stays reachable, so that it can be looked at and updated | built | [supervision.md](../design/supervision.md) |
 | RUN-5 | The recorder and the web interface fail apart: either can stop or be restarted without the other | built | [README](../../README.md#how-it-fits-together) |
 | RUN-6 | A part the board lacks, or one that has failed, does not stop the rest, and its state can be seen | for 2.0 | [modules.md](../design/modules.md), [milestones.md](../roadmap/milestones.md#the-baseboard) |
+| RUN-7 | Pressing the safe-stop button on the baseboard stops the recorder cleanly | for 2.0 | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 
 ## Time
 

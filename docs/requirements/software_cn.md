@@ -97,6 +97,7 @@
 | RUN-4 | 录像进程一直失败的板子不再重试，并且保持能连上，好让人查看和升级 | 已实现 | [supervision_cn.md](../design/supervision_cn.md) |
 | RUN-5 | 录像进程和网页界面各坏各的：任何一个都能停下或重启，不影响另一个 | 已实现 | [README](../../README_cn.md#整体结构) |
 | RUN-6 | 板子上没有的部件，或者失效了的部件，不拖住其余部分，而且它的状态看得到 | 2.0 要有 | [modules_cn.md](../design/modules_cn.md)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
+| RUN-7 | 按下底板上的安全停止按钮，安全地关闭录像进程 | 2.0 要有 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 
 ## 时间
 

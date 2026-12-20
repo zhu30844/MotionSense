@@ -92,9 +92,11 @@ drives none of it yet.
 - [ ] The hardware address from the chip on the baseboard, with the one
       worked out from the serial as the fallback
 - [ ] The second card slot
-- [ ] The safe-stop button. What it does is not written down yet. The
-      network button stays after 2.0 for now, with
-      [its plan](#the-network-button-a-provisional-plan)
+- [ ] The safe-stop button stops the recorder cleanly. How is not designed:
+      today the start script starts a recorder that has exited again, as
+      [supervision.md](../design/supervision.md) has it
+- The network button stays after 2.0 for now, with
+  [its plan](#the-network-button-a-provisional-plan)
 - [ ] The three lights: power, network, recording
 - [ ] The input voltage, read and reported
 - [ ] The agent keeps a state for each module, runs on when one is absent

@@ -36,6 +36,7 @@ the board, in
 | 2026-12-20 | 2.0 runs on the baseboard, and everything on it is part of 2.0: the two servos of the pan-tilt head, the OLED, the temperature and humidity sensor, the DS3231, the chip with the hardware address, the second card slot, the safe-stop button, the lights and the input voltage. The network button stays after 2.0 for now. This replaces "2.0 has one board and no peripheral" of 2026-12-11 | The baseboard in its enclosure is what 2.0 ships as: [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md). The list is in [milestones.md](milestones.md#the-baseboard) |
 | 2026-12-20 | The agent's modules are part of 2.0. This replaces "the agent's modules come after 2.0, with the first peripheral" of 2026-12-11 | They were to come with the first peripheral, and the peripherals are now in 2.0. See [modules.md](../design/modules.md) |
 | 2026-12-20 | The pan-tilt head is operated from the live page | The owner's requirement. It is FE-9 and BE-7 in [software.md](../requirements/software.md#the-front-end) |
+| 2026-12-20 | The safe-stop button on the baseboard stops the recorder cleanly | The owner's word. It is RUN-7 in [software.md](../requirements/software.md#running-unattended). How it is done is not designed |
 
 ## Looked at and left as it is
 
