@@ -9,7 +9,9 @@ Last edited: 2026-12-20
 Notes on the parts of MotionSense that were designed for it rather than
 taken from elsewhere: what the problem was, what was chosen and why, and
 where the design stops. Some are built and some are agreed and not built
-yet; each note says which.
+yet; each note says which. A note is about one part. How the parts fit
+together is in [`architecture/`](../architecture/README.md), and what they
+are for is in [`requirements/`](../requirements/README.md).
 
 ## Index
 

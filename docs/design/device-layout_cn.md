@@ -4,11 +4,11 @@
 
 [docs](../README_cn.md) / [design](README_cn.md)
 
-最后编辑：2026-12-11
+最后编辑：2026-12-20
 
 ```
 /oem/usr/bin/MotionSense                     the C daemon
-/oem/usr/bin/motionsense-agent               the Go HTTP UI/API, port 5000
+/oem/usr/bin/motionsense-agent               the Go HTTP UI/API, port 80
 /oem/usr/bin/ms-update                       starts an update (see Updates)
 /oem/usr/share/MotionSense/fonts/            OSD font
 /oem/usr/lib/                                Rockchip media libraries

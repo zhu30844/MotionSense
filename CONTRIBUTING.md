@@ -2,7 +2,7 @@
 
 English | [简体中文](CONTRIBUTING_cn.md)
 
-Last edited: 2026-12-18
+Last edited: 2026-12-20
 
 How to propose a change and how to report something. Most of the rules are
 those [`AGENTS.md`](AGENTS.md) gives to AI agents, which hold for people as
@@ -31,8 +31,10 @@ person, and that file has the rest.
 - What you found out on the way is part of the change, and goes into the
   documents in the same pull request or the next. A bug that cost time is a
   row in `docs/devnotes/`, and so is what does not merit a post of its own
-  but a developer has to know. How a part of ours works is in
-  `docs/design/`; what to type is in `docs/manual/`.
+  but a developer has to know. What the product must do is in
+  `docs/requirements/`, and how the whole is divided into parts in
+  `docs/architecture/`. How a part of ours works is in `docs/design/`; what
+  to type is in `docs/manual/`.
 - A trap in the SDK is written up as a post in `docs/blog/`, where it helps
   other people. The story of how a thing was worked out, and what it took,
   is always there: a comment only describes the code.

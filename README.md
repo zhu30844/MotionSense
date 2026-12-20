@@ -2,7 +2,7 @@
 
 English | [简体中文](README_cn.md)
 
-Last edited: 2026-12-18
+Last edited: 2026-12-20
 
 > **Status.** To use MotionSense, take a
 > [v1 release](https://github.com/zhu30844/MotionSense/releases) or the
@@ -191,7 +191,9 @@ itself — provided the SDK's build dependencies are installed.
 [docs/manual/](docs/manual/README.md) has what to type: building, flashing,
 connecting to a board, pushing to it, releasing.
 [docs/build/](docs/build/README.md) covers how the build works and how the SDK
-is laid out. [docs/design/](docs/design/README.md) covers what is on the device
+is laid out. [docs/requirements/](docs/requirements/README.md) says what it
+must do, and [docs/architecture/](docs/architecture/README.md) how the whole
+is divided. [docs/design/](docs/design/README.md) covers what is on the device
 once it runs. [docs/devnotes/](docs/devnotes/README.md) has what working on
 the board has taught, the bugs that present as something else among it.
 
