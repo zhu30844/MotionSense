@@ -1,0 +1,3 @@
+# GitHub's language bar: the Python here is tooling, for the hardware, the blog
+# and the document check, and none of it runs on the board.
+*.py -linguist-detectable
