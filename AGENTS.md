@@ -2,7 +2,7 @@
 
 English | [简体中文](AGENTS_cn.md)
 
-Last edited: 2026-12-18
+Last edited: 2026-12-20
 
 Rules for an AI agent working in this repository, and where to look things
 up. It holds rules and pointers only: what is known about MotionSense is in
@@ -36,6 +36,8 @@ see the repository and nothing else.
 
 - A bug that cost time: a row in `docs/devnotes/`.
 - How it was found, or how a thing is tested: a post in `docs/blog/`.
+- What the product must do: `docs/requirements/`. How the whole is divided
+  into parts: `docs/architecture/`.
 - How a part of ours works: `docs/design/`. What to type: `docs/manual/`.
 - A decision or a plan: `docs/roadmap/`.
 - If nothing fits, ask where it goes.

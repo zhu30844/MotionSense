@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-最后编辑：2026-12-18
+最后编辑：2026-12-20
 
 > **状态。** 要使用 MotionSense，请用 [v1 的发布版本](https://github.com/zhu30844/MotionSense/releases)，或者切到 [`1.x` 分支](https://github.com/zhu30844/MotionSense/tree/1.x)。`main` 分支正在向 2.0 重构，在 2.0 发布之前不保证功能可用。
 
@@ -117,7 +117,7 @@ devcontainer 在 **SDK fork** 里，不在本仓库——在 VS Code 里打开�
 
 修改这个应用，就是在那个工作区里修改 `project/app/motionsense`。直接在主机上构建也可以—— `./build.sh` 会自己把工具链加进 `PATH`——前提是装好了 SDK 的构建依赖。
 
-[docs/manual/](docs/manual/README_cn.md) 里是要敲的命令：构建、烧录、连接板子、往板子上推文件、发布。[docs/build/](docs/build/README_cn.md) 讲构建的原理和 SDK 的结构。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/devnotes/](docs/devnotes/README_cn.md) 记的是在板子上干活学到的东西，包括那些看起来像别的问题的 bug。
+[docs/manual/](docs/manual/README_cn.md) 里是要敲的命令：构建、烧录、连接板子、往板子上推文件、发布。[docs/build/](docs/build/README_cn.md) 讲构建的原理和 SDK 的结构。[docs/requirements/](docs/requirements/README_cn.md) 讲它必须做到什么，[docs/architecture/](docs/architecture/README_cn.md) 讲整体怎么划分。[docs/design/](docs/design/README_cn.md) 讲设备跑起来之后上面有什么。[docs/devnotes/](docs/devnotes/README_cn.md) 记的是在板子上干活学到的东西，包括那些看起来像别的问题的 bug。
 
 ## 已知问题
 

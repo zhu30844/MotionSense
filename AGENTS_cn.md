@@ -2,7 +2,7 @@
 
 [English](AGENTS.md) | 简体中文
 
-最后编辑：2026-12-18
+最后编辑：2026-12-20
 
 AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。这里只有规矩和指路：关于 MotionSense 已经知道的东西都在 [`docs/`](docs/README_cn.md) 里。`CLAUDE.md` 引入的是英文那份，所以各家工具读到的是同一份文字。技能也只存一份，在 `.claude/skills/` 里：Codex 找技能的 `.agents/skills` 是指向这个目录的链接。
 
@@ -19,6 +19,7 @@ AI 代理在这个仓库里干活要守的规矩，以及东西去哪里查。�
 
 - 花了时间才弄清的 bug：`docs/devnotes/` 里的一行。
 - 它是怎么查出来的，或者某件事怎么测：`docs/blog/` 里的一篇。
+- 产品必须做到什么：`docs/requirements/`。整体分成哪些部分：`docs/architecture/`。
 - 我们自己的某个部分怎么工作：`docs/design/`。要敲什么命令：`docs/manual/`。
 - 一个决定或一个计划：`docs/roadmap/`。
 - 哪里都不合适，就问该放哪里。
