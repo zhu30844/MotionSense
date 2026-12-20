@@ -111,7 +111,7 @@
 | REC-9、REC-10 | 录像进程的 writer，存储在哪里由板级文件说 |
 | REC-11 | 录像进程，读 `config.json` |
 | FE-1 到 FE-8 | 页面：`agent/static/`，以及取代它的 `agent/web/` |
-| FE-9 | 直播页面、agent 里的一个接口，以及 `peripheral` 下的舵机代码。还没做 |
+| FE-9、BE-7 | 直播页面、agent 里的一个接口，以及 `peripheral` 下的舵机代码。还没做 |
 | BE-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
 | BE-2 到 BE-6 | agent 里的 `server` 和 `database` |
 | STO-1、STO-2 | 板级文件，以及内核设备树里卡槽的部分 |

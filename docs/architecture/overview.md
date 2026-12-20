@@ -130,7 +130,7 @@ The numbers are those of
 | REC-9, REC-10 | The recorder's writer, with the board file for where storage is |
 | REC-11 | The recorder, reading `config.json` |
 | FE-1 to FE-8 | The pages: `agent/static/`, and `agent/web/` which replaces it |
-| FE-9 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
+| FE-9, BE-7 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
 | BE-1 | The recorder's live thread, the socket, and `stream` in the agent |
 | BE-2 to BE-6 | `server` and `database` in the agent |
 | STO-1, STO-2 | The board file, and the kernel's device tree for the card slot |

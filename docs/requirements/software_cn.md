@@ -73,6 +73,7 @@
 | BE-4 | 页面、接口和录像是三类地址，互相不会撞 | 重构中 | [api_cn.md](../web/api_cn.md#三个命名空间) |
 | BE-5 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
 | BE-6 | 设置通过一个接口读取和替换。现在还没有 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
+| BE-7 | 云台通过一个接口来转动，FE-9 调用的就是它。现在还没有：它需要底板上的两个舵机，舵机在 2.0 之后 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 
 ## 存储
 

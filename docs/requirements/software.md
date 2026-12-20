@@ -90,6 +90,7 @@ exist yet, its row says so.
 | BE-4 | Pages, endpoints and recordings are three kinds of address that cannot collide | being reworked | [api.md](../web/api.md#three-namespaces) |
 | BE-5 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
 | BE-6 | The settings are read and replaced through an endpoint. There is none yet | being reworked | [api.md](../web/api.md#endpoints) |
+| BE-7 | The pan-tilt head is moved through an endpoint, which is what FE-9 calls. There is none yet: it needs the baseboard's two servos, which come after 2.0 | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
 
 ## Storage
 
