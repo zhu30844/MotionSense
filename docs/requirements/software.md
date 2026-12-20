@@ -78,7 +78,7 @@ exist yet, its row says so.
 | FE-6 | A page shows the log, and with it safe mode and the count of bad boots. There is none yet | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
 | FE-7 | A page from which an update package is sent. There is none yet | being reworked | [milestones.md](../roadmap/milestones.md#updates) |
 | FE-8 | A page on which the user changes the settings. There is none yet, and it is not decided | being reworked | [milestones.md](../roadmap/milestones.md#boards) |
-| FE-9 | The pan-tilt head is operated from the live page. Not built: it needs the baseboard's two servos, which come after 2.0 | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+| FE-9 | The pan-tilt head is operated from the live page. Not built: it needs the baseboard's two servos | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
 
 ### The back end
 
@@ -90,7 +90,7 @@ exist yet, its row says so.
 | BE-4 | Pages, endpoints and recordings are three kinds of address that cannot collide | being reworked | [api.md](../web/api.md#three-namespaces) |
 | BE-5 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
 | BE-6 | The settings are read and replaced through an endpoint. There is none yet | being reworked | [api.md](../web/api.md#endpoints) |
-| BE-7 | The pan-tilt head is moved through an endpoint, which is what FE-9 calls. There is none yet: it needs the baseboard's two servos, which come after 2.0 | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+| BE-7 | The pan-tilt head is moved through an endpoint, which is what FE-9 calls. There is none yet: it needs the baseboard's two servos | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
 
 ## Storage
 
@@ -113,7 +113,7 @@ exist yet, its row says so.
 | RUN-3 | Only recording may reset the board. A hung page, a failed part and a lost network never do | built | [supervision.md](../design/supervision.md), [decisions.md](../roadmap/decisions.md#decided) |
 | RUN-4 | A board whose recorder keeps failing stops trying and stays reachable, so that it can be looked at and updated | built | [supervision.md](../design/supervision.md) |
 | RUN-5 | The recorder and the web interface fail apart: either can stop or be restarted without the other | built | [README](../../README.md#how-it-fits-together) |
-| RUN-6 | A part the board lacks, or one that has failed, does not stop the rest, and its state can be seen | after 2.0 | [modules.md](../design/modules.md) |
+| RUN-6 | A part the board lacks, or one that has failed, does not stop the rest, and its state can be seen | for 2.0 | [modules.md](../design/modules.md), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 
 ## Time
 
@@ -121,7 +121,7 @@ exist yet, its row says so.
 |---|---|---|---|
 | TIME-1 | Times are shown and recorded in the local zone, daylight saving included, from a zone the image carries | built | [timezone.md](../design/timezone.md) |
 | TIME-2 | The time can be set from a computer | built | [timezone.md](../design/timezone.md) |
-| TIME-3 | A board keeps the time without a network. With two clocks the better one is believed, and a board with no clock to believe starts no earlier than a date the image carries | agreed | [clocks.md](../design/clocks.md), [issue 109](https://github.com/zhu30844/MotionSense/issues/109) |
+| TIME-3 | A board keeps the time without a network. With two clocks the better one is believed, and a board with no clock to believe starts no earlier than a date the image carries | for 2.0 | [clocks.md](../design/clocks.md), [issue 109](https://github.com/zhu30844/MotionSense/issues/109) |
 | TIME-4 | The time can be set by someone with no computer and no network, such as from the browser that opens a page | open | [clocks.md](../design/clocks.md#setting-it-the-first-time) |
 
 ## Network
@@ -163,9 +163,10 @@ network one controls.
 | PLAT-1 | The Luckfox Pico Pro Max: RV1106, 256 MB of SPI NAND | built | [README](../../README.md#requirements) |
 | PLAT-2 | One image runs on a core board with a baseboard and on one without. Nothing on the baseboard is used yet | built | [clocks.md](../design/clocks.md#it-is-chosen-in-user-space) |
 | PLAT-3 | What a board has is stated by a file in the image. The programs are the same on every board | built | [board-file.md](../design/board-file.md) |
-| PLAT-4 | The parts a baseboard carries: a screen, an OLED, temperature and humidity, a servo, a microphone, a speaker | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
+| PLAT-4 | Everything on the baseboard is used: the two servos of the pan-tilt head, the OLED, the temperature and humidity sensor, the clock, the chip with the hardware address, the second card slot, the buttons, the lights and the input voltage | for 2.0 | [milestones.md](../roadmap/milestones.md#the-baseboard), [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md) |
 | PLAT-5 | The Luckfox Pico Ultra, as a product of its own, with audio | after 2.0 | [milestones.md](../roadmap/milestones.md#luckfox-pico-ultra) |
-| PLAT-6 | Temperature and humidity are recorded and shown on the playback timeline | after 2.0 | [decisions.md](../roadmap/decisions.md#decided) |
+| PLAT-6 | Temperature and humidity are recorded and shown on the playback timeline | for 2.0 | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
+| PLAT-7 | A 4-inch screen, a microphone and a speaker | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
 
 ## Working on it
 

@@ -17,7 +17,7 @@
 | 浏览器 | 页面和数据走 HTTP，实时画面走 WebRTC，通过以太网或 USB 网络 |
 | 带 adb 的电脑 | 通过 USB。调试板子靠它，`./ms` 也是通过它连到板子 |
 | 升级包 | 通过 HTTP 发来，写入之前放在闪存里 |
-| 底板 | 同一个镜像带不带它都能运行。它上面的部件现在一样都还没用上 |
+| 底板 | 2.0 跑在它上面：带两个舵机的云台、OLED、传感器、时钟等等。同一个镜像带不带它都能运行。它上面的部件 agent 现在一样都还没有驱动 |
 
 ## 各个部分
 
@@ -135,5 +135,5 @@
 | 数据库把事件存成时间区间，帧率和事件变成同一个决定 | 2.0 | [events_cn.md](../design/events_cn.md) |
 | 设置和秘密从卡上搬到 `/userdata`，agent 成为它们的写入者 | 2.0 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 | Vue 页面取代手写页面，离开 `/v2/` | 2.0 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| agent 为板子可能没有的每个部件保持一个状态 | 2.0 之后 | [modules_cn.md](../design/modules_cn.md) |
-| 启动时由一个脚本选时钟 | 已商定，没有里程碑 | [clocks_cn.md](../design/clocks_cn.md) |
+| agent 驱动底板上的部件，并为板子可能没有的每个部件保持一个状态 | 2.0 | [modules_cn.md](../design/modules_cn.md)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
+| 启动时由一个脚本选时钟 | 2.0 | [clocks_cn.md](../design/clocks_cn.md) |

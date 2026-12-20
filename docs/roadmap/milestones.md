@@ -4,7 +4,7 @@ English | [简体中文](milestones_cn.md)
 
 [docs](../README.md) / [roadmap](README.md)
 
-Last edited: 2026-12-11
+Last edited: 2026-12-20
 
 1.x assumes one board, one SD card, fixed paths, two unsupervised processes
 and hand-written pages. 2.0 replaces those assumptions; most features come
@@ -16,8 +16,10 @@ branch.
 2.0 has no migration from 1.x: upgrading means reflashing the image and
 wiping the whole SD card. Recordings and configuration on it are not kept.
 
-2.0 is for the Luckfox Pico Pro Max. The Pico Ultra comes
-[after it](#luckfox-pico-ultra).
+2.0 is for the Luckfox Pico Pro Max on its baseboard, in the enclosure with
+the pan-tilt head:
+[DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md). The Pico
+Ultra comes [after it](#luckfox-pico-ultra).
 
 ### Boards
 - [x] A read-only board file in the image that states what the board has
@@ -76,6 +78,31 @@ wiping the whole SD card. Recordings and configuration on it are not kept.
 - [ ] Settings and secrets on the board, not on the card; a factory reset
       that erases them, started by holding a button
 
+### The baseboard
+
+Everything on the baseboard is part of 2.0, since 2026-12-20. The agent
+drives none of it yet.
+
+- [ ] The pan-tilt head: the two servos, moved from the live page
+- [ ] The OLED on the head
+- [ ] Temperature and humidity, recorded by the agent, stored on the card
+      and shown on the playback timeline
+- [ ] The DS3231 sets the time, as [clocks.md](../design/clocks.md) has it:
+      [issue 109](https://github.com/zhu30844/MotionSense/issues/109)
+- [ ] The hardware address from the chip on the baseboard, with the one
+      worked out from the serial as the fallback
+- [ ] The second card slot
+- [ ] The network and safe-stop buttons. What each does in 2.0 is not
+      written down yet
+- [ ] The three lights: power, network, recording
+- [ ] The input voltage, read and reported
+- [ ] The agent keeps a state for each module, runs on when one is absent
+      or has failed, and reports the states. The board file says what a
+      board should have, not what is started: every module is compiled in
+      and the user cannot switch one off. The design is
+      [modules.md](../design/modules.md). Moved out of 2.0 on 2026-12-11
+      and back on 2026-12-20, with the baseboard's parts
+
 ### Development
 - [x] PC simulator, so front-end work needs no board
 - [x] Full-stack development environment (Node.js in the devcontainer)
@@ -98,17 +125,8 @@ which the Ultra has and the Pro Max does not, has no use for now.
   it is built: see *Not in this design* in [events.md](../design/events.md#not-in-this-design)
 
 ### Features
-- The agent keeps a state for each module, runs on when one is absent or
-  has failed, and reports the states. The board file says what a board
-  should have, not what is started: every module is compiled in and the user
-  cannot switch one off. The design is [modules.md](../design/modules.md).
-  Moved out of 2.0 on 2026-12-11: it comes with the first peripheral, since
-  2.0 has no module to try it on
 - Peripherals
   - The 4-inch screen, as a process of its own, woken by motion
-  - OLED
-  - Temperature and humidity
-  - Servo
   - Microphone
   - Speaker (prompt and greeting sounds, alarm)
 - Network
