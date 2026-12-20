@@ -37,6 +37,7 @@ the board, in
 | 2026-12-20 | The agent's modules are part of 2.0. This replaces "the agent's modules come after 2.0, with the first peripheral" of 2026-12-11 | They were to come with the first peripheral, and the peripherals are now in 2.0. See [modules.md](../design/modules.md) |
 | 2026-12-20 | The pan-tilt head is operated from the live page | The owner's requirement. It is FE-9 and BE-7 in [software.md](../requirements/software.md#the-front-end) |
 | 2026-12-20 | The safe-stop button on the baseboard stops the recorder cleanly | The owner's word. It is RUN-7 in [software.md](../requirements/software.md#running-unattended). How it is done is not designed |
+| 2026-12-20 | The back end has an authentication middleware | The owner's word. It is BE-8 in [software.md](../requirements/software.md#the-back-end). Which routes it guards and how a user logs in are not designed |
 
 ## Looked at and left as it is
 

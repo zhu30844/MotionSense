@@ -91,6 +91,7 @@ exist yet, its row says so.
 | BE-5 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
 | BE-6 | The settings are read and replaced through an endpoint. There is none yet | being reworked | [api.md](../web/api.md#endpoints) |
 | BE-7 | The pan-tilt head is moved through an endpoint, which is what FE-9 calls. There is none yet: it needs the baseboard's two servos | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+| BE-8 | A request passes an authentication middleware before it reaches a route. There is none yet. UPD-6 and ACC-1 rest on it | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
 
 ## Storage
 
@@ -101,7 +102,6 @@ exist yet, its row says so.
 | STO-3 | A recording tree of another version is set aside whole. It is not converted, and cleanup never deletes it; the status page says how much room it holds and offers to format the card | for 2.0 | [events.md](../design/events.md#versions) |
 | STO-4 | The card holds recordings and nothing secret. Settings and secrets are kept on the board. Today the settings are on the card | for 2.0 | [events.md](../design/events.md#where-things-live) |
 | STO-5 | Holding a button on a running board erases the settings and secrets, which is also the answer to a forgotten password | for 2.0 | [events.md](../design/events.md#where-things-live) |
-
 | STO-6 | The footage on the card plays on a computer without the board | built | [events.md](../design/events.md#where-things-live) |
 
 ## Running unattended

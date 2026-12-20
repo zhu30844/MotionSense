@@ -32,6 +32,7 @@
 | 2026-12-20 | agent 的模块属于 2.0。这一条取代 2026-12-11 的“agent 的模块排到 2.0 之后，和第一个外设一起做” | 它们本来就是跟第一个外设一起做，而外设现在在 2.0 里。见 [modules_cn.md](../design/modules_cn.md) |
 | 2026-12-20 | 在直播页面上可以操作云台 | 仓库主人的要求。它是 [software_cn.md](../requirements/software_cn.md#前端) 里的 FE-9 和 BE-7 |
 | 2026-12-20 | 底板上的安全停止按钮安全地关闭录像进程 | 仓库主人的话。它是 [software_cn.md](../requirements/software_cn.md#无人值守) 里的 RUN-7。怎么做还没有设计 |
+| 2026-12-20 | 后端有认证中间件 | 仓库主人的话。它是 [software_cn.md](../requirements/software_cn.md#后端) 里的 BE-8。它守哪些路由、用户怎么登录，还没有设计 |
 
 ## 看过之后保持原样的
 

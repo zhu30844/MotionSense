@@ -74,6 +74,7 @@
 | BE-5 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
 | BE-6 | 设置通过一个接口读取和替换。现在还没有 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
 | BE-7 | 云台通过一个接口来转动，FE-9 调用的就是它。现在还没有：它需要底板上的两个舵机 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| BE-8 | 请求在到达路由之前先经过认证中间件。现在还没有。UPD-6 和 ACC-1 靠的就是它 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 
 ## 存储
 
@@ -84,7 +85,6 @@
 | STO-3 | 另一个版本的录像目录树整个放到一边。不转换，清理也永远不删它；状态页说明它占了多少空间，并提供格式化这张卡 | 2.0 要有 | [events_cn.md](../design/events_cn.md#版本) |
 | STO-4 | 卡上只有录像，没有任何秘密。设置和秘密放在板子上。现在设置还在卡上 | 2.0 要有 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 | STO-5 | 在运行中的板子上长按一个按键，擦掉设置和秘密；忘了密码也是这样解决 | 2.0 要有 | [events_cn.md](../design/events_cn.md#东西放在哪) |
-
 | STO-6 | 卡上的录像不用板子，在电脑上就能播放 | 已实现 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 
 ## 无人值守
