@@ -57,19 +57,23 @@ ticked there, its row here changes in the same pull request.
 | REC-12 | A change of light alone does not switch the recording to the full rate | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
 | REC-13 | A person in the picture is detected, on the NPU | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
 
-## Watching
+## The web interface
+
+What a browser gets from the board: the pages, and the endpoints behind
+them. The rules a route or a field follows are in [api.md](../web/api.md).
 
 | No. | Requirement | State | Written in |
 |---|---|---|---|
-| VIEW-1 | The live picture plays in a browser in real time, for up to four viewers at once | built | [api.md](../web/api.md#endpoints) |
-| VIEW-2 | A calendar shows which days have footage, and how much activity each had | built | [README](../../README.md#screenshots) |
-| VIEW-3 | A day plays in the browser as one recording, with every stretch of activity marked on the seek bar | built | [README](../../README.md#what-it-is-for) |
-| VIEW-4 | The board reports its own state: version, uptime, memory, processor use, temperature and the last day with footage | built | [api.md](../web/api.md#fields) |
-| VIEW-5 | The footage on the card plays on a computer without the board | built | [events.md](../design/events.md#where-things-live) |
-| VIEW-6 | The pages are one application on Vue and Vite, with every function the hand-written pages have | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| VIEW-7 | A page shows the log, and with it safe mode and the count of bad boots | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| VIEW-8 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| VIEW-9 | Temperature and humidity are recorded and shown on the playback timeline | after 2.0 | [decisions.md](../roadmap/decisions.md#decided) |
+| WEB-1 | The live picture plays in a browser in real time, for up to four viewers at once | built | [api.md](../web/api.md#endpoints) |
+| WEB-2 | A calendar shows which days have footage, and how much activity each had | built | [README](../../README.md#screenshots) |
+| WEB-3 | A day plays in the browser as one recording, with every stretch of activity marked on the seek bar | built | [README](../../README.md#what-it-is-for) |
+| WEB-4 | The board reports its own state: version, uptime, memory, processor use, temperature and the last day with footage | built | [api.md](../web/api.md#fields) |
+| WEB-5 | Pages, endpoints and recordings are three kinds of address that cannot collide | built | [api.md](../web/api.md#three-namespaces) |
+| WEB-6 | The pages are one application on Vue and Vite, with every function the hand-written pages have | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
+| WEB-7 | A page shows the log, and with it safe mode and the count of bad boots | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
+| WEB-8 | A page from which an update package is sent | for 2.0 | [milestones.md](../roadmap/milestones.md#updates) |
+| WEB-9 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
+| WEB-10 | A page on which the user changes the settings | open | [api.md](../web/api.md#endpoints), [milestones.md](../roadmap/milestones.md#boards) |
 
 ## Storage
 
@@ -80,6 +84,8 @@ ticked there, its row here changes in the same pull request.
 | STO-3 | A recording tree of another version is set aside whole. It is not converted, and cleanup never deletes it; the status page says how much room it holds and offers to format the card | for 2.0 | [events.md](../design/events.md#versions) |
 | STO-4 | The card holds recordings and nothing secret. Settings and secrets are kept on the board. Today the settings are on the card | for 2.0 | [events.md](../design/events.md#where-things-live) |
 | STO-5 | Holding a button on a running board erases the settings and secrets, which is also the answer to a forgotten password | for 2.0 | [events.md](../design/events.md#where-things-live) |
+
+| STO-6 | The footage on the card plays on a computer without the board | built | [events.md](../design/events.md#where-things-live) |
 
 ## Running unattended
 
@@ -121,8 +127,7 @@ ticked there, its row here changes in the same pull request.
 | UPD-3 | A package for another board, one that is damaged and one that carries a part that must not be written are refused before anything is erased | built | [updates.md](../design/updates.md) |
 | UPD-4 | The board says which version it runs, so that it can be seen whether an update took | built | [milestones.md](../roadmap/milestones.md#updates) |
 | UPD-5 | The partition table that updating needs is in place before 2.0 ships, so that no later version asks for a reflash on its account | built | [partitions.md](../design/partitions.md) |
-| UPD-6 | A page from which a package is sent | for 2.0 | [milestones.md](../roadmap/milestones.md#updates) |
-| UPD-7 | Nobody updates the board without logging in | for 2.0 | [milestones.md](../roadmap/milestones.md#updates) |
+| UPD-6 | Nobody updates the board without logging in | for 2.0 | [milestones.md](../roadmap/milestones.md#updates) |
 
 ## Who may get in
 
@@ -143,6 +148,7 @@ network one controls.
 | PLAT-3 | What a board has is stated by a file in the image. The programs are the same on every board | built | [board-file.md](../design/board-file.md) |
 | PLAT-4 | The parts a baseboard carries: a screen, an OLED, temperature and humidity, a servo, a microphone, a speaker | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
 | PLAT-5 | The Luckfox Pico Ultra, as a product of its own, with audio | after 2.0 | [milestones.md](../roadmap/milestones.md#luckfox-pico-ultra) |
+| PLAT-6 | Temperature and humidity are recorded and shown on the playback timeline | after 2.0 | [decisions.md](../roadmap/decisions.md#decided) |
 
 ## Working on it
 

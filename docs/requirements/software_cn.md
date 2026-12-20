@@ -44,19 +44,22 @@
 | REC-12 | 单是光线变化不会让录像切到全帧率 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
 | REC-13 | 用 NPU 检测画面里的人 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
 
-## 观看
+## 网页界面
+
+浏览器从板子上得到什么：页面，以及页面背后的接口。路由和字段遵守的规则在 [api_cn.md](../web/api_cn.md) 里。
 
 | 编号 | 需求 | 状态 | 写在哪里 |
 |---|---|---|---|
-| VIEW-1 | 实时画面在浏览器里实时播放，最多四个人同时看 | 已实现 | [api_cn.md](../web/api_cn.md#接口) |
-| VIEW-2 | 日历显示哪些天有录像，以及每天有多少活动 | 已实现 | [README](../../README_cn.md#截图) |
-| VIEW-3 | 一天在浏览器里作为一段录像播放，每一段活动都标在进度条上 | 已实现 | [README](../../README_cn.md#用途) |
-| VIEW-4 | 板子报告自己的状态：版本、运行时间、内存、处理器占用、温度，以及最后一个有录像的日子 | 已实现 | [api_cn.md](../web/api_cn.md#字段) |
-| VIEW-5 | 卡上的录像不用板子，在电脑上就能播放 | 已实现 | [events_cn.md](../design/events_cn.md#东西放在哪) |
-| VIEW-6 | 页面是一个用 Vue 和 Vite 写的应用，手写页面有的功能它都有 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| VIEW-7 | 有一个页面显示日志，同时显示安全模式和坏启动的次数 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| VIEW-8 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| VIEW-9 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 之后 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| WEB-1 | 实时画面在浏览器里实时播放，最多四个人同时看 | 已实现 | [api_cn.md](../web/api_cn.md#接口) |
+| WEB-2 | 日历显示哪些天有录像，以及每天有多少活动 | 已实现 | [README](../../README_cn.md#截图) |
+| WEB-3 | 一天在浏览器里作为一段录像播放，每一段活动都标在进度条上 | 已实现 | [README](../../README_cn.md#用途) |
+| WEB-4 | 板子报告自己的状态：版本、运行时间、内存、处理器占用、温度，以及最后一个有录像的日子 | 已实现 | [api_cn.md](../web/api_cn.md#字段) |
+| WEB-5 | 页面、接口和录像是三类地址，互相不会撞 | 已实现 | [api_cn.md](../web/api_cn.md#三个命名空间) |
+| WEB-6 | 页面是一个用 Vue 和 Vite 写的应用，手写页面有的功能它都有 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| WEB-7 | 有一个页面显示日志，同时显示安全模式和坏启动的次数 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| WEB-8 | 有一个页面可以发送升级包 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
+| WEB-9 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| WEB-10 | 有一个页面让用户改设置 | 未定 | [api_cn.md](../web/api_cn.md#接口)、[milestones_cn.md](../roadmap/milestones_cn.md#板子) |
 
 ## 存储
 
@@ -67,6 +70,8 @@
 | STO-3 | 另一个版本的录像目录树整个放到一边。不转换，清理也永远不删它；状态页说明它占了多少空间，并提供格式化这张卡 | 2.0 要有 | [events_cn.md](../design/events_cn.md#版本) |
 | STO-4 | 卡上只有录像，没有任何秘密。设置和秘密放在板子上。现在设置还在卡上 | 2.0 要有 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 | STO-5 | 在运行中的板子上长按一个按键，擦掉设置和秘密；忘了密码也是这样解决 | 2.0 要有 | [events_cn.md](../design/events_cn.md#东西放在哪) |
+
+| STO-6 | 卡上的录像不用板子，在电脑上就能播放 | 已实现 | [events_cn.md](../design/events_cn.md#东西放在哪) |
 
 ## 无人值守
 
@@ -108,8 +113,7 @@
 | UPD-3 | 给别的板子的包、损坏的包、带着不许写的部分的包，在擦除任何东西之前就被拒绝 | 已实现 | [updates_cn.md](../design/updates_cn.md) |
 | UPD-4 | 板子说明自己运行的是哪个版本，这样能看出升级有没有成功 | 已实现 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
 | UPD-5 | 升级需要的分区表在 2.0 发布之前就位，以后的版本不会为了它要求重新烧录 | 已实现 | [partitions_cn.md](../design/partitions_cn.md) |
-| UPD-6 | 有一个页面可以发送升级包 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
-| UPD-7 | 不登录就不能升级板子 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
+| UPD-6 | 不登录就不能升级板子 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
 
 ## 谁能进来
 
@@ -128,6 +132,7 @@
 | PLAT-3 | 板子上有什么，由镜像里的一个文件声明。程序在每块板子上都一样 | 已实现 | [board-file_cn.md](../design/board-file_cn.md) |
 | PLAT-4 | 底板带的部件：屏幕、OLED、温湿度、舵机、麦克风、扬声器 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
 | PLAT-5 | Luckfox Pico Ultra，作为单独的一个产品，带音频 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#luckfox-pico-ultra) |
+| PLAT-6 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 之后 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 
 ## 开发它
 

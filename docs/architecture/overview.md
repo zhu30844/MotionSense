@@ -129,12 +129,13 @@ The numbers are those of
 | REC-2 to REC-8 | The recorder: the record, detection and writer threads |
 | REC-9, REC-10 | The recorder's writer, with the board file for where storage is |
 | REC-11 | The recorder, reading `config.json` |
-| VIEW-1 | The recorder's live thread, the socket, and `stream` in the agent |
-| VIEW-2 to VIEW-4 | `server` and `database` in the agent, and the pages |
-| VIEW-5 | The layout the writer leaves on the card |
-| VIEW-6 to VIEW-8 | The pages in `agent/web/`, and `server` |
+| WEB-1 | The recorder's live thread, the socket, and `stream` in the agent |
+| WEB-2 to WEB-4 | `server` and `database` in the agent, and the pages |
+| WEB-5 | `server` in the agent |
+| WEB-6 to WEB-10 | The pages in `agent/web/`, and `server`. Not finished |
 | STO-1, STO-2 | The board file, and the kernel's device tree for the card slot |
 | STO-3 to STO-5 | The recorder for the tree, the agent for the settings, recovery for the reset. Not built |
+| STO-6 | The layout the writer leaves on the card |
 | RUN-1 to RUN-4 | `S99motionsense` and the recorder's watchdog |
 | RUN-5 | The split into two programs, and the socket as their only live link |
 | RUN-6 | Modules in the agent. Not built |
@@ -142,7 +143,7 @@ The numbers are those of
 | TIME-3 | A script early in boot, and the kernel's configuration. Not built |
 | NET-1 to NET-4 | The start scripts and the system's own programs. The agent repairs no interface |
 | UPD-1 to UPD-5 | The agent's update route, the updater, and the partition table |
-| UPD-6, UPD-7, ACC-1 | The agent and the pages. Not built |
+| UPD-6, ACC-1 | The agent and the pages. Not built |
 | PLAT-1 to PLAT-3 | The image and the board file |
 | DEV-1 | `vendor/pcsim` and `scripts/pcsim.sh` |
 
