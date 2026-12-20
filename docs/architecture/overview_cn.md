@@ -110,12 +110,13 @@
 | REC-2 到 REC-8 | 录像进程：record、detection 和 writer 线程 |
 | REC-9、REC-10 | 录像进程的 writer，存储在哪里由板级文件说 |
 | REC-11 | 录像进程，读 `config.json` |
-| VIEW-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
-| VIEW-2 到 VIEW-4 | agent 里的 `server` 和 `database`，以及页面 |
-| VIEW-5 | writer 留在卡上的布局 |
-| VIEW-6 到 VIEW-8 | `agent/web/` 里的页面，以及 `server` |
+| WEB-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
+| WEB-2 到 WEB-4 | agent 里的 `server` 和 `database`，以及页面 |
+| WEB-5 | agent 里的 `server` |
+| WEB-6 到 WEB-10 | `agent/web/` 里的页面，以及 `server`。还没做完 |
 | STO-1、STO-2 | 板级文件，以及内核设备树里卡槽的部分 |
 | STO-3 到 STO-5 | 目录树归录像进程，设置归 agent，复位归 recovery。还没做 |
+| STO-6 | writer 留在卡上的布局 |
 | RUN-1 到 RUN-4 | `S99motionsense` 和录像进程的看门狗 |
 | RUN-5 | 分成两个程序，套接字是它们之间唯一的实时连接 |
 | RUN-6 | agent 里的模块。还没做 |
@@ -123,7 +124,7 @@
 | TIME-3 | 启动早期的一个脚本，以及内核的配置。还没做 |
 | NET-1 到 NET-4 | 启动脚本和系统自带的程序。agent 不修任何接口 |
 | UPD-1 到 UPD-5 | agent 的升级路由、升级程序，以及分区表 |
-| UPD-6、UPD-7、ACC-1 | agent 和页面。还没做 |
+| UPD-6、ACC-1 | agent 和页面。还没做 |
 | PLAT-1 到 PLAT-3 | 镜像和板级文件 |
 | DEV-1 | `vendor/pcsim` 和 `scripts/pcsim.sh` |
 
