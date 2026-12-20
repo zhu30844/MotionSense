@@ -121,7 +121,7 @@ frames goes up.
 ## Which part answers which requirement
 
 The numbers are those of
-[software.md](../requirements/software.md).
+[index.md](../requirements/index.md).
 
 | Requirements | Answered by |
 |---|---|
@@ -133,6 +133,8 @@ The numbers are those of
 | FE-9, BE-7 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
 | BE-1 | The recorder's live thread, the socket, and `stream` in the agent |
 | BE-2 to BE-6 | `server` and `database` in the agent |
+| BE-8 | `server` in the agent, in front of its routes. Not built |
+| FE-10, BE-9 | The pages, `server`, and the agent's module for the sensor. Not built |
 | STO-1, STO-2 | The board file, and the kernel's device tree for the card slot |
 | STO-3 to STO-5 | The recorder for the tree, the agent for the settings, recovery for the reset. Not built |
 | STO-6 | The layout the writer leaves on the card |

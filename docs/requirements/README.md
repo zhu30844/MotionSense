@@ -8,7 +8,10 @@ Last edited: 2026-12-20
 
 What MotionSense must do, said without saying how. Each requirement has a
 number, so that a design note, an issue or a pull request can name the one
-it answers. How the whole is divided to meet them is in
+it answers. Each has four parts: a title, a definition, a description and
+notes; a part with nothing to say reads "None yet".
+
+How the whole is divided to meet them is in
 [`architecture/`](../architecture/README.md); how one part does its share is
 in [`design/`](../design/README.md). The order things are built in is in
 [`roadmap/`](../roadmap/README.md). What the baseboard must do is with the
@@ -18,4 +21,5 @@ board, in [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md).
 
 | Document | What it holds |
 |---|---|
-| [Software requirements](software.md) | What the image must do for whoever uses it, where each requirement stands, and what is not required |
+| [Index of requirements](index.md) | The number, the title and the state of every requirement, and the way to it |
+| [The requirements in full](details.md) | Every requirement in full: its definition, its description and its notes; and who it is for and what is not required |
