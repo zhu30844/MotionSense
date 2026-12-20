@@ -129,10 +129,10 @@ The numbers are those of
 | REC-2 to REC-8 | The recorder: the record, detection and writer threads |
 | REC-9, REC-10 | The recorder's writer, with the board file for where storage is |
 | REC-11 | The recorder, reading `config.json` |
-| WEB-1 | The recorder's live thread, the socket, and `stream` in the agent |
-| WEB-2 to WEB-4 | `server` and `database` in the agent, and the pages |
-| WEB-5 | `server` in the agent |
-| WEB-6 to WEB-10 | The pages in `agent/web/`, and `server`. Not finished |
+| FE-1 to FE-8 | The pages: `agent/static/`, and `agent/web/` which replaces it |
+| FE-9 | The live page, an endpoint in the agent, and the servo code under `peripheral`. Not built |
+| BE-1 | The recorder's live thread, the socket, and `stream` in the agent |
+| BE-2 to BE-6 | `server` and `database` in the agent |
 | STO-1, STO-2 | The board file, and the kernel's device tree for the card slot |
 | STO-3 to STO-5 | The recorder for the tree, the agent for the settings, recovery for the reset. Not built |
 | STO-6 | The layout the writer leaves on the card |

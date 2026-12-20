@@ -35,6 +35,7 @@ requirement takes the next number of its group.
 | after 2.0 | Listed [after 2.0](../roadmap/milestones.md#after-20) |
 | agreed | Decided and not built, with no milestone |
 | open | Wanted, and not decided |
+| being reworked | Part of the web interface, which is being redone for 2.0. What `main` has may be the old form, the new one or both, and none of it is promised to work until 2.0 is released |
 
 The state follows [milestones.md](../roadmap/milestones.md): when an item is
 ticked there, its row here changes in the same pull request.
@@ -59,21 +60,36 @@ ticked there, its row here changes in the same pull request.
 
 ## The web interface
 
-What a browser gets from the board: the pages, and the endpoints behind
-them. The rules a route or a field follows are in [api.md](../web/api.md).
+What a browser gets from the board, in two groups: the front end is the
+pages, and the back end is what the agent serves them. The rules a route or
+a field follows are in [api.md](../web/api.md). Both are being redone for
+2.0, so every row here is marked as being reworked; where a thing does not
+exist yet, its row says so.
+
+### The front end
 
 | No. | Requirement | State | Written in |
 |---|---|---|---|
-| WEB-1 | The live picture plays in a browser in real time, for up to four viewers at once | built | [api.md](../web/api.md#endpoints) |
-| WEB-2 | A calendar shows which days have footage, and how much activity each had | built | [README](../../README.md#screenshots) |
-| WEB-3 | A day plays in the browser as one recording, with every stretch of activity marked on the seek bar | built | [README](../../README.md#what-it-is-for) |
-| WEB-4 | The board reports its own state: version, uptime, memory, processor use, temperature and the last day with footage | built | [api.md](../web/api.md#fields) |
-| WEB-5 | Pages, endpoints and recordings are three kinds of address that cannot collide | built | [api.md](../web/api.md#three-namespaces) |
-| WEB-6 | The pages are one application on Vue and Vite, with every function the hand-written pages have | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| WEB-7 | A page shows the log, and with it safe mode and the count of bad boots | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| WEB-8 | A page from which an update package is sent | for 2.0 | [milestones.md](../roadmap/milestones.md#updates) |
-| WEB-9 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | for 2.0 | [milestones.md](../roadmap/milestones.md#front-end) |
-| WEB-10 | A page on which the user changes the settings | open | [api.md](../web/api.md#endpoints), [milestones.md](../roadmap/milestones.md#boards) |
+| FE-1 | A page plays the live picture in real time | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
+| FE-2 | A calendar shows which days have footage, and how much activity each had | being reworked | [README](../../README.md#screenshots) |
+| FE-3 | A day plays as one recording, with every stretch of activity marked on the seek bar | being reworked | [README](../../README.md#what-it-is-for) |
+| FE-4 | A page shows the board's state | being reworked | [README](../../README.md#features) |
+| FE-5 | The pages are one application on Vue and Vite, with every function the hand-written pages have | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
+| FE-6 | A page shows the log, and with it safe mode and the count of bad boots. There is none yet | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
+| FE-7 | A page from which an update package is sent. There is none yet | being reworked | [milestones.md](../roadmap/milestones.md#updates) |
+| FE-8 | A page on which the user changes the settings. There is none yet, and it is not decided | being reworked | [milestones.md](../roadmap/milestones.md#boards) |
+| FE-9 | The pan-tilt head is operated from the live page. Not built: it needs the baseboard's two servos, which come after 2.0 | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+
+### The back end
+
+| No. | Requirement | State | Written in |
+|---|---|---|---|
+| BE-1 | The live picture is served to up to four viewers at once | being reworked | [api.md](../web/api.md#endpoints) |
+| BE-2 | The board reports its own state: version, uptime, memory, processor use, temperature and the last day with footage | being reworked | [api.md](../web/api.md#fields) |
+| BE-3 | The board says which days have footage, and for one day its segments and where the activity is | being reworked | [api.md](../web/api.md#routes) |
+| BE-4 | Pages, endpoints and recordings are three kinds of address that cannot collide | being reworked | [api.md](../web/api.md#three-namespaces) |
+| BE-5 | Every endpoint follows the rules of [api.md](../web/api.md#fields) for its fields. Three still break them | being reworked | [milestones.md](../roadmap/milestones.md#front-end) |
+| BE-6 | The settings are read and replaced through an endpoint. There is none yet | being reworked | [api.md](../web/api.md#endpoints) |
 
 ## Storage
 

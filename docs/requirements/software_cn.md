@@ -23,6 +23,7 @@
 | 2.0 之后 | 列在 [2.0 之后](../roadmap/milestones_cn.md#20-之后) |
 | 已商定 | 定了还没做，也没有里程碑 |
 | 未定 | 想要，还没有定 |
+| 重构中 | 属于网页界面，而网页界面正在为 2.0 重做。`main` 上的可能是旧的样子、新的样子，或者两个都有，在 2.0 发布之前都不保证能用 |
 
 状态跟着 [milestones_cn.md](../roadmap/milestones_cn.md) 走：那边勾掉一项，这里对应的那一行在同一个 pull request 里改。
 
@@ -46,20 +47,32 @@
 
 ## 网页界面
 
-浏览器从板子上得到什么：页面，以及页面背后的接口。路由和字段遵守的规则在 [api_cn.md](../web/api_cn.md) 里。
+浏览器从板子上得到什么，分两组：前端是页面，后端是 agent 提供给页面的东西。路由和字段遵守的规则在 [api_cn.md](../web/api_cn.md) 里。两组都在为 2.0 重做，所以这里每一行都标为重构中；还不存在的东西，在它那一行里写明。
+
+### 前端
 
 | 编号 | 需求 | 状态 | 写在哪里 |
 |---|---|---|---|
-| WEB-1 | 实时画面在浏览器里实时播放，最多四个人同时看 | 已实现 | [api_cn.md](../web/api_cn.md#接口) |
-| WEB-2 | 日历显示哪些天有录像，以及每天有多少活动 | 已实现 | [README](../../README_cn.md#截图) |
-| WEB-3 | 一天在浏览器里作为一段录像播放，每一段活动都标在进度条上 | 已实现 | [README](../../README_cn.md#用途) |
-| WEB-4 | 板子报告自己的状态：版本、运行时间、内存、处理器占用、温度，以及最后一个有录像的日子 | 已实现 | [api_cn.md](../web/api_cn.md#字段) |
-| WEB-5 | 页面、接口和录像是三类地址，互相不会撞 | 已实现 | [api_cn.md](../web/api_cn.md#三个命名空间) |
-| WEB-6 | 页面是一个用 Vue 和 Vite 写的应用，手写页面有的功能它都有 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| WEB-7 | 有一个页面显示日志，同时显示安全模式和坏启动的次数 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| WEB-8 | 有一个页面可以发送升级包 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
-| WEB-9 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
-| WEB-10 | 有一个页面让用户改设置 | 未定 | [api_cn.md](../web/api_cn.md#接口)、[milestones_cn.md](../roadmap/milestones_cn.md#板子) |
+| FE-1 | 有一个页面实时播放实时画面 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| FE-2 | 日历显示哪些天有录像，以及每天有多少活动 | 重构中 | [README](../../README_cn.md#截图) |
+| FE-3 | 一天作为一段录像播放，每一段活动都标在进度条上 | 重构中 | [README](../../README_cn.md#用途) |
+| FE-4 | 有一个页面显示板子的状态 | 重构中 | [README](../../README_cn.md#功能) |
+| FE-5 | 页面是一个用 Vue 和 Vite 写的应用，手写页面有的功能它都有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| FE-6 | 有一个页面显示日志，同时显示安全模式和坏启动的次数。现在还没有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| FE-7 | 有一个页面可以发送升级包。现在还没有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
+| FE-8 | 有一个页面让用户改设置。现在还没有，也还没有定 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#板子) |
+| FE-9 | 在直播页面上可以操作云台。还没做：它需要底板上的两个舵机，舵机在 2.0 之后 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+
+### 后端
+
+| 编号 | 需求 | 状态 | 写在哪里 |
+|---|---|---|---|
+| BE-1 | 实时画面最多同时提供给四个观看者 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
+| BE-2 | 板子报告自己的状态：版本、运行时间、内存、处理器占用、温度，以及最后一个有录像的日子 | 重构中 | [api_cn.md](../web/api_cn.md#字段) |
+| BE-3 | 板子说明哪些天有录像，以及某一天的分段和活动在哪里 | 重构中 | [api_cn.md](../web/api_cn.md#路径) |
+| BE-4 | 页面、接口和录像是三类地址，互相不会撞 | 重构中 | [api_cn.md](../web/api_cn.md#三个命名空间) |
+| BE-5 | 每个接口的字段都遵守 [api_cn.md](../web/api_cn.md#字段) 的规则。现在还有三处不遵守 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#前端) |
+| BE-6 | 设置通过一个接口读取和替换。现在还没有 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
 
 ## 存储
 

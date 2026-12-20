@@ -110,10 +110,10 @@
 | REC-2 到 REC-8 | 录像进程：record、detection 和 writer 线程 |
 | REC-9、REC-10 | 录像进程的 writer，存储在哪里由板级文件说 |
 | REC-11 | 录像进程，读 `config.json` |
-| WEB-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
-| WEB-2 到 WEB-4 | agent 里的 `server` 和 `database`，以及页面 |
-| WEB-5 | agent 里的 `server` |
-| WEB-6 到 WEB-10 | `agent/web/` 里的页面，以及 `server`。还没做完 |
+| FE-1 到 FE-8 | 页面：`agent/static/`，以及取代它的 `agent/web/` |
+| FE-9 | 直播页面、agent 里的一个接口，以及 `peripheral` 下的舵机代码。还没做 |
+| BE-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
+| BE-2 到 BE-6 | agent 里的 `server` 和 `database` |
 | STO-1、STO-2 | 板级文件，以及内核设备树里卡槽的部分 |
 | STO-3 到 STO-5 | 目录树归录像进程，设置归 agent，复位归 recovery。还没做 |
 | STO-6 | writer 留在卡上的布局 |

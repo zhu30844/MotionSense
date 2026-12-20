@@ -4,7 +4,7 @@ English | [简体中文](decisions_cn.md)
 
 [docs](../README.md) / [roadmap](README.md)
 
-Last edited: 2026-12-11
+Last edited: 2026-12-20
 
 What was decided about the product, when and why; what was looked at and
 left as it is; and what is waiting. A row says enough for the question not
@@ -34,6 +34,7 @@ the board, in
 | 2026-12-11 | The board is never reset to get the network back, also when every interface is down | Recording goes on, and a reset would lose a piece of it. The watchdog belongs to recording alone |
 | 2026-12-11 | `eth0` takes `10.93.0.1/24` when no DHCP server answers, so a computer wired straight to it and set by hand reaches the board. The board hands out no addresses on `eth0`. This replaces "Ethernet straight to a computer is what the USB network is for" of 2026-11-27 | A core board without a baseboard, on a charger, has the cable as its only link, and whoever uses one is taken to be able to set an address. It is one more way in for a board with a baseboard too. See [modules.md](../design/modules.md#the-fallback-address-on-ethernet) |
 | 2026-12-11 | With two clocks, one is believed: the baseboard's DS3231 when it answers and its time is valid, else the SoC's, else a date the image carries. A script chooses at boot, not the kernel, and a time set from outside is written to both | The DS3231 is better by two orders of magnitude, so the other has nothing to add; and one image runs with and without a baseboard, which a clock fixed in the kernel cannot follow. Agreed and not built: [clocks.md](../design/clocks.md) |
+| 2026-12-20 | The pan-tilt head is operated from the live page | The owner's requirement. The head and its two servos are on the baseboard: [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md). It is FE-9 in [software.md](../requirements/software.md#the-front-end), and waits for the servos, which come after 2.0 |
 
 ## Looked at and left as it is
 
