@@ -115,6 +115,7 @@
 | BE-1 | 录像进程的 live 线程、套接字，以及 agent 里的 `stream` |
 | BE-2 到 BE-6 | agent 里的 `server` 和 `database` |
 | BE-8 | agent 里的 `server`，在它的路由前面。还没做 |
+| FE-10、BE-9 | 页面、`server`，以及 agent 里管传感器的模块。还没做 |
 | STO-1、STO-2 | 板级文件，以及内核设备树里卡槽的部分 |
 | STO-3 到 STO-5 | 目录树归录像进程，设置归 agent，复位归 recovery。还没做 |
 | STO-6 | writer 留在卡上的布局 |

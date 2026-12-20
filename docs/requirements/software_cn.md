@@ -62,6 +62,7 @@
 | FE-7 | 有一个页面可以发送升级包。现在还没有 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#升级) |
 | FE-8 | 有一个页面让用户改设置。现在还没有，也还没有定 | 重构中 | [milestones_cn.md](../roadmap/milestones_cn.md#板子) |
 | FE-9 | 在直播页面上可以操作云台。还没做：它需要底板上的两个舵机 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| FE-10 | 展示记录下来的温度和湿度，显示在回放的时间轴上。还没做 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 
 ### 后端
 
@@ -75,6 +76,7 @@
 | BE-6 | 设置通过一个接口读取和替换。现在还没有 | 重构中 | [api_cn.md](../web/api_cn.md#接口) |
 | BE-7 | 云台通过一个接口来转动，FE-9 调用的就是它。现在还没有：它需要底板上的两个舵机 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
 | BE-8 | 请求在到达路由之前先经过认证中间件。现在还没有。UPD-6 和 ACC-1 靠的就是它 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的) |
+| BE-9 | 记录温度和湿度：由 agent 从底板的传感器读出，存在卡上，并提供给页面。还没做 | 重构中 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 
 ## 存储
 
@@ -147,7 +149,6 @@
 | PLAT-3 | 板子上有什么，由镜像里的一个文件声明。程序在每块板子上都一样 | 已实现 | [board-file_cn.md](../design/board-file_cn.md) |
 | PLAT-4 | 底板上的所有东西都用上：云台的两个舵机、OLED、温湿度传感器、时钟、带硬件地址的芯片、第二个卡槽、安全停止按钮、指示灯和输入电压。网络按钮是 NET-5 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#底板)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md) |
 | PLAT-5 | Luckfox Pico Ultra，作为单独的一个产品，带音频 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#luckfox-pico-ultra) |
-| PLAT-6 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 要有 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 | PLAT-7 | 四寸屏幕、麦克风和扬声器 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
 
 ## 开发它

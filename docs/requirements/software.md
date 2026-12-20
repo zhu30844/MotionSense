@@ -79,6 +79,7 @@ exist yet, its row says so.
 | FE-7 | A page from which an update package is sent. There is none yet | being reworked | [milestones.md](../roadmap/milestones.md#updates) |
 | FE-8 | A page on which the user changes the settings. There is none yet, and it is not decided | being reworked | [milestones.md](../roadmap/milestones.md#boards) |
 | FE-9 | The pan-tilt head is operated from the live page. Not built: it needs the baseboard's two servos | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+| FE-10 | The recorded temperature and humidity are shown, on the playback timeline. Not built | being reworked | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 
 ### The back end
 
@@ -92,6 +93,7 @@ exist yet, its row says so.
 | BE-6 | The settings are read and replaced through an endpoint. There is none yet | being reworked | [api.md](../web/api.md#endpoints) |
 | BE-7 | The pan-tilt head is moved through an endpoint, which is what FE-9 calls. There is none yet: it needs the baseboard's two servos | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
 | BE-8 | A request passes an authentication middleware before it reaches a route. There is none yet. UPD-6 and ACC-1 rest on it | being reworked | [decisions.md](../roadmap/decisions.md#decided) |
+| BE-9 | Temperature and humidity are recorded: read from the baseboard's sensor by the agent, stored on the card, and offered to the pages. Not built | being reworked | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 
 ## Storage
 
@@ -166,7 +168,6 @@ network one controls.
 | PLAT-3 | What a board has is stated by a file in the image. The programs are the same on every board | built | [board-file.md](../design/board-file.md) |
 | PLAT-4 | Everything on the baseboard is used: the two servos of the pan-tilt head, the OLED, the temperature and humidity sensor, the clock, the chip with the hardware address, the second card slot, the safe-stop button, the lights and the input voltage. The network button is NET-5 | for 2.0 | [milestones.md](../roadmap/milestones.md#the-baseboard), [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md) |
 | PLAT-5 | The Luckfox Pico Ultra, as a product of its own, with audio | after 2.0 | [milestones.md](../roadmap/milestones.md#luckfox-pico-ultra) |
-| PLAT-6 | Temperature and humidity are recorded and shown on the playback timeline | for 2.0 | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 | PLAT-7 | A 4-inch screen, a microphone and a speaker | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |
 
 ## Working on it
