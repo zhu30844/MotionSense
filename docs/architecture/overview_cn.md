@@ -102,7 +102,7 @@
 
 ## 哪个部分回应哪条需求
 
-编号是 [software_cn.md](../requirements/software_cn.md) 里的。
+编号是 [index_cn.md](../requirements/index_cn.md) 里的。
 
 | 需求 | 由谁回应 |
 |---|---|

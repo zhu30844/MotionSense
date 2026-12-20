@@ -121,7 +121,7 @@ frames goes up.
 ## Which part answers which requirement
 
 The numbers are those of
-[software.md](../requirements/software.md).
+[index.md](../requirements/index.md).
 
 | Requirements | Answered by |
 |---|---|
