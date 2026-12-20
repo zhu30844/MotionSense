@@ -163,7 +163,7 @@ network one controls.
 | PLAT-1 | The Luckfox Pico Pro Max: RV1106, 256 MB of SPI NAND | built | [README](../../README.md#requirements) |
 | PLAT-2 | One image runs on a core board with a baseboard and on one without. Nothing on the baseboard is used yet | built | [clocks.md](../design/clocks.md#it-is-chosen-in-user-space) |
 | PLAT-3 | What a board has is stated by a file in the image. The programs are the same on every board | built | [board-file.md](../design/board-file.md) |
-| PLAT-4 | Everything on the baseboard is used: the two servos of the pan-tilt head, the OLED, the temperature and humidity sensor, the clock, the chip with the hardware address, the second card slot, the buttons, the lights and the input voltage | for 2.0 | [milestones.md](../roadmap/milestones.md#the-baseboard), [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md) |
+| PLAT-4 | Everything on the baseboard is used: the two servos of the pan-tilt head, the OLED, the temperature and humidity sensor, the clock, the chip with the hardware address, the second card slot, the safe-stop button, the lights and the input voltage. The network button is NET-5 | for 2.0 | [milestones.md](../roadmap/milestones.md#the-baseboard), [DESIGN-r0.1.md](../../hardware/promax-baseboard/DESIGN-r0.1.md) |
 | PLAT-5 | The Luckfox Pico Ultra, as a product of its own, with audio | after 2.0 | [milestones.md](../roadmap/milestones.md#luckfox-pico-ultra) |
 | PLAT-6 | Temperature and humidity are recorded and shown on the playback timeline | for 2.0 | [decisions.md](../roadmap/decisions.md#decided), [milestones.md](../roadmap/milestones.md#the-baseboard) |
 | PLAT-7 | A 4-inch screen, a microphone and a speaker | after 2.0 | [milestones.md](../roadmap/milestones.md#features) |

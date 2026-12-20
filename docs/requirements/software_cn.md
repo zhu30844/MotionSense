@@ -144,7 +144,7 @@
 | PLAT-1 | Luckfox Pico Pro Max：RV1106，256 MB SPI NAND | 已实现 | [README](../../README_cn.md#要求) |
 | PLAT-2 | 同一个镜像在带底板的核心板上和不带底板的核心板上都能运行。底板上的东西现在一样都还没用上 | 已实现 | [clocks_cn.md](../design/clocks_cn.md#在用户空间里选) |
 | PLAT-3 | 板子上有什么，由镜像里的一个文件声明。程序在每块板子上都一样 | 已实现 | [board-file_cn.md](../design/board-file_cn.md) |
-| PLAT-4 | 底板上的所有东西都用上：云台的两个舵机、OLED、温湿度传感器、时钟、带硬件地址的芯片、第二个卡槽、按钮、指示灯和输入电压 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#底板)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md) |
+| PLAT-4 | 底板上的所有东西都用上：云台的两个舵机、OLED、温湿度传感器、时钟、带硬件地址的芯片、第二个卡槽、安全停止按钮、指示灯和输入电压。网络按钮是 NET-5 | 2.0 要有 | [milestones_cn.md](../roadmap/milestones_cn.md#底板)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md) |
 | PLAT-5 | Luckfox Pico Ultra，作为单独的一个产品，带音频 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#luckfox-pico-ultra) |
 | PLAT-6 | 记录温度和湿度，并显示在回放的时间轴上 | 2.0 要有 | [decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板) |
 | PLAT-7 | 四寸屏幕、麦克风和扬声器 | 2.0 之后 | [milestones_cn.md](../roadmap/milestones_cn.md#功能) |
