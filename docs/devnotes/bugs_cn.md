@@ -4,10 +4,13 @@
 
 [docs](../README_cn.md) / [devnotes](README_cn.md)
 
-最后编辑：2026-12-05
+最后编辑：2026-12-22
 
 | 现象 | 原因 | 修复 |
 |---|---|---|
+| GPIO、PWM 或 OLED 出错后仍可能显示通过，按住 STOP 会重复测试舵机 | 读取失败被当成按下，写入结果没检查，低电平直接触发重测 | 检查读写结果，松开再按才重测，退出时关闭 PWM。模拟 PWM 下分别发送 SIGINT、SIGTERM 和 SIGHUP，enable 都回到零 |
+| ADC 读数为零时算出 −18 V，命令行仍返回成功 | 只接 USB 的判断包含所有负值 | −1 V 及以下判失败。命令行模式在零点两侧各留 1 V 余量，兼容 USB 供电 |
+| 自检启动时报“/bin/sh is already running” | 没有指定 PID 文件，start-stop-daemon 匹配到了另一个 shell | 给 S98bringup 单独的 PID 文件。在 Pro Max 上用脚本副本模拟按住 STOP，成功在后台启动 VIN 测试并把结果追加到底板日志 |
 | 构建在约 20 分钟后的 app 阶段失败，`output/image` 只生成了一半 | Go 通过运行 git 来写入 VCS 信息，当构建用户不是该检出目录的所有者时，git 会因 `safe.directory` 而失败 | `-buildvcs=false` — `70d750e` |
 | `/mnt/sdcard` 始终不挂载，没有守护进程启动，也没有任何提示说明原因 | 卡上的 ext4 带有 `orphan_file`（e2fsprogs 1.47+）；5.10 内核无法以读写方式挂载它，而自动挂载规则要求读写 | `tune2fs -O ^orphan_file` — 见 [design/sd-card_cn.md](../design/sd-card_cn.md) |
 | 重新插拔时卡能被枚举，但启动时不能 | 厂商 dts 设置了 `non-removable`，因此内核核心只扫描一次，从不使用卡检测引脚；这张卡在第一个探测频率下不响应 | dts 中去掉该属性 — `c5aaf49be2`（SDK） |
