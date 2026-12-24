@@ -4,7 +4,7 @@ English | [简体中文](push-to-a-board_cn.md)
 
 [docs](../README.md) / [manual](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-24
 
 `ms`, at the top of this repository, holds the day-to-day commands. Run it
 with no arguments for the list:
@@ -27,6 +27,24 @@ not show up, run `adb kill-server` on the host.
 Images built before the switch to buildroot-provided libraries have no
 `libsqlite3.so.0` or `libcjson.so.1`, and the daemon will not start. Flash
 `update.img` once on such a device, after which `ms deploy` works.
+
+## Check the system log on the card
+
+The image starts [the log copy](../design/device-layout.md#system-log)
+separately from the recorder. In the devcontainer, check both the process
+and a new message on the Pro Max:
+
+```bash
+adb shell '/etc/init.d/S97ms-syslog status'
+adb shell 'logger -t ms-syslog-test "check card log"'
+sleep 3
+adb shell 'tail -n 20 /mnt/sdcard/MotionSense/system.log'
+```
+
+For earlier messages read `system.log.1` first, if present. The helper
+and its init script ship in the oem and rootfs images respectively.
+`ms deploy` leaves them alone. To test rotation and missing storage in
+the devcontainer without a board, run `scripts/test-ms-syslog.sh`.
 
 ## Stop services with the init script
 
