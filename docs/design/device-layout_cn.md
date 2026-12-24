@@ -4,26 +4,36 @@
 
 [docs](../README_cn.md) / [design](README_cn.md)
 
-最后编辑：2026-12-20
+最后编辑：2026-12-24
 
 ```
 /oem/usr/bin/MotionSense                     the C daemon
 /oem/usr/bin/motionsense-agent               the Go HTTP UI/API, port 80
+/oem/usr/bin/ms-syslog                       copies the system log to storage
 /oem/usr/bin/ms-update                       starts an update (see Updates)
 /oem/usr/share/MotionSense/fonts/            OSD font
 /oem/usr/lib/                                Rockchip media libraries
 /etc/init.d/S99motionsense                   start script (installed by the app build)
+/etc/init.d/S97ms-syslog                     starts the log copy independently
 /etc/motionsense/board.json                  board file (from the board overlay)
 /userdata/update/                            update package, its result and log
 /mnt/sdcard/MotionSense/config.json          configuration
 /mnt/sdcard/MotionSense/motionsense.log      stderr of the vendor libraries
 /mnt/sdcard/MotionSense/agent.log            agent log
+/mnt/sdcard/MotionSense/system.log           kernel, daemon and other system messages
+/mnt/sdcard/MotionSense/system.log.1         previous system log
 /mnt/sdcard/DCIM/                            recordings
 ```
 
 字体按相对于二进制文件的位置（`../share/MotionSense/fonts/`）查找，不用绝对路径。
 
 启动脚本就是应用自己的 `S99motionsense`，每块板子都相同。应用构建把它放在输出目录的 `root/` 下，`build.sh` 在盖 overlay 之前把它拷进 rootfs；overlay 里如果还带着一份，会把它替换掉。
+
+## 系统日志
+
+BusyBox 继续往内存里写日志。`ms-syslog` 每两秒检查一次 `/var/log/messages` 里有无新增内容。启动时如果还有较早的 `messages.0`，会先复制它，因此同一次开机期间重启这个服务可能会重复记录。运行中遇到 BusyBox 轮换日志，会先读完旧文件。录像进程无需等待日志复制。
+
+服务按[板级文件](board-file_cn.md)选择存储，可移除的存储挂载后才开始写。日志追加到 `system.log`，每批写完调用 `fsync`，单个文件将超过 2 MiB 时轮换到 `system.log.1`。这两个文件可能含有网络和设备信息，创建权限为 0600。突然断电可能丢失最后一批日志。如果卡长时间缺失或不可写，部分日志可能在复制前就被 BusyBox 从内存里轮换掉。
 
 ## 启动过程
 

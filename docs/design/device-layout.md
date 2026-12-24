@@ -4,20 +4,24 @@ English | [简体中文](device-layout_cn.md)
 
 [docs](../README.md) / [design](README.md)
 
-Last edited: 2026-12-20
+Last edited: 2026-12-24
 
 ```
 /oem/usr/bin/MotionSense                     the C daemon
 /oem/usr/bin/motionsense-agent               the Go HTTP UI/API, port 80
+/oem/usr/bin/ms-syslog                       copies the system log to storage
 /oem/usr/bin/ms-update                       starts an update (see Updates)
 /oem/usr/share/MotionSense/fonts/            OSD font
 /oem/usr/lib/                                Rockchip media libraries
 /etc/init.d/S99motionsense                   start script (installed by the app build)
+/etc/init.d/S97ms-syslog                     starts the log copy independently
 /etc/motionsense/board.json                  board file (from the board overlay)
 /userdata/update/                            update package, its result and log
 /mnt/sdcard/MotionSense/config.json          configuration
 /mnt/sdcard/MotionSense/motionsense.log      stderr of the vendor libraries
 /mnt/sdcard/MotionSense/agent.log            agent log
+/mnt/sdcard/MotionSense/system.log           kernel, daemon and other system messages
+/mnt/sdcard/MotionSense/system.log.1         previous system log
 /mnt/sdcard/DCIM/                            recordings
 ```
 
@@ -28,6 +32,22 @@ The start script is the app's own `S99motionsense`, the same on every board.
 The app build puts it under `root/` of its output, which `build.sh` copies
 into the rootfs before the overlays; an overlay that carried a copy would
 replace it.
+
+## System log
+
+BusyBox keeps logging to RAM. Every two seconds `ms-syslog` checks for
+new bytes in `/var/log/messages`. On startup it also copies the older
+`messages.0` first, if present. Restarting the helper during the same boot
+can therefore repeat entries. While running it finishes reading the old
+file when BusyBox rotates it. The recorder never waits for the copy.
+
+The helper uses the [board file](board-file.md) and waits for removable
+storage to mount. It appends to `system.log`, calls `fsync` after each
+batch and rotates to `system.log.1` before exceeding 2 MiB per file.
+These two files can contain network and device details. They are created
+with mode 0600. Power loss can cost the latest batch. If the card is
+missing or unwritable for too long, BusyBox can rotate messages out of
+RAM before the helper catches up.
 
 ## Starting up
 
