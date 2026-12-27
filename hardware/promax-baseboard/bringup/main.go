@@ -13,10 +13,14 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"math"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -83,7 +87,10 @@ func (d *i2c) regs(reg uint8, n int) ([]byte, error) {
 		return nil, err
 	}
 	buf := make([]byte, n)
-	_, err := d.f.Read(buf)
+	nread, err := d.f.Read(buf)
+	if err == nil && nread != n {
+		err = io.ErrUnexpectedEOF
+	}
 	return buf, err
 }
 
@@ -127,6 +134,7 @@ func testRTC() {
 			pass("DS3231: 20%02d-%02d-%02d %02d:%02d:%02d, %.2f C inside the chip", bcd(r[6]), bcd(r[5]&0x1f), bcd(r[4]),
 				bcd(r[2]&0x3f), bcd(r[1]), bcd(r[0]), temp)
 			if r[0x0f]&0x80 != 0 {
+				detail = "time unset"
 				note("its oscillator has stopped at some time (no coin cell yet?): the time above is not valid")
 			}
 		}
@@ -201,8 +209,11 @@ func sht40(d *i2c) {
 		return
 	}
 	time.Sleep(15 * time.Millisecond)
-	if _, err := d.f.Read(buf); err != nil {
+	if n, err := d.f.Read(buf); err != nil {
 		fail("SHT40 gave no reading: %v", err)
+		return
+	} else if n != len(buf) {
+		fail("SHT40 short read: %d bytes", n)
 		return
 	}
 	if crc8(buf[0:2]) != buf[2] || crc8(buf[3:5]) != buf[5] {
@@ -276,8 +287,15 @@ func testVin() {
 	const rpu, rth = 10.0, 100.0 * 10 / 110
 	v := raw * scale / 1000
 	vin := 11 * (v*(rpu+rth) - 1.8*rth) / rpu
+	checkVin(vin)
+}
+
+func checkVin(vin float64) {
 	detail = fmt.Sprintf("%.1fV", vin)
 	switch {
+	// Allow the same margin around zero as for a missing supply.
+	case math.IsNaN(vin) || vin <= -1:
+		fail("%.2f V at VIN: invalid reading, check the ADC and divider", vin)
 	case vin < 1 && strict:
 		fail("%.2f V at VIN: no 12 V supply seen; check the jack, D1/D7 and the divider R1/R2", vin)
 	case vin < 1:
@@ -311,10 +329,23 @@ func gpio(n int, dir string) (string, error) {
 
 func level(p string) (int, error) {
 	v, err := readNumber(p + "/value")
+	if err == nil && v != 0 && v != 1 {
+		return 0, fmt.Errorf("%s: invalid GPIO level %v", p, v)
+	}
 	return int(v), err
 }
 
 func busy(err error) bool { return errors.Is(err, syscall.EBUSY) }
+
+func blink(p string) error {
+	for i := 0; i < 6; i++ {
+		if err := writeLevel(p, (i+1)%2); err != nil {
+			return err
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
+	return nil
+}
 
 func testLEDs() {
 	fmt.Println("leds: NET and REC blink three times each; PWR is lit whenever the board's 3.3 V is on")
@@ -327,11 +358,11 @@ func testLEDs() {
 			fail("%s on gpio %d: %v", l.name, l.n, err)
 			continue
 		}
-		for i := 0; i < 6; i++ {
-			os.WriteFile(p+"/value", []byte(strconv.Itoa((i+1)%2)), 0)
-			time.Sleep(300 * time.Millisecond)
+		if err := blink(p); err != nil {
+			fail("%s: %v", l.name, err)
+		} else {
+			note("%s blinked, if you saw it", l.name)
 		}
-		note("%s blinked, if you saw it", l.name)
 	}
 }
 
@@ -348,27 +379,50 @@ func testButton(name string, n int) {
 		fail("%s on gpio %d: %v", name, n, err)
 		return
 	}
-	if v, _ := level(p); v == 0 {
-		fail("%s reads low without being pressed: pull-up missing, or the switch's legs are joined the other way", name)
+	if v, err := level(p); err != nil {
+		fail("%s: %v", name, err)
+		return
+	} else if v == 0 {
+		fail("%s already low before the press", name)
 		return
 	}
 	fmt.Printf("        press %s within %v ...\n", name, *wait)
-	pressed := false
-	for end := time.Now().Add(*wait); time.Now().Before(end) && !pressed; time.Sleep(20 * time.Millisecond) {
-		v, _ := level(p)
-		pressed = v == 0
-	}
-	if pressed {
-		pass("%s pressed", name)
+	if err := waitLevel(p, 0, *wait); err != nil {
+		fail("%s press: %v", name, err)
+	} else if err := waitLevel(p, 1, 5*time.Second); err != nil {
+		fail("%s release: %v", name, err)
 	} else {
-		fail("%s never went low", name)
+		pass("%s pressed and released", name)
+	}
+}
+
+func writeLevel(p string, v int) error {
+	return os.WriteFile(p+"/value", []byte(strconv.Itoa(v)), 0)
+}
+
+func waitLevel(p string, want int, timeout time.Duration) error {
+	end := time.Now().Add(timeout)
+	for {
+		v, err := level(p)
+		if err != nil {
+			return err
+		}
+		if v == want {
+			return nil
+		}
+		if !time.Now().Before(end) {
+			return fmt.Errorf("timed out waiting for level %d", want)
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 }
 
 func testRtcInt() {
 	if p, err := gpio(gpioRtcInt, "in"); err != nil {
-		note("RTC interrupt line on gpio %d: %v", gpioRtcInt, err)
-	} else if v, _ := level(p); v == 1 {
+		fail("RTC interrupt line on gpio %d: %v", gpioRtcInt, err)
+	} else if v, err := level(p); err != nil {
+		fail("RTC interrupt line: %v", err)
+	} else if v == 1 {
 		pass("RTC interrupt line rests high")
 	} else {
 		note("RTC interrupt line is low: an alarm flag is set in the DS3231, or R40 is missing")
@@ -388,6 +442,8 @@ func pwmChip(addr string) (string, error) {
 }
 
 func testServo() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer stop()
 	fmt.Println("servo: each goes to the middle, one end, the other end and back, then its pulses stop")
 	for _, s := range []struct{ name, addr string }{{"pan", addrPwmPan}, {"tilt", addrPwmTilt}} {
 		chip, err := pwmChip(s.addr)
@@ -402,24 +458,55 @@ func testServo() {
 				continue
 			}
 		}
-		set := func(file, v string) error { return os.WriteFile(p+"/"+file, []byte(v), 0) }
-		set("enable", "0")
-		if err := set("period", "20000000"); err != nil { // 20 ms, in ns
+		if err := sweep(ctx, p, 900*time.Millisecond); err != nil {
 			fail("%s: %v", s.name, err)
-			continue
-		}
-		set("polarity", "normal")
-		// 1.2 to 1.8 ms: well inside the travel, so nothing is driven against a stop.
-		for i, us := range []int{1500, 1200, 1800, 1500} {
-			set("duty_cycle", strconv.Itoa(us*1000))
-			if i == 0 {
-				set("enable", "1")
+			if ctx.Err() != nil {
+				os.Exit(1)
 			}
-			time.Sleep(900 * time.Millisecond)
+			return
 		}
-		set("enable", "0")
 		note("%s swept, if you saw it move", s.name)
 	}
+}
+
+func sweep(ctx context.Context, p string, delay time.Duration) (err error) {
+	set := func(file, v string) error { return os.WriteFile(p+"/"+file, []byte(v), 0) }
+	// A newly exported PWM can have period zero and reject even a disable.
+	enabled, err := readNumber(p + "/enable")
+	if err != nil {
+		return err
+	}
+	if enabled != 0 {
+		if err := set("enable", "0"); err != nil {
+			return err
+		}
+	}
+	if err := set("period", "20000000"); err != nil {
+		return err
+	}
+	if err := set("polarity", "normal"); err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, set("enable", "0")) }()
+	for i, us := range []int{1500, 1200, 1800, 1500} {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if err := set("duty_cycle", strconv.Itoa(us*1000)); err != nil {
+			return err
+		}
+		if i == 0 {
+			if err := set("enable", "1"); err != nil {
+				return err
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(delay):
+		}
+	}
+	return nil
 }
 
 // ---- card slot ----
@@ -429,8 +516,13 @@ func testSD() {
 	if p, err := gpio(gpioCardDet, "in"); busy(err) {
 		note("card-detect line is held by the kernel's driver, as it should be")
 	} else if err == nil {
-		v, _ := level(p)
-		note("card-detect line reads %d (low means a card is in)", v)
+		if v, err := level(p); err != nil {
+			fail("card detect: %v", err)
+		} else {
+			note("card-detect line reads %d (low means a card is in)", v)
+		}
+	} else {
+		fail("card detect: %v", err)
 	}
 	hosts, _ := filepath.Glob("/sys/class/mmc_host/mmc*")
 	host := ""

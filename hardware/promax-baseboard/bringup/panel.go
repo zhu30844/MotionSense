@@ -8,7 +8,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"syscall"
 	"time"
 )
@@ -29,17 +28,29 @@ func openScreen() *screen {
 	return &screen{d}
 }
 
-// draw sends a whole frame, a page (8 pixel rows) at a time; a nil screen ignores it.
 func (s *screen) draw(fb *[8][128]byte) {
-	if s == nil {
+	if s == nil || s.d == nil {
 		return
 	}
+	if err := s.frame(fb); err != nil {
+		fail("SSD1306 refresh: %v", err)
+		s.d.f.Close()
+		s.d = nil
+	}
+}
+
+func (s *screen) frame(fb *[8][128]byte) error {
 	for _, c := range []byte{0x21, 0, 127, 0x22, 0, 7} {
-		s.d.f.Write([]byte{0x00, c})
+		if _, err := s.d.f.Write([]byte{0x00, c}); err != nil {
+			return err
+		}
 	}
 	for page := range fb {
-		s.d.f.Write(append([]byte{0x40}, fb[page][:]...))
+		if _, err := s.d.f.Write(append([]byte{0x40}, fb[page][:]...)); err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
 // show writes up to eight lines of 21 characters.
@@ -74,19 +85,25 @@ func (s *screen) chessboard() {
 	s.draw(&fb)
 }
 
-func setLed(n, v int) {
-	if p, err := gpio(n, "out"); err == nil {
-		os.WriteFile(p+"/value", []byte(strconv.Itoa(v)), 0)
+type indicator struct{ path string }
+
+func newIndicator(n int) *indicator {
+	p, err := gpio(n, "out")
+	if err != nil {
+		fail("indicator GPIO %d: %v", n, err)
+		return &indicator{}
 	}
+	return &indicator{p}
 }
 
-func stopDown() bool {
-	p, err := gpio(gpioBtnStop, "in")
-	if err != nil {
-		return false
+func (led *indicator) set(v int) {
+	if led.path == "" {
+		return
 	}
-	v, err := level(p)
-	return err == nil && v == 0
+	if err := writeLevel(led.path, v); err != nil {
+		fail("indicator: %v", err)
+		led.path = ""
+	}
 }
 
 // stopHeld needs NET high as well: off the baseboard both lines float low, and only its pull-ups lift them.
@@ -124,15 +141,19 @@ func panel() {
 	time.Sleep(3 * time.Second)
 
 	scr.show("SELF TEST", "", "release STOP")
-	for end := time.Now().Add(30 * time.Second); stopDown() && time.Now().Before(end); {
-		time.Sleep(50 * time.Millisecond)
+	stop, err := gpio(gpioBtnStop, "in")
+	if err == nil {
+		err = waitLevel(stop, 1, 30*time.Second)
+	}
+	if err != nil {
+		fail("release STOP: %v", err)
 	}
 
 	var done []string
 	step := func(label, prompt string, run func()) {
-		before := failed
 		detail = ""
 		scr.show(append(append([]string{}, done...), label+" "+prompt)...)
+		before := failed
 		run()
 		verdict := "OK"
 		if failed > before {
@@ -168,30 +189,55 @@ func panel() {
 
 	step("SERVO", "moving", testServo)
 
-	header := "ALL PASS"
-	if failed > 0 {
-		header = fmt.Sprintf("FAIL %d", failed)
-	}
-	fmt.Println(header)
-	scr.show(append([]string{header + "  STOP=again"}, done...)...)
-
-	// Blue steady means everything passed; red blinking means look at the list.
-	for on := 1; ; on ^= 1 {
-		if failed == 0 {
-			setLed(gpioLedNet, 1)
-			setLed(gpioLedRec, 0)
-		} else {
-			setLed(gpioLedNet, 0)
-			setLed(gpioLedRec, on)
-		}
-		for i := 0; i < 10; i++ {
-			if stopDown() {
-				setLed(gpioLedNet, 0)
-				setLed(gpioLedRec, 0)
-				exe, _ := os.Executable()
-				syscall.Exec(exe, os.Args, os.Environ())
+	blue, red := newIndicator(gpioLedNet), newIndicator(gpioLedRec)
+	// Only a new press after release can start another sweep.
+	released := false
+	shown := -1
+	for tick := 0; ; tick++ {
+		if stop != "" {
+			v, err := level(stop)
+			if err != nil {
+				fail("STOP: %v", err)
+				stop = ""
+			} else if restartPress(&released, v) {
+				blue.set(0)
+				red.set(0)
+				exe, err := os.Executable()
+				if err == nil {
+					err = syscall.Exec(exe, os.Args, os.Environ())
+				}
+				fail("restart: %v", err)
+				stop = ""
 			}
-			time.Sleep(50 * time.Millisecond)
 		}
+		if failed == 0 && shown < 0 {
+			red.set(0)
+			if failed == 0 {
+				blue.set(1)
+			}
+		}
+		if shown != failed {
+			header := "ALL PASS"
+			if failed > 0 {
+				header = fmt.Sprintf("FAIL %d", failed)
+			}
+			shown = failed
+			scr.show(append([]string{header + "  STOP=again"}, done...)...)
+			if shown != failed {
+				continue
+			}
+			fmt.Println(header)
+		}
+		if failed > 0 && tick%10 == 0 {
+			blue.set(0)
+			red.set(1 - (tick/10)%2)
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+func restartPress(released *bool, level int) bool {
+	press := *released && level == 0
+	*released = level == 1
+	return press
 }

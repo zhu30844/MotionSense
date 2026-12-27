@@ -4,10 +4,13 @@ English | [简体中文](bugs_cn.md)
 
 [docs](../README.md) / [devnotes](README.md)
 
-Last edited: 2026-12-05
+Last edited: 2026-12-22
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| The panel could report success after GPIO, PWM or OLED errors. A held STOP could repeat a sweep. | Failed reads looked like a press. Writes were unchecked and a low level restarted the test. | Check I/O, require release before another press and disable PWM on exit. With simulated PWM, SIGINT, SIGTERM and SIGHUP each left enable at zero. |
+| A zero ADC count gave −18 V and a successful exit. | The USB-only case included every negative voltage. | Fail at −1 V and below. Keep the 1 V margin around zero for USB power in command-line mode. |
+| The self-test launcher printed “/bin/sh is already running”. | Without a PID file, start-stop-daemon matched another shell. | Give S98bringup its own PID file. On a Pro Max, a copy with a simulated STOP press launched the VIN test in the background and appended its result to the board log. |
 | Build fails in the app stage after ~20 min, `output/image` half populated | Go stamps VCS info by running git, which fails under `safe.directory` when the build user does not own the checkout | `-buildvcs=false` — `70d750e` |
 | `/mnt/sdcard` never mounts, no daemon starts, nothing explains why | Card's ext4 carries `orphan_file` (e2fsprogs 1.47+); the 5.10 kernel cannot mount it read-write, and the auto-mount rule asks for read-write | `tune2fs -O ^orphan_file` — see [design/sd-card.md](../design/sd-card.md) |
 | Card enumerates on reseat but not at boot | Vendor dts sets `non-removable`, so the core scans once and never uses the card-detect pin; this card does not answer at the first probe frequency | dts omits it — `c5aaf49be2` (SDK) |
