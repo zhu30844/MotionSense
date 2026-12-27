@@ -1,0 +1,26 @@
+#!/bin/sh
+
+bin=/oem/usr/bin/ms-syslog
+pid=/var/run/ms-syslog.pid
+
+case "$1" in
+    start)
+        [ -x "$bin" ] || exit 0
+        start-stop-daemon -S -o -b -m -p "$pid" -x "$bin"
+        ;;
+    stop)
+        start-stop-daemon -K -o -p "$pid" -x "$bin"
+        ;;
+    status)
+        if start-stop-daemon -K -t -q -p "$pid" -x "$bin"; then
+            echo "ms-syslog: running"
+        else
+            echo "ms-syslog: stopped"
+            exit 1
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|status}"
+        exit 1
+        ;;
+esac

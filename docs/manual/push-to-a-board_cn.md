@@ -4,7 +4,7 @@
 
 [docs](../README_cn.md) / [manual](README_cn.md)
 
-最后编辑：2026-12-05
+最后编辑：2026-12-24
 
 仓库根目录下的 `ms` 收纳了日常命令。不带参数运行会列出全部：
 
@@ -19,6 +19,19 @@
 在主机上或 devcontainer 里都能用：在主机上启动时，它会把自己转到容器里去执行。adb 只在容器里使用，因为板子归先启动的那个 adb 服务端所有，主机上的服务端会让容器里的看不到板子。如果找不到板子，在主机上执行 `adb kill-server`。
 
 `ms deploy` 不推送任何库，因此设备上必须已有这些库。在改用 buildroot 提供的库之前构建的镜像中没有 `libsqlite3.so.0` 或 `libcjson.so.1`，守护进程将无法启动。在这类设备上烧录一次 `update.img`，之后 `ms deploy` 即可使用。
+
+## 检查卡上的系统日志
+
+镜像里的[系统日志复制服务](../design/device-layout_cn.md#系统日志)和录像进程各自启动。在 devcontainer 里用下面的命令检查 Pro Max 上的进程，并确认新消息写到了卡上。
+
+```bash
+adb shell '/etc/init.d/S97ms-syslog status'
+adb shell 'logger -t ms-syslog-test "check card log"'
+sleep 3
+adb shell 'tail -n 20 /mnt/sdcard/MotionSense/system.log'
+```
+
+查较早的记录时，如果有 `system.log.1`，先读它。日志程序和启动脚本分别随 oem 和 rootfs 镜像安装，`ms deploy` 不改动它们。没有板子也可以在 devcontainer 里运行 `scripts/test-ms-syslog.sh`，检查日志轮换和缺少存储时的行为。
 
 ## 用 init 脚本停止服务
 
