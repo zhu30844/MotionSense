@@ -4,7 +4,7 @@ English | [简体中文](index_cn.md)
 
 [docs](../README.md) / [requirements](README.md)
 
-Last edited: 2026-12-20
+Last edited: 2026-12-29
 
 Every requirement: its number, its title and where it stands. The title
 leads to its row in [details.md](details.md), which has its definition, its
@@ -79,7 +79,7 @@ a field follows are in [api.md](../web/api.md).
 | BE-4 | [Three kinds of address](details.md#be-4) | being reworked |
 | BE-5 | [The rules for fields](details.md#be-5) | being reworked |
 | BE-6 | [Settings, through an endpoint](details.md#be-6) | being reworked |
-| BE-7 | [An endpoint that moves the pan-tilt head](details.md#be-7) | being reworked |
+| BE-7 | [Pan-tilt control and position recovery after power-up](details.md#be-7) | being reworked |
 | BE-8 | [An authentication middleware](details.md#be-8) | being reworked |
 | BE-9 | [Temperature and humidity are recorded](details.md#be-9) | being reworked |
 

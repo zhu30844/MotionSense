@@ -2,7 +2,7 @@
 
 English | [简体中文](TEST-r0.1_cn.md)
 
-Last edited: 2026-12-07
+Last edited: 2026-12-29
 
 The first SMT-assembled baseboard, tested remotely on 2026-12-04 over USB from a PC next to it. Testing this way was awkward, so the board will be tested again later. A Luckfox Pico Pro Max sits on the board; the camera was connected for the recording checks.
 
@@ -75,6 +75,18 @@ Not known:
 - Whether a slower rise of the servo rail removes the kick. That needs a scope on `V_SERVO`.
 
 One thing about the pins came up on the way, on the image these boards run: once a PWM channel has been enabled, its pin stays in the PWM function with no pull, also after the channel is disabled and unexported, and exporting the pin under `/sys/class/gpio` as an input does not take it back. A reboot does.
+
+### Position drift across power cycles
+
+Reported on 2026-12-29 with the current EMAX ES08MA II servos. Each power
+cycle leaves the head slightly displaced. The offset can build up over repeated
+cycles. The direction and angle per cycle have not been measured.
+
+[Hardware issue 85](https://github.com/zhu30844/MotionSense/issues/85)
+tracks the initial kick.
+[Software issue 141](https://github.com/zhu30844/MotionSense/issues/141)
+tracks restoring the previous view as required by
+[BE-7](../../docs/requirements/details.md#be-7).
 
 ## LF-WIFI(A) card (RTL8723BS) in the core board's slot
 

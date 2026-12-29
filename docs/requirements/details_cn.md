@@ -4,7 +4,7 @@
 
 [docs](../README_cn.md) / [requirements](README_cn.md)
 
-最后编辑：2026-12-20
+最后编辑：2026-12-29
 
 每一条需求的全文，一组一张表，一条需求一行。每条有四个部分：标题、定义、详细描述和笔记；某个部分没有可写的，就写“暂无”。笔记先列出这条需求的出处，再写哪些还没做、没试过或没定。每条现在到哪一步，见 [index_cn.md](index_cn.md)。
 
@@ -59,7 +59,7 @@
 | <a id="be-4"></a>BE-4 | 三类地址 | 页面、接口和录像是三类地址，互相不会撞。 | `/api/` 下是接口，`/media/` 下是录像，其余的都是页面。 | 出处：[api_cn.md](../web/api_cn.md#三个命名空间)。 |
 | <a id="be-5"></a>BE-5 | 字段的规则 | 每个接口的字段都遵守同一套规则。 | 名字用 camelCase。值是原始值，单位写在名字里。日期是 `YYYY-MM-DD`，时间是 RFC 3339。板子说不出来的值是 `null`。 | 出处：[api_cn.md](../web/api_cn.md#字段)、[milestones_cn.md](../roadmap/milestones_cn.md#前端)。现在还有三处不遵守：`/api/status` 里排好格式的字段，录像开始时间只给了钟点，日历里的 `state` 是个数字。 |
 | <a id="be-6"></a>BE-6 | 通过接口读写设置 | 设置通过一个接口读取和替换。 | `GET /api/config` 读取，`PUT /api/config` 替换。 | 出处：[api_cn.md](../web/api_cn.md#接口)。现在还没有。有了它，agent 就成了设置的写入者，而设置要放到板子上：见 STO-4。 |
-| <a id="be-7"></a>BE-7 | 转动云台的接口 | 云台通过一个接口来转动。 | 舵机用 PWM 驱动，每次转完就停发脉冲，这样舵机静止时不抖。所属模块失效的舵机不给脉冲。 | 出处：[decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md)、[modules_cn.md](../design/modules_cn.md#两类故障)。现在还没有。舵机的代码在 `agent/internal/peripheral` 里，还没有东西用它。FE-9 调用的就是这个接口。 |
+| <a id="be-7"></a>BE-7 | 云台控制与上电后的位置恢复 | 云台通过接口转动，上电后自动恢复到上次设定的位置。 | 软件记住上次设定的水平和俯仰位置，断电后也要保留。开机时，等舵机有电后，将两轴校准到这两个位置。主板靠 USB 保持运行时，软件也要检测底板 12 V 供电恢复，并再次校准。舵机用 PWM 驱动，每次转完就停发脉冲，这样舵机静止时不抖。所属模块失效的舵机不给脉冲。 | 出处：[decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[DESIGN-r0.1_cn.md](../../hardware/promax-baseboard/DESIGN-r0.1_cn.md)、[modules_cn.md](../design/modules_cn.md#两类故障)。[上电后的位置偏移](../../hardware/promax-baseboard/TEST-r0.1_cn.md#反复上电后的位置偏移)由 [issue 141](https://github.com/zhu30844/MotionSense/issues/141) 跟踪。尚未实现。舵机的代码在 `agent/internal/peripheral` 里，还没有东西用它。FE-9 调用的就是这个接口。 |
 | <a id="be-8"></a>BE-8 | 认证中间件 | 请求在到达路由之前先经过认证中间件。 | 暂无 | 出处：[decisions_cn.md](../roadmap/decisions_cn.md#已经定的)。现在还没有。它守哪些路由、用户怎么登录，还没有设计。UPD-6 和 ACC-1 靠的就是它。 |
 | <a id="be-9"></a>BE-9 | 记录温湿度 | 记录温度和湿度，并提供给页面。 | agent 读底板上的传感器，一颗 SHT40，把读数存在卡上。没能读到的那一次在记录里就是缺的：不补任何值。 | 出处：[decisions_cn.md](../roadmap/decisions_cn.md#已经定的)、[milestones_cn.md](../roadmap/milestones_cn.md#底板)、[modules_cn.md](../design/modules_cn.md#两类故障)。还没做。FE-10 显示这些读数。 |
 
